@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "static/makieta.html"
+        ],
+        "createdAt": "2026-12-03T01:46:40.409Z",
+        "reason": "Claude: flagged cells are first columns of metric rows, intentionally flush with the page text column, with no border of their own (seen in 1920/2560 renders)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "static/makieta_5b.html"
+        ],
+        "createdAt": "2026-12-06T13:19:32.426Z",
+        "reason": "Claude: pierwsze komórki siatki .statyst bez lewej linii i wcięcia – istniejący wzorzec style.css (wskaźniki na stronie spółki), tekst nie dotyka żadnej krawędzi"
+      }
+    ]
+  }
+}

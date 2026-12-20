@@ -1,0 +1,18 @@
+# Skaner giełdowy - zależności (Python 3.12, Windows 11)
+# Wersje sprawdzone 2026-12-02. Instalacja: README.md
+
+fastapi==0.165.0
+uvicorn==0.55.0
+httpx==0.29.0          # własne zapytania do serwisów i TestClient w testach
+
+openpyxl==3.1.5        # wyciąg XTB (XLSX)
+xlrd==2.0.2            # średnie branżowe Damodarana (pliki .xls, D62)
+yfinance==1.8.0        # kursy, historia, kalendarz, cele analityków
+pandas==3.1.2          # naprawa zamrożonych świec dziennych (D69; już instalowany z yfinance)
+feedparser==6.0.14     # kanały RSS serwisów i blogów
+beautifulsoup4==4.15.0 # strony z komunikatami ESPI/EBI (już instalowana z yfinance)
+
+pywebview==6.2.1       # okno aplikacji (WebView2); bez niego - przeglądarka
+
+# testy
+pytest==9.2.0

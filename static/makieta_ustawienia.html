@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skaner giełdowy – makieta ustawień</title>
+<link rel="stylesheet" href="fonty.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* tylko makieta: pola formularza */
+  .pole { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+  .ust td input[type=password] { width: 260px; }
+  .pole label { min-width: 150px; color: var(--tekst-2); font-size: 13.5px; }
+  .ust input[type=text], .ust input[type=password] { flex: 0 1 380px; background: var(--tlo); color: var(--tekst); border: 1px solid var(--krawedz-mocna);
+    border-radius: var(--promien); padding: 6px 10px; font: inherit; font-size: 13.5px; }
+  .ust section { margin-bottom: 28px; }
+  .ust .wl { width: 1%; white-space: nowrap; }
+  .ust input[type=checkbox] { accent-color: var(--akcent); width: 16px; height: 16px; }
+  .ust .tab-eps.tekst tr.sek td { text-align: left; color: var(--tekst-2); font-size: 12px; padding-top: 14px; border-top: none; }
+</style>
+</head>
+<body>
+<!-- Strona Ustawień: D8 (klucze API w DPAPI), D10 (adres dla SEC), folder wyciągów XTB, D30 (wybór źródeł). W aplikacji: menu „Ustawienia” pod „Baza źródeł” -->
+<main class="baza-zrodel ust">
+  <p class="pod"><a href="makieta.html">← strona spółki</a></p>
+  <h1>Ustawienia</h1>
+  <p class="pod">Zapisywane w folderze danych aplikacji na tym komputerze. Klucze szyfrowane kluczem Twojego konta Windows – nie da się ich odczytać na innym koncie ani komputerze.</p>
+
+  <section aria-labelledby="h-wyc">
+    <h2 id="h-wyc">Wyciąg XTB</h2>
+    <div class="pole"><label for="f-wyc">Folder z wyciągami</label><input id="f-wyc" type="text" value="C:\Users\…\Wyciągi XTB"><button class="btn maly" type="button">Wybierz folder…</button><button class="btn maly gl" type="button">Zapisz</button></div>
+    <p class="pod">Najnowszy plik: <b>wyciąg 02.12.2026 19:15</b> · arkusz Open Positions. Plik jest tylko czytany, nigdy kopiowany.</p>
+  </section>
+
+  <section aria-labelledby="h-klu">
+    <h2 id="h-klu">Klucze API</h2>
+    <table class="tab-eps tekst">
+      <thead><tr><th>Serwis</th><th>Klucz</th><th>Stan</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>Finnhub</b></td><td><input type="password" placeholder="zapisany – wpisz nowy, aby zmienić" aria-label="Klucz Finnhub"></td>
+          <td><span class="stan dobry">działa</span> · sprawdzony dziś 09:41 · zapisany w Ustawieniach</td>
+          <td><button class="btn maly gl" type="button">Zapisz i sprawdź</button> <button class="btn maly" type="button">Usuń</button></td></tr>
+        <tr><td><b>Financial Modeling Prep</b></td><td><input type="password" placeholder="wpisz klucz" aria-label="Klucz FMP"></td>
+          <td><span class="stan slaby">ze zmiennej środowiskowej FMP_KEY</span> · sprawdzony dziś 09:41: działa</td>
+          <td><button class="btn maly gl" type="button">Zapisz i sprawdź</button></td></tr>
+      </tbody>
+    </table>
+    <p class="pod">Klucz nie wraca do okna po zapisaniu. Klucz z Ustawień ma pierwszeństwo przed zmienną środowiskową. Darmowe klucze: finnhub.io/register, financialmodelingprep.com.</p>
+  </section>
+
+  <section aria-labelledby="h-sec">
+    <h2 id="h-sec">SEC EDGAR</h2>
+    <div class="pole"><label for="f-sec">Adres kontaktowy</label><input id="f-sec" type="text" value="twoj.adres+sec@example.com"><button class="btn maly gl" type="button">Zapisz</button></div>
+    <p class="pod">SEC wymaga adresu e-mail w każdym zapytaniu (nagłówek „SkanerGieldowy &lt;adres&gt;”). Adres trafia tylko do SEC.</p>
+  </section>
+
+  <section aria-labelledby="h-zr">
+    <h2 id="h-zr">Źródła danych</h2>
+    <table class="tab-eps tekst">
+      <thead><tr><th class="wl">Włączone</th><th>Źródło</th><th>Co daje</th><th>Giełdy</th><th>Wymaga</th><th>Stan</th></tr></thead>
+      <tbody>
+        <tr class="sek"><td colspan="6">Kursy, wskaźniki, kalendarz</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Yahoo Finance"></td><td>Yahoo Finance</td><td>kursy, wykres, wskaźniki, kalendarz, dywidendy, projekcje, fundamenty</td><td>wszystkie</td><td>–</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Finnhub"></td><td>Finnhub</td><td>wiadomości, wzrost EPS, trend rekomendacji, konkurenci</td><td>USA</td><td>klucz · 60 zapytań/min</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr><td><input type="checkbox" checked aria-label="FMP"></td><td>Financial Modeling Prep</td><td>druga cena docelowa analityków</td><td>USA</td><td>klucz · 250 zapytań/dzień</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr class="sek"><td colspan="6">Raporty spółek</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="SEC EDGAR"></td><td>SEC EDGAR</td><td>8-K, 10-Q, 10-K, 6-K, 20-F, komunikaty prasowe</td><td>USA</td><td>adres e-mail · 10 zapytań/s</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr><td><input type="checkbox" checked aria-label="ESPI/EBI"></td><td>ESPI/EBI (Bankier.pl)</td><td>raporty bieżące i okresowe</td><td>GPW</td><td>–</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr class="sek"><td colspan="6">Wiadomości</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Google News"></td><td>Google News</td><td>wiadomości po nazwie spółki i tematach (EN, PL, FR, DE)</td><td>wszystkie</td><td>–</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Nasdaq"></td><td>Nasdaq</td><td>wiadomości o spółce</td><td>USA</td><td>–</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr><td><input type="checkbox" aria-label="Seeking Alpha"></td><td>Seeking Alpha</td><td>tytuły analiz i wiadomości (treść płatna)</td><td>USA</td><td>–</td><td>wyłączone</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Bankier.pl"></td><td>Bankier.pl, Strefa Inwestorów</td><td>wiadomości rynkowe</td><td>GPW</td><td>–</td><td><span class="stan dobry">działa</span></td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Portale branżowe"></td><td>Portale branżowe</td><td>152 serwisy według branż spółek – lista w <a href="makieta_zrodla.html">Bazie źródeł</a></td><td>wszystkie</td><td>–</td><td><span class="stan dobry">152 aktywne</span></td></tr>
+        <tr class="sek"><td colspan="6">AI i analiza treści</td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Claude"></td><td>Claude (Claude Code)</td><td>tłumaczenie i ocena tytułów, wątki, opisy serwisów, szukanie portali, analiza treści</td><td>wszystkie</td><td>Claude Pro · limit planu</td><td><span class="stan dobry">zalogowany</span></td></tr>
+        <tr><td><input type="checkbox" checked aria-label="Bigdata.com"></td><td>Bigdata.com</td><td>treść artykułów niepobranych w analizie treści</td><td>wszystkie</td><td>konektor claude.ai</td><td><span class="stan dobry">działa</span></td></tr>
+      </tbody>
+    </table>
+    <p class="pod">Wyłączone źródło nie jest odpytywane; w oknie spółki widać przy nim „wyłączone w Ustawieniach” zamiast braku danych.</p>
+  </section>
+</main>
+<script src="opisy.js"></script>
+<script src="dymki.js"></script>
+</body>
+</html>

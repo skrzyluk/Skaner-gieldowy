@@ -1,0 +1,32 @@
+# Dane lokalne: baza z kursami i wiadomościami, ustawienia, klucze API (DPAPI),
+# adres dla SEC EDGAR, logi, folder roboczy claude -p
+dane/
+
+# Wyciągi z brokera nie mogą trafić do repozytorium (testy tworzą syntetyczny XLSX)
+*.xlsx
+*.xls
+*.csv
+
+# Sekrety
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Lokalne ustawienia i cache narzędzi
+.claude/settings.local.json
+.impeccable/hook.cache.json
+
+# System / edytor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

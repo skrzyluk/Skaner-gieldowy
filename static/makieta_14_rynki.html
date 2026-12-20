@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skaner giełdowy – makieta: spółki z GPW w wyszukiwarce, kryptowaluty i waluty</title>
+<link rel="stylesheet" href="fonty.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* tylko makieta: ramki i podpisy */
+  .mk { max-width: 1040px; }
+  .mk > section { margin-bottom: 40px; }
+  .mk .por { border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); padding: 10px 14px; margin: 8px 0 14px; }
+  .mk .zmiany { margin: 4px 0 0; padding-left: 18px; color: var(--tekst-2); font-size: 13.5px; }
+  .mk .zmiany b { color: var(--tekst); }
+  .mk .rzad { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .mk .boczny { border-radius: var(--promien); }
+  .mk .boczny .lista { overflow: visible; }
+  .mk .okno { width: min(640px, 100%); background: var(--arkusz); border: 1px solid var(--krawedz-mocna); border-radius: 10px; padding: 16px 20px; }
+  .mk .okno input { width: 100%; padding: 10px 12px; font: inherit; color: var(--tekst); background: var(--tlo); border: 1px solid var(--krawedz-mocna); border-radius: var(--promien); }
+  /* --- propozycja do style.css: szersza kolumna symbolu w grupach rynków (EURPLN) --- */
+  .poz.rynek { grid-template-columns: 80px 1fr auto; }
+  .mk #wyniki { max-height: none; }
+  .mk .wyn2 { margin: 8px 0 0; }
+  .mk .wyn2 button { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-bottom: 1px solid var(--linia); background: none; }
+  .mk .wyn2 .g { font-size: 12.5px; color: var(--tekst-2); }
+  .mk .wykres-mk { height: 220px; border: 1px solid var(--linia); border-radius: var(--promien); display: grid; place-items: center; color: var(--tekst-3); font-size: 13px; margin: 10px 0; }
+  .mk .zm.w { color: var(--wzrost); } .mk .zm.s { color: var(--spadek); }
+</style>
+</head>
+<body>
+<!-- Kursy prawdziwe z Yahoo Finance z pomiaru P17 (09.12.2026); statystyki BTC z dziennych kursów Yahoo z roku. Bez liczb z portfela. -->
+<main class="baza-zrodel mk">
+  <p class="pod"><a href="makieta.html">← strona spółki</a></p>
+  <h1>Spółki z GPW w wyszukiwarce, kryptowaluty i pary walut</h1>
+  <p class="pod">Dziś wyszukiwarka pyta tylko Yahoo Search, które nie znajduje części spółek z GPW (Pekao, Żabka, Text, Santander Bank Polska, „Grupa Kęty”, „PKN Orlen”). Kryptowalut i walut skaner nie obsługuje.</p>
+
+  <section>
+    <h2>1. Wyszukiwarka (D83)</h2>
+    <div class="okno">
+      <h2 style="margin-top:0">Szukaj spółki, kryptowaluty albo waluty</h2>
+      <input type="search" value="pekao" aria-label="Fraza">
+      <p class="pod">Spółki z GPW z listy skanera, pozostałe z Yahoo Finance. Do Yahoo wychodzi tylko wpisana fraza.</p>
+      <div id="wyniki" role="list">
+        <button type="button" role="listitem"><b>PEO</b><span>Bank Polska Kasa Opieki S.A.</span><span class="g">GPW · akcje</span></button>
+        <button type="button" role="listitem" disabled><b>BKPKF</b><span>Bank Polska Kasa Opieki S.A.</span><span class="g">OTC Markets · giełda nieobsługiwana</span></button>
+      </div>
+      <input type="search" value="eur" aria-label="Fraza">
+      <div role="list" class="wyn2">
+        <button type="button" role="listitem"><b>EURPLN</b><span>euro / złoty</span><span class="g">waluty</span></button>
+        <button type="button" role="listitem"><b>EURUSD</b><span>euro / dolar amerykański</span><span class="g">waluty</span></button>
+        <button type="button" role="listitem"><b>EUN.DE</b><span>iShares STOXX Europe 600 UCITS ETF</span><span class="g">XETRA · ETF</span></button>
+      </div>
+    </div>
+    <ul class="zmiany">
+      <li><b>Lista spółek z GPW</b> ze screenera Yahoo (733 spółki z giełdy WSE, jedno zapytanie, pamięć 24 godz.) – szukanie w skanerze po symbolu i nazwie, bez względu na wielkość liter i polskie znaki („zabka” = „Żabka”, „kety” = „Kęty”); zgodne z GPW na górze, potem wyniki Yahoo Search bez powtórzeń.</li>
+      <li><b>Kryptowaluty i waluty</b> ze stałej listy skanera (poniżej) – szukanie po symbolu i nazwie („bitcoin”, „złoty”, „eur”).</li>
+      <li>Błąd listy GPW – wyszukiwarka działa jak dziś (tylko Yahoo Search), z dopiskiem „lista spółek z GPW niedostępna”.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Panel boczny – nowe grupy (D84)</h2>
+    <div class="rzad">
+      <nav class="boczny" aria-label="Podgląd panelu">
+        <div class="lista">
+          <div class="grupa"><span>Obserwowane · …</span><span></span></div>
+          <div class="grupa"><span>Kryptowaluty · 7</span><span>całą dobę</span></div>
+          <button class="poz rynek" type="button" aria-current="page"><b><span class="kropka otw"></span>BTC</b><span class="n">Bitcoin</span><span class="zm w">▲ 2,11%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>ETH</b><span class="n">Ethereum</span><span class="zm s">▼ 0,57%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>SOL</b><span class="n">Solana</span><span class="zm w">▲ 1,32%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>XRP</b><span class="n">XRP</span><span class="zm s">▼ 0,54%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>BNB</b><span class="n">BNB</span><span class="zm w">▲ 0,82%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>DOGE</b><span class="n">Dogecoin</span><span class="zm s">▼ 0,84%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>ADA</b><span class="n">Cardano</span><span class="zm s">▼ 1,69%</span></button>
+          <div class="grupa"><span>Waluty · 8</span><span>sesja</span></div>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>EURUSD</b><span class="n">euro / dolar</span><span class="zm w">▲ 0,08%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>GBPUSD</b><span class="n">funt / dolar</span><span class="zm w">▲ 0,18%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>USDJPY</b><span class="n">dolar / jen</span><span class="zm w">▲ 0,33%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>USDCHF</b><span class="n">dolar / frank</span><span class="zm s">▼ 0,12%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>EURPLN</b><span class="n">euro / złoty</span><span class="zm s">▼ 0,01%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>USDPLN</b><span class="n">dolar / złoty</span><span class="zm s">▼ 0,08%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>CHFPLN</b><span class="n">frank / złoty</span><span class="zm w">▲ 0,05%</span></button>
+          <button class="poz rynek" type="button"><b><span class="kropka otw"></span>GBPPLN</b><span class="n">funt / złoty</span><span class="zm w">▲ 0,12%</span></button>
+        </div>
+      </nav>
+      <ul class="zmiany" style="flex:1;min-width:280px">
+        <li>Dwie grupy na końcu panelu, pod Obserwowanymi; zawsze widoczne, kursy odświeżane razem z portfelem (co 5 min).</li>
+        <li>Symbole jak w XTB (EURPLN); kryptowaluty w USD – Yahoo nie podaje kursów kryptowalut w PLN (BTC-PLN: brak notowań).</li>
+        <li>Stan rynku: kryptowaluty – całą dobę, 7 dni w tygodniu; waluty – od niedzieli 23:00 do piątku 23:00 czasu polskiego. Znacznik nieaktualnego kursu jak u spółek: kurs starszy niż 20 min w czasie notowań.</li>
+        <li>Kryptowaluty i waluty nie wchodzą do mapy portfela, kalendarza portfela ani podsumowań AI.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Strona kryptowaluty albo pary walut (D84)</h2>
+    <div class="por">
+      <header class="glowa">
+        <div><h1>Bitcoin</h1><div class="opis">BTC/USD · kryptowaluta · notowania całą dobę · Yahoo BTC-USD</div></div>
+        <div class="cena"><div class="c">48 615,99 USD<small class="w">▲ 2,11%</small></div></div>
+      </header>
+      <div class="zakladki" role="tablist" style="margin-top:14px">
+        <button type="button" role="tab" aria-selected="true" style="box-shadow:inset 0 -2px var(--akcent)">Przegląd</button>
+        <button type="button" role="tab">Wiadomości</button>
+      </div>
+      <div class="wykres-mk">wykres jak u spółek: 1D…Maks, %, porównanie, skala log</div>
+      <dl class="statyst">
+        <div><dt>Zmiana 1 rok</dt><dd class="s">−47,5%</dd></div>
+        <div><dt>Zmienność (rok)</dt><dd>48,4%</dd></div>
+        <div><dt>Od szczytu 52 tyg.</dt><dd class="s">−49,8%</dd></div>
+        <div><dt>Zakres 52 tyg.</dt><dd>43 018 – 96 929</dd></div>
+        <div><dt>Sezonowość grudnia</dt><dd>jak u spółek</dd></div>
+      </dl>
+    </div>
+    <ul class="zmiany">
+      <li><b>Przegląd:</b> wykres i statystyki z kursów Yahoo, jak u spółek. Bez kart spółki (kapitalizacja, C/Z, EPS, dywidenda), wskaźników, konsensusu analityków, insiderów i „Na radarze”.</li>
+      <li><b>Wiadomości:</b> Google News po nazwie (PL i EN: „Bitcoin”, „kurs euro złoty”), z ocenami AI jak u spółek; bez portali branżowych i ESPI.</li>
+      <li>Pozostałe zakładki (Relacje inwestorskie, Kalendarz, Dywidendy, Projekcje, Fundamenty, Konkurencja, Wnioski) ukryte – nie dotyczą tych instrumentów.</li>
+      <li>Zmienność kryptowalut liczona z 365 dni w roku (notowania całą dobę), walut – z dni roboczych.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

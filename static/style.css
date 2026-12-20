@@ -1,0 +1,496 @@
+/* Skaner giełdowy – styl (D24 kolory CzatAI, tylko ciemny; D26 WCAG 2.1 AA; D28 układ zwarty). Wzięty z makiety etapu 1. */
+:root {
+  --tlo: #121614; --arkusz: #1A1F1C; --pole: #1E2420; --podklad: #242B27;
+  --linia: #262E2A; --krawedz: #2B332F; --krawedz-mocna: #3A4540;
+  --tekst: #E6EBE7; --tekst-mocny: #F4F7F5; --tekst-2: #A9B4AD; --tekst-3: #8A968F;
+  --akcent: #63CB91; --akcent-hover: #7FD8A6; --akcent-tlo: #1B3A2B; --akcent-krawedz: #2F6B4B; --na-akcencie: #0E1411;
+  --farba: #13332B; --farba-hover: #1A4136; --farba-aktywna: #1E4A3E; --farba-tekst: #E8F0EC; --farba-tekst-2: #B5C8BE; --farba-linia: #24493E; --farba-pole: #0F2A23;
+  --zloto: #C9A55A; --zloto-farba: #D4B26A;
+  --swieca-wzrost: #22C55E; --swieca-spadek: #EF4444;
+  --wzrost: #6FD49B; --spadek: #F5A9A6; --uwaga: #E8C46A; --uwaga-tlo: #3A3016;
+  --font: 'Libre Franklin', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-druk: 'Spectral', Georgia, serif;
+  --promien: 6px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--tlo); color: var(--tekst); font: 14px/1.45 var(--font); display: flex; font-variant-numeric: tabular-nums; }
+::selection { background: var(--akcent-krawedz); color: var(--tekst-mocny); }
+:focus-visible { outline: 2px solid var(--akcent-hover); outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--krawedz-mocna) transparent; }
+a { color: var(--akcent); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+.ukryte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.ik { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Panel boczny: farba zabezpieczająca, złota rozeta i podwójny włos (świat CzatAI) */
+.boczny { flex: 0 0 288px; display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px 12px 10px; background: var(--farba); color: var(--farba-tekst); position: relative; overflow: hidden; isolation: isolate; }
+.boczny::after { content: ""; position: absolute; z-index: -1; right: -110px; bottom: -110px; width: 320px; height: 320px; border-radius: 50%; pointer-events: none;
+  background: repeating-radial-gradient(circle, transparent 0 7px, color-mix(in srgb, var(--zloto-farba) 22%, transparent) 7px 8px), repeating-conic-gradient(from 0deg, transparent 0 5deg, color-mix(in srgb, var(--zloto-farba) 12%, transparent) 5deg 6deg); }
+.boczny::before { content: ""; position: absolute; z-index: -1; top: 10px; bottom: 10px; right: 6px; width: 3px; border-left: 1px solid color-mix(in srgb, var(--zloto-farba) 55%, transparent); border-right: 1px solid color-mix(in srgb, var(--zloto-farba) 30%, transparent); pointer-events: none; }
+.logo { display: flex; align-items: center; gap: 11px; padding: 2px 6px 2px; font: 600 18px/1 var(--font-druk); }
+.logo svg { width: 32px; height: 32px; }
+.szukaj { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: 1px solid var(--farba-linia); border-radius: var(--promien); background: var(--farba-pole); color: var(--farba-tekst-2); cursor: text; text-align: left; }
+.szukaj kbd { margin-left: auto; white-space: nowrap; font: 12px var(--font); border: 1px solid var(--farba-linia); border-radius: 4px; padding: 1px 6px; }
+.lista { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+.grupa { font-size: 11px; font-weight: 700; color: var(--zloto-farba); padding: 9px 10px 3px; text-transform: uppercase; letter-spacing: .12em; display: flex; justify-content: space-between; }
+.grupa span:last-child { font-weight: 500; letter-spacing: .04em; text-transform: none; color: var(--farba-tekst-2); }
+.poz { display: grid; grid-template-columns: 54px 1fr auto; align-items: baseline; gap: 8px; width: 100%; padding: 3px 10px; border: 0; background: none; border-radius: var(--promien); text-align: left; cursor: pointer; font-size: 13.5px; }
+.poz:hover { background: var(--farba-hover); }
+.poz[aria-current="page"] { background: var(--farba-aktywna); }
+.poz b { font-weight: 600; letter-spacing: .02em; }
+.poz .n { color: var(--farba-tekst-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+.poz[aria-current="page"] .n { color: var(--farba-tekst); }
+.zm { font-size: 13px; white-space: nowrap; }
+.w { color: var(--wzrost); } .s { color: var(--spadek); } .bd { color: var(--farba-tekst-2); font-style: italic; }
+.menu { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid color-mix(in srgb, var(--zloto-farba) 40%, transparent); padding-top: 12px; }
+.menu a { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: var(--promien); color: var(--farba-tekst); text-decoration: none; font-weight: 500; font-size: 14px; }
+.menu a:hover { background: var(--farba-hover); }
+
+/* Obszar roboczy */
+.praca { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.pasek { display: flex; align-items: center; gap: 16px; padding: 6px 20px; border-bottom: 1px solid var(--linia); font-size: 13px; color: var(--tekst-2); flex-wrap: wrap; }
+.pasek .zeg { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pasek .zeg b { color: var(--tekst); font-weight: 600; margin-right: 4px; }
+.zeg-et { margin-right: 4px; }
+.sesja { display: inline-flex; align-items: center; border: 1px solid var(--krawedz); background: none; border-radius: var(--promien); padding: 2px 9px; cursor: pointer; color: var(--tekst-2); font-size: 13px; }
+.sesja:hover { border-color: var(--krawedz-mocna); }
+.sesja::after { content: ""; width: 10px; height: 10px; margin-left: 8px; border-radius: 2px; border: 1px dashed var(--krawedz-mocna); }
+.sesja[aria-pressed="true"] { background: var(--podklad); border-color: var(--tekst-3); color: var(--tekst); }
+.sesja[aria-pressed="true"]::after { border: 1px solid var(--tekst-3); background: rgba(169, 180, 173, .35); }
+.kropka { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.otw { background: var(--wzrost); } .zam { border: 1.5px solid var(--tekst-3); }
+.przewijane { flex: 1; overflow-y: auto; }
+.uklad { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 12px 20px 24px; max-width: 2200px; }
+@media (max-width: 1100px) { .boczny { flex-basis: 240px; } .wskazniki { grid-template-columns: repeat(2, 1fr) !important; } }
+
+/* Nagłówek spółki */
+.glowa { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 24px; }
+.glowa h1 { margin: 0; font: 600 26px/1.15 var(--font-druk); color: var(--tekst-mocny); }
+.glowa .opis { color: var(--tekst-2); font-size: 13px; margin-top: 2px; }
+.cena { margin-left: auto; text-align: right; }
+.cena .c { font: 600 26px/1.1 var(--font); color: var(--tekst-mocny); }
+.cena .c small { font-size: 15px; font-weight: 600; margin-left: 8px; }
+.stempel { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--krawedz-mocna); border-radius: 4px; padding: 1px 7px; font-size: 12px; color: var(--tekst-2); white-space: nowrap; }
+.stempel.stary { border-color: var(--uwaga); color: var(--uwaga); background: var(--uwaga-tlo); font-weight: 600; }
+.rozdzielnik { position: relative; height: 0; border-bottom: 3px double color-mix(in srgb, var(--zloto) 60%, transparent); margin: 10px 0 0; }
+.rozdzielnik::after { content: ""; position: absolute; left: 50%; top: -3px; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg); border: 1px solid var(--zloto); background: var(--tlo); }
+.wskazniki { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 8px 0; border-bottom: 1px solid var(--linia); }
+.wskazniki div { padding: 0 14px; border-left: 1px solid var(--linia); }
+.wskazniki div:first-child { border-left: 0; padding-left: 0; }
+.wskazniki dt { font-size: 12px; color: var(--tekst-2); }
+.wskazniki dd { margin: 0; font-size: 17px; font-weight: 600; color: var(--tekst-mocny); }
+.wskazniki dd span { font-size: 12px; font-weight: 400; color: var(--tekst-3); margin-left: 6px; }
+
+/* Zakładki */
+/* D67: pasek segmentów, aktywna zakładka wypełniona złotem */
+.zakladki { display: flex; width: fit-content; max-width: 100%; gap: 2px; padding: 3px; background: var(--pole); border: 1px solid var(--krawedz); border-radius: 8px; margin: 2px 0 10px; overflow-x: auto; }
+.zakladki a { padding: 7px 12px; color: var(--tekst-2); text-decoration: none; white-space: nowrap; font-weight: 500; font-size: 14px; }
+.zakladki a:hover { color: var(--tekst); }
+.zakladki a[aria-current="page"] { color: var(--tekst-mocny); box-shadow: inset 0 -2px var(--akcent); }
+
+/* Sekcje drukiem, nie pudełkami */
+h2 { font: 600 16px/1.3 var(--font-druk); color: var(--tekst-mocny); margin: 0 0 6px; padding-top: 6px; border-top: 3px double var(--krawedz-mocna); display: flex; align-items: baseline; gap: 12px; }
+h2 .stempel { font: 12px var(--font); }
+section + section { margin-top: 16px; }
+.wykres-narz { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 6px; }
+.wykres-pas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.wykres-pas .etyk { font-size: 12px; color: var(--tekst-2); margin-right: 6px; }
+.wykres-pas button { border: 1px solid var(--krawedz); background: none; border-radius: var(--promien); padding: 2px 8px; color: var(--tekst-2); cursor: pointer; font-size: 12.5px; }
+.wykres-pas button[aria-pressed="true"] { background: var(--akcent-tlo); border-color: var(--akcent-krawedz); color: var(--tekst-mocny); font-weight: 600; }
+.wykres { width: 100%; height: 260px; display: block; }
+.wykres text { font: 11.5px var(--font); fill: var(--tekst-2); }
+.legenda-wyk { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 4px 0 0; font-size: 12px; color: var(--tekst-2); }
+.legenda-wyk i { display: inline-block; width: 9px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 1px; }
+.legenda-wyk i.kropka { height: 9px; margin-left: 12px; border-radius: 50%; } .legenda-wyk i.kropka:first-child { margin-left: 0; }
+.statyst { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 8px 0 0; }
+.statyst div { border-left: 1px solid var(--linia); padding: 0 14px; } .statyst div:first-child { border: 0; padding-left: 0; }
+.statyst dt { font-size: 12px; color: var(--tekst-2); } .statyst dd { margin: 0; font-weight: 600; }
+.art { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 5px 0; border-bottom: 1px solid var(--linia); }
+.art > a { flex: 1 1 420px; min-width: 0; }
+.art > .czas { order: 3; margin-left: auto; min-width: 52px; text-align: right; }
+.art a { color: var(--tekst); text-decoration: none; font-weight: 500; }
+.art a:hover { text-decoration: underline; color: var(--tekst-mocny); }
+.art .meta { order: 2; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--tekst-2); align-items: center; }
+.plak { border-radius: 4px; padding: 0 5px; font-size: 11.5px; line-height: 1.5; border: 1px solid var(--krawedz-mocna); color: var(--tekst-2); }
+.plak.nowe { border-color: var(--zloto); color: var(--zloto); }
+.plak.niedz { border-color: #6E3B3A; color: var(--spadek); } .plak.bycz { border-color: var(--akcent-krawedz); color: var(--wzrost); }
+.czas { font-size: 12.5px; color: var(--tekst-2); white-space: nowrap; }
+.brak { padding: 7px 12px; border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); color: var(--tekst-2); font-size: 14px; }
+
+/* Prawa kolumna */
+.boczna-prawa h2 { font-size: 15px; }
+.zdarz { padding: 6px 0; border-bottom: 1px solid var(--linia); font-size: 14px; }
+.zdarz .d { font-size: 12.5px; color: var(--tekst-2); }
+.cel { font-size: 22px; font-weight: 600; color: var(--tekst-mocny); }
+.rozklad { display: flex; height: 10px; border-radius: 3px; overflow: hidden; margin: 8px 0 4px; }
+.rozklad i:nth-child(1) { background: var(--wzrost); } .rozklad i:nth-child(2) { background: #3E7A5A; } .rozklad i:nth-child(3) { background: var(--tekst-3); } .rozklad i:nth-child(4) { background: var(--spadek); }
+.legenda { display: flex; justify-content: space-between; font-size: 12px; color: var(--tekst-2); }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--promien); border: 1px solid var(--krawedz-mocna); background: none; cursor: pointer; font-weight: 500; font-size: 14px; color: var(--tekst); }
+.btn:hover { border-color: var(--akcent-krawedz); }
+.btn.gl { background: var(--akcent); border-color: var(--akcent); color: var(--na-akcencie); font-weight: 600; }
+.btn.gl:hover { background: var(--akcent-hover); }
+.stopka { padding: 0 28px 24px; font-size: 12px; color: var(--tekst-3); }
+
+/* Etap 3 */
+.uklad > * { min-width: 0; }
+.wskazniki dd.bd, .statyst dd.bd { font-size: 14px; font-weight: 400; font-style: italic; color: var(--tekst-2); }
+.tab-eps { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tab-eps th { text-align: right; font-weight: 500; font-size: 12px; color: var(--tekst-2); padding: 4px 0 6px; }
+.tab-eps td { text-align: right; padding: 4px 0; border-top: 1px solid var(--linia); }
+.tab-eps th:first-child, .tab-eps td:first-child { text-align: left; }
+.dwie { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 32px; }
+.tab-eps th:first-child, .tab-eps td:first-child { text-align: left; }
+.boczna-prawa section + section { margin-top: 16px; }
+.pod { font-size: 12.5px; color: var(--tekst-2); margin-top: 4px; }
+.wykres-lc { position: relative; height: clamp(280px, 38vh, 420px); }
+
+dialog#okno-szukaj { width: min(640px, 92vw); background: var(--arkusz); color: var(--tekst); border: 1px solid var(--krawedz-mocna); border-radius: 10px; padding: 20px 22px; }
+dialog#okno-szukaj::backdrop { background: rgba(8, 10, 9, .7); }
+#fraza { width: 100%; padding: 10px 12px; font: inherit; color: var(--tekst); background: var(--tlo); border: 1px solid var(--krawedz-mocna); border-radius: var(--promien); }
+#wyniki { margin: 8px 0 14px; max-height: 50vh; overflow-y: auto; }
+#wyniki button { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-bottom: 1px solid var(--linia); background: none; cursor: pointer; }
+#wyniki button:hover, #wyniki button:focus-visible { background: var(--podklad); }
+#wyniki button[disabled] { cursor: default; color: var(--tekst-2); }
+#wyniki .g { font-size: 12.5px; color: var(--tekst-2); }
+
+/* Etap 2 */
+.poz .kropka { margin-right: 6px; }
+.poz { grid-template-columns: 66px 1fr auto; }
+.poz.rynek { grid-template-columns: 80px 1fr auto; }  /* D84: symbol pary walut (EURPLN) w jednej linii */
+.zm.stary { color: var(--uwaga); }
+.wyciag { font-size: 12px; color: var(--farba-tekst-2); padding: 0 10px; }
+.kom { padding: 8px 12px; border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); color: var(--tekst-2); font-size: 14px; margin-top: 12px; max-width: 70ch; }
+.kom.blad { border-color: var(--uwaga); color: var(--uwaga); background: var(--uwaga-tlo); }
+.odswiez { border: 1px solid var(--krawedz); background: none; border-radius: var(--promien); padding: 2px 9px; cursor: pointer; color: var(--tekst-2); font-size: 13px; }
+.odswiez:hover { border-color: var(--krawedz-mocna); color: var(--tekst); }
+.odswiez[disabled] { cursor: default; opacity: .7; }
+/* D87: „Odśwież artykuły” w nagłówku Wiadomości – mały, złoty, jak „Odśwież kursy” w menu */
+.odswiez.zloty { font: 13px var(--font); color: var(--zloto-farba); border-color: color-mix(in srgb, var(--zloto-farba) 55%, transparent); margin-left: auto; align-self: center; }
+.odswiez.zloty:hover:not([disabled]) { border-color: var(--zloto-farba); color: var(--zloto-farba); background: color-mix(in srgb, var(--zloto-farba) 10%, transparent); }
+.cena .c small.bd { color: var(--tekst-2); font-weight: 400; font-style: italic; }
+.zakladki button { border: 0; background: none; border-radius: var(--promien); padding: 6px 10px; color: var(--tekst); white-space: nowrap; font-weight: 500; font-size: 14.5px; cursor: pointer; }
+.zakladki button:hover { background: var(--podklad); color: var(--tekst-mocny); }
+.zakladki button[aria-selected="true"] { background: var(--zloto); color: var(--na-akcencie); font-weight: 600; }
+.plak.opinia { border-color: var(--zloto); color: var(--zloto); }
+select.odswiez { padding: 4px 8px; background: var(--tlo); }
+
+/* D31: dymek z objaśnieniem wskaźnika lub funkcji */
+.dymek { position: fixed; z-index: 1000; max-width: 360px; padding: 8px 12px; border: 1px solid var(--krawedz-mocna); border-radius: var(--promien);
+  background: var(--podklad); color: var(--tekst); font: 13px/1.5 var(--font); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+.dymek[hidden] { display: none; }
+.dymek-zd { position: absolute; bottom: 84px; z-index: 5; pointer-events: none; }
+.dymek-zd p { margin: 0; } .dymek-zd div + div { margin-top: 8px; }
+.dymek-zd .w { color: var(--wzrost); } .dymek-zd .s { color: var(--spadek); }
+
+/* D33: konkurencja – symbol jako przycisk, wiersz bieżącej spółki */
+.lnk { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--tekst-mocny); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.lnk:disabled { cursor: default; text-decoration: none; color: var(--akcent); }
+.tab-eps tr.ten td { background: var(--akcent-tlo); }
+/* tabela z kolumnami tekstowymi (zmiany rekomendacji): tekst do lewej, liczby w ostatniej kolumnie do prawej */
+.tab-eps.tekst th, .tab-eps.tekst td { text-align: left; }
+.tab-eps.tekst th:last-child, .tab-eps.tekst td:last-child { text-align: right; }
+/* D38: serwisy do ręcznego sprawdzenia (Szukaj szerzej) */
+.recznie { border: 1px solid var(--krawedz); border-radius: var(--promien); padding: 8px 12px; margin: 8px 0; }
+.recznie h3 { margin: 0 0 4px; font-size: 14px; }
+.recznie ul { margin: 0; padding-left: 18px; }
+.recznie li { margin: 2px 0; display: flex; gap: 10px; align-items: baseline; }
+.recznie li > a { flex: none; }
+.recznie li .utnij { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* D35: temat spółki w artykule z kanału branżowego */
+.plak.temat { border-color: var(--akcent-krawedz); color: var(--akcent); }
+/* D36: rekomendacje analityków zwinięte w jedną pozycję listy wiadomości */
+.grupa-rek { border-bottom: 1px solid var(--linia); }
+.grupa-rek > summary { padding: 5px 0; cursor: pointer; color: var(--tekst-2); font-weight: 500; list-style-position: inside; }
+.grupa-rek > summary:hover { color: var(--tekst); }
+.grupa-rek > summary .pod { font-weight: 400; }
+.grupa-rek[open] > summary { color: var(--tekst); }
+.grupa-rek > .art, .grupa-rek > .zdarzenie { padding-left: 18px; }  /* grupa zdarzenia w sekcji zwiniętej: to samo wcięcie co pojedynczy artykuł */
+.grupa-rek > .zdarzenie:last-child { border-bottom: 0; }
+.grupa-rek > .art:last-child { border-bottom: 0; }
+.grupa-rek > .watek { padding-left: 18px; }
+.grupa-rek > .watek:last-child { border-bottom: 0; }
+/* D37: artykuły o tym samym zdarzeniu (ocena AI) – pierwszy wiersz to najwcześniejsza publikacja, reszta po rozwinięciu */
+.zdarzenie { border-bottom: 1px solid var(--linia); }
+.zdarzenie > summary { list-style: none; cursor: pointer; border-bottom: 0; }
+.zdarzenie > summary::-webkit-details-marker { display: none; }
+.zdarzenie > summary .plak.zrodla::before { content: '▸ '; }
+.zdarzenie[open] > summary .plak.zrodla::before { content: '▾ '; }
+.zdarzenie > summary:hover .plak.zrodla { color: var(--tekst); border-color: var(--tekst-2); }
+.zdarzenie > .art:not(summary) { padding-left: 18px; }
+.zdarzenie > .art:not(summary):last-child { border-bottom: 0; }
+
+/* D44: wątek – pierwszy artykuł bez wcięcia, pozostałe artykuły wątku z wcięciem pod nim */
+.watek { border-bottom: 1px solid var(--linia); }
+.watek > * + * { margin-left: 18px; }  /* wiersz główny bez wcięcia, pozostałe pozycje wątku z wcięciem */
+.watek > .art, .watek > .zdarzenie, .watek-reszta > .art, .watek-reszta > .zdarzenie { border-bottom: 0; }
+.watek > * + .art, .watek > * + .zdarzenie, .watek-reszta > .art, .watek-reszta > .zdarzenie { border-top: 1px dashed var(--linia); }
+.art .meta:has(.plak.wat) { max-width: 40%; justify-content: flex-end; }  /* długa plakietka wątku łamie się w meta, czas zostaje w tej samej linii */
+.plak.wat { border-color: var(--akcent-krawedz); color: var(--akcent); }
+.watek-reszta > summary { padding: 4px 0 6px; cursor: pointer; font-size: 12px; color: var(--tekst-2); }
+.watek-reszta > summary:hover { color: var(--tekst); }
+
+/* D45–D48 (makieta): sekcja branżowa, pas analizy, szum */
+.branzowe { border: 1px solid var(--akcent-krawedz); border-radius: var(--promien); padding: 6px 12px 4px; margin: 4px 0 10px; }
+.branzowe > h3, .lista-tyt { margin: 2px 0 2px; font-size: 14px; font-weight: 600; color: var(--tekst-mocny); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.branzowe > h3 .stempel { font-weight: 400; }
+.branzowe > .art:last-of-type { border-bottom: 0; }
+.lista-tyt { margin-top: 10px; }
+.plak.wart { border-color: var(--akcent-krawedz); color: var(--akcent); }
+.analiza-pas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--tekst-2); padding: 6px 0; }
+.analiza-pas .an-uwaga { flex-basis: 100%; }
+.widok > .analiza-pas { flex: 1 1 560px; padding: 0; }
+.analiza-pas b { color: var(--tekst); font-weight: 600; }
+.analiza-pas .pod { margin: 0; }
+.btn.maly { padding: 2px 10px; font-size: 12.5px; }
+.analiza-stan { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.analiza-stan .pod { margin: 0; }
+.analiza-stan .an-blad { color: var(--uwaga); }
+.powod { font-style: italic; }
+.stempel.pokrycie { text-decoration: none; }
+.stempel.pokrycie:hover { border-color: var(--akcent-krawedz); color: var(--tekst); }
+/* D50 (makieta): widok bazy źródeł */
+.baza-zrodel { grid-column: 1 / -1; }  /* D90: strony z menu na całą szerokość */
+body > .baza-zrodel { margin: 0 auto; padding: 16px 24px 32px; flex: 1; overflow-y: auto; height: 100vh; box-sizing: border-box; }  /* makieta */
+.menu a[aria-current="page"] { background: var(--farba-aktywna); }
+/* Ustawienia */
+.ust section { margin-bottom: 28px; }
+.ust .pole { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.ust .pole label { min-width: 150px; color: var(--tekst-2); font-size: 13.5px; }
+.ust input[type=text], .ust input[type=password] { flex: 0 1 380px; background: var(--tlo); color: var(--tekst); border: 1px solid var(--krawedz-mocna);
+  border-radius: var(--promien); padding: 6px 10px; font: inherit; font-size: 13.5px; }
+.ust td input[type=password] { width: 260px; }
+.ust input:focus-visible { outline: 2px solid var(--akcent); outline-offset: 1px; }
+.ust input[type=checkbox] { accent-color: var(--akcent); width: 16px; height: 16px; }
+.ust .tab-eps.tekst tr.sek td { text-align: left; color: var(--tekst-2); font-size: 12px; padding-top: 14px; border-top: none; }
+.ust .wl { width: 1%; white-space: nowrap; }
+.baza-zrodel h1 { font: 600 22px/1.3 var(--font-druk); color: var(--tekst-mocny); margin: 4px 0 2px; }
+.baza-zrodel section { margin-top: 18px; }
+.baza-zrodel table { width: 100%; border-collapse: collapse; }
+.baza-zrodel td { vertical-align: baseline; padding-right: 12px; }
+.baza-zrodel th { padding-right: 12px; }
+.baza-zrodel .grupa-rek { margin-top: 12px; }
+.stan { font-size: 12.5px; }
+.stan.dobry { color: var(--akcent); }
+.stan.slaby { color: var(--uwaga); }
+.stan.zly { color: var(--spadek); }
+
+/* panel z listą spółek do zwinięcia (strzałka w lewo: zwiń, w prawo: rozwiń) */
+.zwin { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0;
+  border: 1px solid var(--farba-linia); border-radius: var(--promien); background: none; color: var(--farba-tekst); cursor: pointer; }
+.zwin:hover { background: var(--farba-hover); }
+.zwin .ik { width: 18px; height: 18px; }
+.boczny.zwiniety { display: none; }  /* cały panel schowany; przycisk rozwijania na początku górnego paska */
+.pasek .zwin { margin-left: 0; color: var(--tekst); border-color: var(--krawedz-mocna); flex: none; }
+.pasek .zwin:hover { background: var(--pole); }
+
+/* baza źródeł: filtry i sortowanie */
+.filtry-zrodel { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px 0 8px; font-size: 13px; color: var(--tekst-2); }
+.filtry-zrodel input[type=search] { min-width: 220px; }
+.filtry-zrodel input[type=search], .filtry-zrodel select { background: var(--pole); color: var(--tekst); border: 1px solid var(--krawedz-mocna); border-radius: var(--promien); padding: 5px 8px; font: inherit; }
+.sortuj { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.sortuj:hover { color: var(--tekst); }
+th[aria-sort] .sortuj { color: var(--tekst-mocny); font-weight: 600; }
+/* D55: szukanie portali branżowych */
+.szukanie-portali { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 8px; }
+.kandydaci-portali { margin: 8px 0 4px; }
+.kandydaci-portali td:last-child { white-space: nowrap; }
+/* tabela kandydatów w sekcji branżowej: odstęp między kolumnami (w Bazie źródeł bez zmian) */
+.branzowe .kandydaci-portali th, .branzowe .kandydaci-portali td { padding-left: 12px; padding-right: 12px; }
+.branzowe .kandydaci-portali th:first-child, .branzowe .kandydaci-portali td:first-child { padding-left: 0; }
+.branzowe .kandydaci-portali th:last-child, .branzowe .kandydaci-portali td:last-child { padding-right: 0; }
+/* Baza źródeł: jeden wiersz na serwis */
+.tab-zrodel td, .tab-zrodel th { white-space: nowrap; }
+.tab-pokrycia .lnk .n { font-weight: 400; }
+.tab-zrodel td.utnij { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+.tab-zrodel td.waski { max-width: 15rem; }  /* serwis, branże, stan: długie wartości nie zabierają miejsca opisowi */
+.tab-zrodel td.reszta { width: 100%; max-width: 0; }  /* opis wypełnia wolną szerokość tabeli, nadmiar z wielokropkiem */
+/* zadanie 7: kanały wiadomości zwinięte, analiza wątku rozwijana, kandydaci nieczytelni dla skanera zwinięci */
+.kanaly { margin: 4px 0 0; }
+.kanaly > summary { cursor: pointer; color: var(--tekst-2); font-size: 13px; }
+.kanaly > summary b { font-weight: 500; color: var(--tekst); }
+.kanaly > summary .zly { color: var(--uwaga); }
+.kanaly[open] > p { margin: 4px 0 0 16px; }
+.szerzej { margin: 6px 0; }
+.kandydaci td.dla { white-space: nowrap; max-width: 13rem; overflow: hidden; text-overflow: ellipsis; }
+.kandydaci td.dla b { font-weight: 500; color: var(--tekst); }
+.nieuzyteczne > summary { cursor: pointer; color: var(--tekst-2); padding: 8px 0; }
+
+/* etap 5b (D60, D62): Kontrola jakości i Właściciele – ocena słowem i kropką w kolorze (kolor nigdy sam) */
+.wynik { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 8px; }
+.wynik b { font-size: 22px; font-weight: 600; color: var(--tekst-mocny); }
+.wynik .skala { font-size: 12.5px; color: var(--tekst-2); }
+.wynik b.dobry { color: var(--wzrost); } .wynik b.sredni { color: var(--uwaga); } .wynik b.slaby { color: var(--spadek); }
+.wynik .oc { display: inline; }
+.tab-eps tr.sek td, .tab-eps.tekst tr.sek td:last-child { text-align: left; color: var(--tekst-2); font-size: 12px; padding-top: 12px; border-top: none; }
+.tab-eps td.tak { color: var(--wzrost); } .tab-eps td.nie { color: var(--spadek); } .tab-eps td.bd { color: var(--tekst-2); font-style: italic; }
+.statyst.dwa { grid-template-columns: repeat(5, 1fr); row-gap: 10px; }
+.statyst.dwa div:nth-child(5n+1) { border: 0; padding-left: 0; }
+.oc { display: block; font-size: 12.5px; font-weight: 500; }
+.oc::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: currentColor; }
+.oc.dobry { color: var(--wzrost); } .oc.sredni { color: var(--uwaga); } .oc.slaby { color: var(--spadek); }
+.oc.nd { color: var(--tekst-3); } .oc.nd::before { background: none; border: 1.5px solid currentColor; width: 5px; height: 5px; }
+.skrot { margin-bottom: 14px; grid-template-columns: repeat(5, 1fr); }  /* D77: piąty kafelek „Jakość zysku” */
+.skrot dd { font-size: 19px; }
+dd.nd { color: var(--tekst-3); font-weight: 400; }
+.br { display: block; font-size: 12px; color: var(--tekst-3); }
+/* wartość godziwa (D72): metody na jednej osi cen, założenia DCF, mnożniki branży */
+.os-wyceny { --nz: 170px; --wr: 120px; margin: 30px 0 8px; }
+.os-wyceny .tory { position: relative; }
+.os-wyceny .rz { display: grid; grid-template-columns: var(--nz) minmax(0, 1fr) var(--wr); align-items: center; gap: 12px; height: 30px; border-bottom: 1px solid var(--linia); font-size: 13.5px; }
+.os-wyceny .nz { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-wyceny .wr { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.os-wyceny .rz.bd .nz, .os-wyceny .rz.bd .wr { color: var(--tekst-3); font-style: italic; }
+.os-wyceny .tor { position: relative; height: 100%; }
+.os-wyceny .pas { position: absolute; top: 9px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--akcent) 35%, transparent); border: 1px solid var(--akcent-krawedz); }
+.os-wyceny .pas i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tekst-mocny); }
+.os-wyceny .pkt { position: absolute; top: 9px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--akcent); border: 1px solid var(--akcent-krawedz); }
+.os-wyceny .linia-kursu { position: absolute; top: 0; bottom: 0; left: calc(var(--nz) + 12px + (100% - var(--nz) - var(--wr) - 24px) * var(--f)); border-left: 2px solid var(--zloto); pointer-events: none; }
+.os-wyceny .linia-kursu b { position: absolute; top: -20px; transform: translateX(-50%); font-size: 12px; color: var(--zloto); white-space: nowrap; }
+.os-wyceny .skala { height: 22px; border: 0; }
+.os-wyceny .skala .tor span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 11.5px; color: var(--tekst-2); white-space: nowrap; }
+.zalozenia { margin: 6px 0 4px; padding: 0; list-style: none; font-size: 13px; color: var(--tekst-2); columns: 2; column-gap: 28px; }
+.zalozenia li { break-inside: avoid; padding: 2px 0; }
+.zalozenia b { font-weight: 600; color: var(--tekst); }
+.tab-mn td.sp { color: var(--tekst-2); }
+.tab-mn td:last-child { white-space: nowrap; }
+.tab-mn td:last-child .oc { display: inline; margin-left: 8px; }
+.p5b h2 { margin-top: 20px; }
+.p5b .skrot + h2 { margin-top: 8px; }
+.p5b .tab-eps td:not(:first-child) { white-space: nowrap; }
+.p5b .tab-eps td:not(:first-child), .p5b .tab-eps th:not(:first-child) { padding-left: 14px; }
+.p5b .tab-eps + .btn { margin-top: 10px; }
+
+/* D63: Wydarzenia (makieta static/makieta_6_wydarzenia.html) */
+.widok { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 2px 0 10px; }
+.wyd-glowa { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }  /* D71: Wydarzenia i Podsumowania na całą szerokość panelu */
+.wyd-glowa .btn { margin-left: auto; }
+.wyd { border-left: 3px solid var(--krawedz-mocna); padding: 10px 0 12px 14px; border-bottom: 1px solid var(--linia); scroll-margin-top: 80px; }
+.wyd.negatywny { border-left-color: var(--spadek); }
+.wyd.pozytywny { border-left-color: var(--wzrost); }
+.wyd.mieszany { border-left-color: var(--uwaga); }
+.wyd .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--tekst-2); }
+.wyd .meta .czas { margin-left: auto; white-space: nowrap; }
+.wyd h3 { margin: 6px 0 4px; font: 600 15.5px/1.35 var(--font); color: var(--tekst-mocny); }
+.wyd > p { margin: 0 0 8px; }
+.wplyw { border: 1px solid var(--linia); background: var(--pole); border-radius: var(--promien); padding: 6px 10px; margin-bottom: 6px; }
+.wplyw b { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tekst-2); margin-bottom: 1px; }
+.plak.wysoki { color: var(--tekst-mocny); border-color: var(--tekst-2); font-weight: 600; }
+.plak.niski { color: var(--tekst-3); }
+.plak.mieszany { border-color: var(--uwaga); color: var(--uwaga); }
+.plak.spr { border-color: var(--akcent-krawedz); color: var(--akcent); }
+.plak.spr::before { content: '✓ '; }
+.wyd details > summary { list-style: none; cursor: pointer; display: inline-block; font-size: 12.5px; color: var(--tekst-2); }
+.wyd details > summary::-webkit-details-marker { display: none; }
+.wyd details > summary::before { content: '▸ '; }
+.wyd details[open] > summary::before { content: '▾ '; }
+.wyd details > summary:hover { color: var(--tekst); }
+.wyd details .art { padding-left: 14px; }
+.wyd-skrot .wyd { padding: 6px 0 7px 12px; }
+.wyd-skrot .wyd h3 { margin: 0 0 2px; font-size: 14.5px; }
+.wyd-skrot .wyd h3 a { color: inherit; text-decoration: none; }
+.wyd-skrot .wyd h3 a:hover { text-decoration: underline; }
+
+/* D64: streszczenie raportu wynikowego i rozmowy o wynikach (makieta static/makieta_6_raporty.html); D89: na całą szerokość panelu */
+.stresz { border: 1px solid var(--krawedz-mocna); border-radius: var(--promien); background: var(--arkusz); padding: 10px 14px 12px; margin: 4px 0 12px; }
+.stresz.rozmowa { border-color: color-mix(in srgb, var(--zloto) 55%, transparent); }
+.stresz > summary { list-style: none; cursor: pointer; }
+.stresz > summary::-webkit-details-marker { display: none; }
+.stresz > summary > h3 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0; font: 600 14.5px/1.35 var(--font); color: var(--tekst-mocny); }
+.stresz[open] > summary > h3 { margin-bottom: 8px; }
+.stresz > summary > h3 .stempel { font-weight: 400; }
+.stresz .sek { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tekst-2); margin: 12px 0 3px; }
+.stresz .tab-eps { max-width: 720px; }
+.stresz .tab-eps td:first-child { white-space: normal; }
+.stresz p { margin: 0; }
+.stresz ul { margin: 0; padding-left: 18px; }
+.stresz li + li { margin-top: 3px; }
+.stresz .nastroj { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.stresz .plak.optymistyczny { border-color: var(--akcent-krawedz); color: var(--wzrost); }
+.stresz .plak.ostrozny { border-color: #6E3B3A; color: var(--spadek); }
+.stresz .plak.brak { color: var(--tekst-3); }
+.stresz .bd { color: var(--tekst-3); font-style: italic; }
+.stresz .dol { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 12.5px; color: var(--tekst-2); }
+.stresz .dol .btn { margin-left: auto; }
+.art .btn.maly { order: 4; }
+
+/* D65: podsumowania dnia, tygodnia i miesiąca z Wnioskami (makieta static/makieta_6_podsumowania.html) */
+.pods-glowa { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+.pods-glowa .btn { margin-left: auto; }
+.pods .lead { margin: 0 0 4px; font-size: 15px; line-height: 1.55; color: var(--tekst-mocny); }
+.pods .sek { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tekst-2); margin: 14px 0 4px; }
+.pods .kurs { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
+.pods .kurs .wzrost { color: var(--wzrost); font-weight: 600; }
+.pods .kurs .spadek { color: var(--spadek); font-weight: 600; }
+.pods .kurs .pod { margin: 0; }
+.pods ul.punkty { list-style: none; margin: 0; padding: 0; }
+.pods ul.punkty li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--linia); }
+.pods ul.punkty .plak { justify-self: start; }
+.wnioski { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; }
+.wnioski h3 { margin: 0 0 4px; font: 600 13.5px/1.35 var(--font); color: var(--tekst-mocny); }
+.wnioski h3.za { color: var(--wzrost); }
+.wnioski h3.przeciw { color: var(--spadek); }
+.wnioski ul { margin: 0; padding-left: 16px; font-size: 14px; }
+.wnioski li + li { margin-top: 4px; }
+.wnioski .bd { color: var(--tekst-3); font-style: italic; font-size: 14px; margin: 0; }
+.pods .dol { margin-top: 12px; font-size: 12.5px; color: var(--tekst-2); }
+.pods-skrot .lead { font-size: 14.5px; color: var(--tekst); }
+@media (max-width: 900px) { .wnioski { grid-template-columns: 1fr; gap: 10px; } }
+
+/* D70: kalendarz portfela (wariant B – tabela) */
+/* D80: rekomendacje biur maklerskich dla GPW */
+.tab-rek tr.starsza td { color: var(--tekst-3); }
+.tab-rek tr.starsza td .oc { opacity: .7; }
+.tab-rek td .oc { display: inline; }
+.rek-stopka { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; color: var(--tekst-2); }
+/* D78: mapa portfela */
+.mapa-pasy { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.mapa { position: relative; height: max(420px, calc(100vh - 230px)); background: var(--tlo); border-radius: var(--promien); overflow: hidden; margin-top: 8px; }
+.mapa .sektor { position: absolute; border: 1px solid var(--tlo); box-sizing: border-box; }
+.mapa .sektor > b { position: absolute; left: 6px; top: 2px; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--tekst-2);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 12px); }
+.mapa .kafel { position: absolute; box-sizing: border-box; border: 1px solid var(--tlo); display: flex; flex-direction: column; align-items: center;
+               justify-content: center; color: #F4F7F5; font: inherit; padding: 0; cursor: pointer; overflow: hidden; text-align: center; line-height: 1.1; }
+.mapa .kafel.stary { background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / .22) 0 4px, transparent 4px 9px) !important; }
+.mapa .kafel:hover, .mapa .kafel:focus-visible { outline: 2px solid var(--zloto); outline-offset: -2px; z-index: 2; }
+.mapa .kafel .t { font-weight: 700; }
+.mapa .kafel .z { opacity: .92; }
+.skala-mapy { display: flex; justify-content: flex-end; gap: 2px; margin-top: 8px; font-size: 12px; }
+.skala-mapy span { width: 56px; text-align: center; padding: 3px 0; color: #F4F7F5; border-radius: 2px; }
+.mapa-poza { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; }
+.kal-glowa { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
+.kal-glowa h1 { margin: 0; }
+.kal-filtry { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 10px; }
+table.kal-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.kal-tab th { text-align: left; font-weight: 500; font-size: 12px; color: var(--tekst-2); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--krawedz-mocna); }
+.kal-tab td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--linia); vertical-align: baseline; }
+.kal-tab td:first-child { white-space: nowrap; color: var(--tekst-2); }
+.kal-tab td.dzis { color: var(--zloto); font-weight: 600; }
+.kal-tab tr.tydz td { padding-top: 12px; font: 600 13px var(--font-druk); color: var(--tekst-mocny); border-bottom-color: var(--krawedz-mocna); }
+.kal-tab td.tk a { font-weight: 600; color: var(--tekst-mocny); text-decoration: none; white-space: nowrap; }
+.kal-tab td.tk a:hover { text-decoration: underline; }
+.op { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+.plak.k-wyniki { border-color: var(--zloto); color: var(--zloto); }
+.plak.k-ex { border-color: var(--akcent-krawedz); color: var(--akcent); }
+.plak.szac { color: var(--tekst-3); border-style: dashed; }
+.kal-bez { margin-top: 18px; }
+
+/* konkurencja (D73): nazwa spółki główna, ticker w dymku */
+.tab-konk td.spolka-konk { max-width: 260px; white-space: normal; }
+.tab-konk td.spolka-konk .lnk { text-align: left; }
+.tab-konk td:not(:first-child), .tab-konk th:not(:first-child) { white-space: nowrap; padding-left: 14px; }
+
+/* D76: Fundamenty – tło komórki według zmiany do okresu obok (3 stopnie siły), legenda */
+.tab-eps td.zm-w1, .legenda-zm .zm-w1 { background: rgb(111 212 155 / .10); } .tab-eps td.zm-w2 { background: rgb(111 212 155 / .22); }
+.tab-eps td.zm-w3, .legenda-zm .zm-w3 { background: rgb(111 212 155 / .38); }
+.tab-eps td.zm-s1, .legenda-zm .zm-s1 { background: rgb(239 68 68 / .12); } .tab-eps td.zm-s2 { background: rgb(239 68 68 / .24); }
+.tab-eps td.zm-s3, .legenda-zm .zm-s3 { background: rgb(239 68 68 / .40); }
+.tab-fund td:not(:first-child) { padding-left: 8px; padding-right: 8px; }
+.legenda-zm { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--tekst-2); margin: 8px 0 2px; }
+.legenda-zm span { padding: 2px 8px; border-radius: 3px; border: 1px solid var(--linia); }
+/* D76: zmiany rekomendacji – plakietka zmiany, ocena kropką i słowem, kierunek celu */
+.plak { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12.5px; border: 1px solid var(--krawedz-mocna); color: var(--tekst-2); }
+.plak.w { color: var(--wzrost); border-color: var(--akcent-krawedz); background: var(--akcent-tlo); }
+.plak.s { color: var(--spadek); border-color: #6B2E2E; background: #3A1F1F; }
+.tab-eps td .oc { display: inline; }
+.tab-eps td span.w { color: var(--wzrost); } .tab-eps td span.s { color: var(--spadek); }

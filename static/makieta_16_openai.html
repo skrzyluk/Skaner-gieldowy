@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skaner giełdowy – makieta: modele OpenAI obok Claude</title>
+<link rel="stylesheet" href="fonty.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* tylko makieta: ramki i podpisy */
+  .mk { max-width: 1040px; }
+  .mk > section { margin-bottom: 40px; }
+  .mk .por { border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); padding: 10px 14px; margin: 8px 0 14px; }
+  .mk .etyk-mk { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--tekst-2); }
+</style>
+</head>
+<body>
+<!-- Przykładowe liczby artykułów i godziny: ilustracja układu. -->
+<main class="baza-zrodel ust mk">
+  <p class="pod"><a href="makieta.html">← strona spółki</a></p>
+  <h1>Modele OpenAI obok Claude</h1>
+
+  <section>
+    <h2>1. Pogłębiona analiza treści</h2>
+    <div class="por">
+      <p class="etyk-mk">Wariant A: według dostawcy</p>
+      <div class="analiza-pas"><span>Pogłęb analizę treści:</span> <b>18 artykułów z 24 godz.</b>
+        <button class="btn maly" type="button">Sonnet</button><button class="btn maly" type="button">Opus</button>
+        <button class="btn maly" type="button">GPT Sol</button><button class="btn maly" type="button">GPT Astra</button>
+        <span class="pod">ostatnia: GPT Sol · dziś 13:40 · <a href="#">otwórz w przeglądarce ↗</a></span>
+        <span class="pod an-uwaga">Uwaga: Ok. 5 min. Większe zużycie planu Claude albo ChatGPT – zalecany okres do 7 dni</span></div>
+    </div>
+    <div class="por">
+      <p class="etyk-mk">Wariant B: parami odpowiedników</p>
+      <div class="analiza-pas"><span>Pogłęb analizę treści:</span> <b>18 artykułów z 24 godz.</b>
+        <button class="btn maly" type="button">Sonnet</button><button class="btn maly" type="button">GPT Sol</button>
+        <button class="btn maly" type="button">Opus</button><button class="btn maly" type="button">GPT Astra</button>
+        <span class="pod">ostatnia: GPT Sol · dziś 13:40 · <a href="#">otwórz w przeglądarce ↗</a></span>
+        <span class="pod an-uwaga">Uwaga: Ok. 5 min. Większe zużycie planu Claude albo ChatGPT – zalecany okres do 7 dni</span></div>
+    </div>
+    <div class="por">
+      <p class="etyk-mk">Bez zalogowanego konta ChatGPT, po kliknięciu modelu GPT</p>
+      <div class="analiza-pas"><span>Pogłęb analizę treści:</span> <b>18 artykułów z 24 godz.</b>
+        <button class="btn maly" type="button">Sonnet</button><button class="btn maly" type="button">Opus</button>
+        <button class="btn maly" type="button">GPT Sol</button><button class="btn maly" type="button">GPT Astra</button>
+        <span class="an-blad">brak logowania do ChatGPT – polecenie „codex login” w terminalu</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Ustawienia: model do tłumaczeń i ocen</h2>
+    <div class="por">
+      <h2>Tłumaczenie i ocena tytułów</h2>
+      <div class="wykres-pas" role="group"><span class="etyk">Model</span><button type="button" aria-pressed="true">Haiku</button><button type="button" aria-pressed="false">GPT Luna</button></div>
+      <p class="pod">Obejmuje też układanie wątków i opisy serwisów. Zmiana dotyczy nowych tytułów; gotowe tłumaczenia i oceny zostają.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Ustawienia: nowy wiersz w Źródłach danych</h2>
+    <div class="por">
+      <table class="tab-eps tekst">
+        <thead><tr><th class="wl">Włączone</th><th>Źródło</th><th>Co daje</th><th>Giełdy</th><th>Wymaga</th><th>Stan</th></tr></thead>
+        <tbody>
+          <tr class="sek"><td colspan="6">AI i analiza treści</td></tr>
+          <tr><td><input type="checkbox" checked aria-label="Claude"></td><td>Claude (Claude Code)</td><td>tłumaczenie i ocena tytułów, wątki, wydarzenia, streszczenia raportów, podsumowania, opisy serwisów, szukanie portali, analiza treści</td><td>wszystkie</td><td>Claude Pro · limit planu</td><td>włączone</td></tr>
+          <tr><td><input type="checkbox" checked aria-label="OpenAI"></td><td>OpenAI (Codex)</td><td>analiza treści; tłumaczenie i ocena tytułów, wątki i opisy serwisów po wybraniu GPT Luna</td><td>wszystkie</td><td>plan ChatGPT · limit planu</td><td><span class="stan zly">brak logowania do ChatGPT</span></td></tr>
+          <tr><td><input type="checkbox" checked aria-label="Bigdata.com"></td><td>Bigdata.com</td><td>treść artykułów niepobranych w analizie treści Claude, rozmowy o wynikach</td><td>wszystkie</td><td>konektor claude.ai</td><td>włączone</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

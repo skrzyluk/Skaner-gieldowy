@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skaner giełdowy</title>
+<link rel="icon" href="ikona.ico">
+<link rel="stylesheet" href="fonty.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="boczny" aria-label="Portfel">
+  <div class="logo">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#0F2A23" stroke="#D4B26A" stroke-width="1.4"/><g fill="none" stroke="#D4B26A" stroke-width=".6" opacity=".85"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="11"/></g><path d="M11 25 L16 19 L20 22 L29 13" fill="none" stroke="#63CB91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="13" r="2" fill="#63CB91"/></svg>
+    <span>Skaner giełdowy</span>
+    <button class="zwin" id="zwin" type="button" aria-controls="lista" aria-expanded="true" aria-label="Zwiń listę spółek"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  </div>
+  <button class="szukaj" id="szukaj" type="button" aria-haspopup="dialog"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Szukaj<kbd>Ctrl+K</kbd></button>
+  <div class="wyciag" id="wyciag"></div>
+  <div class="lista" id="lista" aria-label="Pozycje portfela"></div>
+  <div class="menu">
+    <a href="#mapa" id="menu-mapa"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 4v16M12 13h8M4 10h8"/></svg>Mapa portfela</a>
+    <a href="#kalendarz" id="menu-kalendarz"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Kalendarz portfela</a>
+    <a href="#zrodla" id="menu-zrodla"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v4H5zM5 11h14v4H5zM5 17h9"/></svg>Baza źródeł</a>
+    <a href="#ustawienia" id="menu-ustawienia"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Ustawienia</a>
+  </div>
+</nav>
+
+<div class="praca">
+  <div class="pasek" role="region" aria-label="Stan giełd">
+    <div class="zeg" id="zegary"></div>
+    <span id="odswiezenie" aria-live="polite"></span>
+    <button type="button" class="odswiez" id="odswiez">Odśwież kursy</button>
+  </div>
+  <div class="przewijane">
+    <main class="uklad" id="glowna">
+      <p class="kom">Wczytywanie portfela…</p>
+    </main>
+  </div>
+</div>
+<dialog id="okno-szukaj" aria-labelledby="h-szukaj">
+  <h2 id="h-szukaj">Szukaj spółki, kryptowaluty albo waluty</h2>
+  <input id="fraza" type="search" autocomplete="off" placeholder="Ticker albo nazwa, np. CDR, Żabka, bitcoin, EURPLN" aria-describedby="szukaj-opis">
+  <p class="pod" id="szukaj-opis">Spółki z GPW z listy skanera, pozostałe z Yahoo Finance. Do Yahoo wychodzi tylko wpisana fraza.</p>
+  <div id="wyniki" role="list"></div>
+  <form method="dialog"><button class="btn" type="submit">Zamknij</button></form>
+</dialog>
+<script src="lib/lightweight-charts.standalone.production.js"></script>
+<script src="wykres.js"></script>
+<script src="opisy.js"></script>
+<script src="dymki.js"></script>
+<!-- D111: interfejs w kilku plikach; start.js ostatni -->
+<script src="js/wspolne.js"></script>
+<script src="js/pasek.js"></script>
+<script src="js/spolka.js"></script>
+<script src="js/wiadomosci.js"></script>
+<script src="js/zrodla.js"></script>
+<script src="js/jakosc.js"></script>
+<script src="js/ustawienia.js"></script>
+<script src="js/wyszukiwarka.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

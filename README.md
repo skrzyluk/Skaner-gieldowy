@@ -2,7 +2,33 @@
 
 Lokalna aplikacja na Windows 11, która po otwarciu pokazuje aktualne dane o spółkach z wyciągu brokera: kursy, wiadomości z różnych serwisów i blogów finansowych oraz raporty z relacji inwestorskich. Listę spółek bierze z wyciągu XTB (arkusz Open Positions).
 
-Stan (2026-12-06): etapy 0–5 i 7 ukończone, w tym 5b (Kontrola jakości, Właściciele); z etapu 6 – Wydarzenia (D63), podsumowanie raportów wynikowych (D64) oraz podsumowania i Wnioski (D65). Plan i postęp: [docs/PLAN.md](docs/PLAN.md).
+Stan (2026-12-20): wszystkie etapy planu (0–7) ukończone; etap 6 (AI) w trzech częściach: Wydarzenia (D63), streszczenia raportów wynikowych (D64), podsumowania i Wnioski (D65). Potem rozwój według decyzji D66–D114. Ostatnie zmiany: przebudowa kodu bez zmian w działaniu (D111), dane z wyciągu poza repozytorium (D112–D114) i poprawki po przeglądzie kodu. Plan, decyzje i dziennik: [docs/PLAN.md](docs/PLAN.md).
+
+## Co pokazuje
+
+Każda wartość ma źródło i czas pobrania. Gdy danych brakuje, aplikacja pisze to wprost („brak danych z X”), a nieaktualne dane oznacza. Każdy wskaźnik ma objaśnienie w dymku.
+
+**Panel spółek.** Spółki z najnowszego wyciągu XTB ze wszystkich giełd akcji obsługiwanych przez XTB (D61), alfabetycznie w grupach, ze zmianą dzienną i stanem sesji. Lista „Obserwowane” ze spółkami dodanymi z wyszukiwarki (Ctrl+K; także spółki z GPW, kryptowaluty i pary walut – D83, D84). U góry zegary giełd i przycisk „Odśwież kursy”.
+
+**Strona spółki.** Nagłówek z kursem w walucie natywnej i kartami wskaźników, a pod nim zakładki:
+
+| Zakładka | Co zawiera |
+|---|---|
+| Przegląd | wykres (Heikin Ashi, kropki reakcji kursu na wyniki, raporty i dni ex-dywidendy – D107), statystyki, najważniejsze wydarzenia, podsumowanie dnia, konsensus analityków, niespodzianki EPS, „Na radarze” |
+| Wiadomości | artykuły z wielu kanałów: serwisy finansowe, agencje, portale branżowe z USA, Europy i Polski; tytuły po polsku z oceną AI, wątki, osobno szum informacyjny i rekomendacje. Widoki: Wydarzenia, Artykuły, Podsumowania (dzień, tydzień, miesiąc) z Wnioskami. „Pogłęb analizę treści” daje raport z przypisami, oparty tylko na przeczytanych artykułach (D96–D99). Domyślny okres: 24 godz. |
+| Relacje inwestorskie | raporty z SEC EDGAR (USA) i ESPI/EBI (GPW) z linkiem do oryginału; streszczenie raportu wynikowego i rozmowy o wynikach (D64) |
+| Kalendarz, Dywidendy | najbliższe wydarzenia spółki, historia i stopa dywidendy |
+| Fundamenty | sprawozdania z 5 lat i kwartałów, zmiany względem okresu obok w kolorze (D76) |
+| Kontrola jakości | pasek ocen, 15 kryteriów, czerwone flagi, Piotroski F, Altman Z, ROIC, wartość godziwa (DCF z FMP, własny DCF skanera, mnożniki branży – D72, D77) |
+| Właściciele | struktura akcjonariatu, najwięksi akcjonariusze, transakcje insiderów, zgłoszenia 13D/13G; dla GPW komunikaty o progach 5% |
+| Konkurencja | spółki z tej samej branży ze wskaźnikami (D73, D74) |
+| Projekcje | cena docelowa i potencjał w walucie natywnej, trend rekomendacji, dla GPW rekomendacje biur maklerskich (D80) |
+
+Kryptowaluty i pary walut mają tylko Przegląd i Wiadomości.
+
+**Pozostałe strony w menu.** Mapa portfela – kafelki spółek według sektora ze zmianą z wybranego okresu (D78, D79). Kalendarz portfela – nadchodzące wydarzenia wszystkich spółek (D70). Baza źródeł – serwisy i portale branżowe z kontrolą działania, pokrycie branż, szukanie nowych portali przez AI (D47, D55, D110). Ustawienia – folder wyciągów, klucze API, adres dla SEC, włączanie źródeł danych i wybór modeli AI.
+
+**AI.** Claude przez `claude -p` na subskrypcji Claude Pro, bez klucza API: Haiku tłumaczy i ocenia tytuły, Sonnet układa wydarzenia, podsumowania, Wnioski i streszczenia raportów, Sonnet albo Opus robią analizę treści. Opcjonalnie modele GPT przez Codex CLI (D105). Każdy wynik AI ma datę i model. Bez AI aplikacja działa dalej, z tytułami w oryginale.
 
 ## Instalacja
 

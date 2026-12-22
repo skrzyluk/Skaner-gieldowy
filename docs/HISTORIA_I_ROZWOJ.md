@@ -1,6 +1,6 @@
 # Skaner giełdowy – historia powstania i kolejne kroki rozwoju
 
-Stan na: 2026-12-08 · Pozostałe dokumenty: [plan i rejestr decyzji](PLAN.md) · [dokumentacja techniczna](DOKUMENTACJA_TECHNICZNA.md)
+Stan na: 2026-12-22 · Pozostałe dokumenty: [plan i rejestr decyzji](PLAN.md) · [dokumentacja techniczna](DOKUMENTACJA_TECHNICZNA.md)
 
 ## 1. W skrócie
 
@@ -10,6 +10,17 @@ Stan na: 2026-12-08 · Pozostałe dokumenty: [plan i rejestr decyzji](PLAN.md) �
 | 2026-12-03 | **Etapy 1–5a**: makieta i wygląd, portfel z kursami, strona spółki (wykres Heikin Ashi, wskaźniki, wiadomości, wyszukiwarka), relacje inwestorskie, kalendarz, dywidendy, projekcje, fundamenty, konkurencja. Zwrot ku agregatorowi wiadomości (D34): źródła branżowe, tytuły po polsku i ocena AI (D35–D43) |
 | 2026-12-04 | Wątki w wiadomościach (D44), szum informacyjny (D46), baza wartościowych źródeł z kontrolą i archiwum (D50, D51), szukanie portali branżowych (D47, D55), modele AI z siecią (D56), pogłębiona analiza treści z raportem HTML (D48); jeden układ strony (D52) |
 | 2026-12-05 | Analiza metodą skilla Bigdata.com (D49 pomiar, D58, D59), nowe źródła HTML (TrendForce, 6 portali z P2), **Ustawienia** (klucze w DPAPI, adres SEC, folder wyciągów, wybór źródeł – D8, D10, D30), przegląd przejrzystości interfejsu, **etap 7**: przegląd kodu, dokumentacja |
+| 2026-12-06 | Wszystkie giełdy akcji z XTB (D61). **Etap 5b**: Kontrola jakości i Właściciele (D60, D62). **Etap 6**: Wydarzenia (D63) i streszczenia raportów wynikowych (D64) |
+| 2026-12-07 | **Etap 6**: podsumowania dnia, tygodnia i miesiąca z Wnioskami (D65). Zwijane wątki, zakładki i wiersz artykułu (D66–D68), naprawa zamrożonych świec Yahoo (D69), Kalendarz portfela (D70), DCF skanera i mnożniki branży (D72), konkurencja poza USA (D73) |
+| 2026-12-08 | Konkurencja z jednego źródła (D74), przychody z Operating Revenue (D75), kolory zmian (D76), nowe oceny jakości (D77), **Mapa portfela** z okresami (D78, D79) |
+| 2026-12-09 | Rekomendacje biur maklerskich dla GPW (D80, D81), polskie portale branżowe (D82), spółki z GPW w wyszukiwarce, kryptowaluty i pary walut (D83, D84), zbiorcza analiza treści i „Odśwież artykuły” (D85, D87) |
+| 2026-12-11 | Portale branżowe dla wszystkich branż Yahoo (D88) i prasa DE, FR, IT, ES (D93); analiza treści czyta artykuły z Google News (D86, D91), Sonnet z wysiłkiem wysokim (D92); widoki na całą szerokość (D89, D90); przegląd kodu |
+| 2026-12-14 | Przypisy jako linki (D94), agencje i serwisy ogólne (D95), jedna analiza treści z całego okresu (D96), panel alfabetycznie (D97), analiza tylko z przeczytanej treści (D98, D99) |
+| 2026-12-15 | Poprawki po audycie całego kodu (D100), węższe branże i portale bez RSS (D101, D102) |
+| 2026-12-16 | Plik exe i ikona (D103), domyślny okres 24 godz. (D104), modele OpenAI jako alternatywa (D105), zapasowe źródło branży (D106), reakcja kursu na wydarzenia (D107), portale dla kryptowalut i branża portalu według jego strony (D109, D110) |
+| 2026-12-17 | Przebudowa architektury bez zmian w działaniu (D111) |
+| 2026-12-19–20 | Dane z wyciągu poza repozytorium, „przykładowy ticker”, dokumenty bez danych prywatnych (D112–D114); repozytorium publiczne; poprawki po przeglądzie kodu |
+| 2026-12-22 | Sonnet 5.6 i Opus 5.6 po pomiarze P26 (D115); README z opisem aktualnego stanu |
 
 ## 2. Sposób pracy
 
@@ -56,7 +67,7 @@ Przejęty z projektu CzatAI i z wiki użytkownika:
 
 ## 4. Kolejne kroki rozwoju
 
-- **Czeka na użytkownika:** testy ręczne w oknie aplikacji (D29, D33 i D41 zaakceptowane 2026-12-05 i 2026-12-06).
+- **Czeka na użytkownika:** testy ręczne w oknie aplikacji – etapy 5b i 6, zmiany opisane w [PLAN.md](PLAN.md) (lista zadań), przebudowa D111 i modele D115 (D29, D33 i D41 zaakceptowane 2026-12-05 i 2026-12-06).
 - **D61 (2026-12-06):** wszystkie giełdy akcji z oferty XTB – 10 nowych giełd, symbol z nieznanej giełdy zostaje na liście z jawnym brakiem danych.
 - **Etap 5b (2026-12-06, zrobiony):** zakładki Kontrola jakości i Właściciele (D60). Wyniki mają ocenę słowem i kolorem. Marże, ROE i dług są oceniane względem średniej branży Damodarana (D62, pomiar P6). Jest pasek pasm DCF i zgłoszenia 13D/13G z nazwą inwestora. Czeka test ręczny.
 - **Etap 6, Wydarzenia (2026-12-06, zrobione):** Sonnet łączy artykuły z 7 dni w wydarzenia z kategorią, streszczeniem, „wpływem na biznes”, siłą i kierunkiem wpływu (D63, pomiar P7). Układa się samo przy otwarciu spółki, gdy doszły nowe zdarzenia wartościowe, najwyżej raz na 2 godz.; „Sprawdź w sieci” weryfikuje wydarzenia o wysokim wpływie. W Wiadomościach przełącznik „Wydarzenia / Artykuły”, w Przeglądzie 3 najważniejsze. Czeka test ręczny. Reszta etapu 6 (podsumowania, Wnioski, raporty) do wyboru.
@@ -104,5 +115,9 @@ Przejęty z projektu CzatAI i z wiki użytkownika:
   - Ograniczenia: część spółek nie ma dat wyników w Yahoo, a giełdy poza USA i GPW nie mają źródła raportów.
 - **Portale branżowe dla kryptowalut (D109, 2026-12-16):** TokenPost i 10 innych serwisów o kryptowalutach widać przy kryptowalutach, nie tylko przy spółkach z tej branży.
 - **Branża portalu według jego strony (D110, 2026-12-16):** proponowany portal dostaje branżę według opisu na swojej stronie, a serwisy ogólne trafiają do osobnej sekcji zamiast do branży spółki.
+- **Przebudowa architektury (2026-12-17, zrobione, D111):** to samo działanie w mniejszych częściach kodu: zadania AI w tle w jednej klasie, tabela źródeł dla bramki Ustawień z testem kompletności, wspólna pamięć wyników, trasy API w pakiecie `trasy/`, interfejs podzielony na 10 plików w `static/js/`.
+- **Dane z wyciągu poza repozytorium (2026-12-19–20, zrobione, D112–D114):** w kodzie, testach i dokumentach nie ma tickerów, nazw spółek ani liczb z wyciągu – spółki z pomiarów to „przykładowy ticker”, testy używają spółek publicznych spoza wyciągu. Repozytorium jest publiczne od 2026-12-20.
+- **Poprawki po przeglądzie kodu (2026-12-20, zrobione):** znacznik „nieaktualne” przy kursie nie pojawia się już błędnie przez kilkanaście minut po zamknięciu sesji, kanały portali branżowych pobierane ze strażą adresów lokalnych, liczbę artykułów do analizy liczy serwer.
+- **Sonnet 5.6 i Opus 5.6 (2026-12-22, zrobione, P26, D115):** pomiar na tym samym wejściu dla wersji 5.5 i 5.6: Opus 5.6 tak samo szybki i drogi, Sonnet 5.6 częściej szuka w sieci (więcej limitu, więcej znalezionych portali). Wszystkie zadania Sonneta i Opusa na 5.6; Haiku zostaje na 5.5. Podsumowanie z samym wypełniaczem zamiast treści jest teraz błędem.
 - **Odłożone:** The Guardian i Euronews (wymagają uczciwego nagłówka zamiast przeglądarkowego, P21); Santander Bank Polska – brak notowań w Yahoo (potrzebne inne źródło kursu); szukanie po nazwie handlowej (Pekao); raporty IR dla giełd europejskich poza GPW.
-- **Techniczne:** interfejs (`static/app.js`, ok. 1600 linii) nie ma testów automatycznych.
+- **Techniczne:** interfejs (`static/js/`, 10 plików, D111) nie ma testów automatycznych – sprawdzany składnią (`node --check`) i w przeglądarce na serwerze testowym.

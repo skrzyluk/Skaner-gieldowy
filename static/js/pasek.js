@@ -122,7 +122,8 @@ function rysujGlowna() {
   if (!wybrany()) {
     strona?.wykres.chart.remove();
     strona = null;
-    m.replaceChildren(el('p', stan.blad_portfela ? 'kom blad' : 'kom', stan.blad_portfela ? `Brak portfela: ${stan.blad_portfela}` : 'Wyciąg nie zawiera otwartych pozycji.'));
+    m.replaceChildren(el('p', stan.blad_portfela ? 'kom blad' : 'kom', stan.blad_portfela ? `Brak portfela: ${stan.blad_portfela}`
+      : stan.portfel?.pozycje.length ? 'Wybierz spółkę z listy.' : 'Wyciąg nie zawiera otwartych pozycji.'));
     return;
   }
   const poz = wybrany();

@@ -54,8 +54,8 @@ const RYNKI = { kr: 'kryptowaluta', fx: 'para walut' };
 const jestRynek = (poz) => poz?.gielda in RYNKI;
 const para = (poz) => poz.gielda === 'kr' ? `${poz.symbol}/USD` : `${poz.symbol.slice(0, 3)}/${poz.symbol.slice(3)}`;
 function wybrany() {
-  const t = decodeURIComponent(location.hash.slice(1)), poz = wszystkiePozycje();
-  return poz.find(p => p.ticker === t) || poz[0];
+  const t = decodeURIComponent(location.hash.slice(1));  // D116: bez wyboru żadna spółka nie jest wczytywana
+  return wszystkiePozycje().find(p => p.ticker === t);
 }
 function lista(ticker) {
   if (stan.obserwowane.some(p => p.ticker === ticker)) return 'obserwowane';

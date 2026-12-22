@@ -264,11 +264,15 @@ def test_api_jakosc(tmp_path):
         wywolania.append((gielda, symbol, nazwa))
         raise httpx.ConnectError("x")  # przejściowy błąd: wynik nie zostaje w pamięci
 
+    def branze_wyceny(*a):
+        raise httpx.ConnectError("x")
+
     def yahoo(symbol):
         wywolania.append(symbol)
         return {**DANE_YAHOO, "info": {**DANE_YAHOO["info"], "quoteType": "ETF" if symbol == "SPY" else "EQUITY"}}
 
     app = aplikacja.utworz(tmp_path, PORT, lambda s: {}, pobierz_jakosc=yahoo, pobierz_branze=branze,
+                           pobierz_wycene_branzy=branze_wyceny,
                            pobierz_dcf=lambda s: {"dcf": 200.0, "kurs": 140.0, "data": "2026-12-06"})
     with TestClient(app, base_url=f"http://127.0.0.1:{PORT}") as k:
         d = k.get("/api/jakosc", params={"ticker": "AMD.US"}, headers=HOST).json()

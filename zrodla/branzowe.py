@@ -1111,6 +1111,7 @@ SKAD_P19 = "pomiar P19, 2026-12-11"
 SKAD_P20 = "pomiar P20, 2026-12-11"
 SKAD_P21 = "pomiar P21, 2026-12-14"
 SKAD_P22 = "pomiar P22, 2026-12-15"
+SKAD_P28 = "pomiar P28, 2026-12-22"
 SKAD_D109 = "wskazany przez użytkownika, 2026-12-16"
 PLATNE = {"DigiTimes Asia": "treść płatna (pomiar D48, 2026-12-04)"}  # D50: płatne pomijane całkowicie
 
@@ -1500,6 +1501,454 @@ def podziel(sekcje: list[str], serwis: str) -> list[str]:
     return list(dict.fromkeys([s for s in sekcje if s not in DZIELONE or not nowe] + nowe))
 
 
+# P28 (ANALIZA 26, D121): prasa z 13 krajów; kraj daje plakietkę przy artykule i strefę czasową
+KANALY_P28 = {
+    "CN": {
+        AGENCJE: [
+            ("中新网 财经", "https://www.chinanews.com.cn/rss/finance.xml"),
+            ("钛媒体", "https://www.tmtpost.com/rss.xml"),
+        ],
+        "internet, platformy i startupy": [
+            ("TechNode", "https://technode.com/feed/"),
+            ("Pandaily", "https://pandaily.com/feed/"),
+        ],
+        "elektronika użytkowa": [
+            ("IT之家", "https://www.ithome.com/rss/"),
+            ("cnBeta", "https://www.cnbeta.com.tw/backend.php"),
+            ("爱范儿", "https://www.ifanr.com/feed"),
+        ],
+        "komputery, serwery i pamięci": [
+            ("超能网", "https://www.expreview.com/rss.php"),
+        ],
+        "sztuczna inteligencja": [
+            ("量子位", "https://www.qbitai.com/feed"),
+            ("雷峰网", "https://www.leiphone.com/feed"),
+        ],
+        "samochody elektryczne i baterie": [
+            ("CnEVPost", "https://cnevpost.com/feed/"),
+            ("CarNewsChina", "https://carnewschina.com/feed/"),
+        ],
+        "OZE i magazyny energii": [
+            ("pv magazine 中国", "https://www.pv-magazine-china.com/feed/"),
+        ],
+    },
+    "TW": {
+        AGENCJE: [
+            ("中央社 財經", "https://feeds.feedburner.com/rsscna/finance"),
+            ("自由財經", "https://news.ltn.com.tw/rss/business.xml"),
+            ("經濟日報", "https://money.udn.com/rssfeed/news/1001/5591?ch=money"),
+            ("科技新報 財經", "https://finance.technews.tw/feed/"),
+            ("鉅亨網", "https://news.cnyes.com/rss/v1/news/category/headline"),
+        ],
+        "internet, platformy i startupy": [
+            ("INSIDE", "https://www.inside.com.tw/feed/rss"),
+        ],
+        "półprzewodniki": [
+            ("科技新報", "https://technews.tw/feed/"),
+            ("電子工程專輯", "https://www.eettaiwan.com/feed/"),
+            ("EDN Taiwan", "https://www.edntaiwan.com/feed/"),
+        ],
+        "elektronika użytkowa": [
+            ("mashdigi", "https://mashdigi.com/feed/"),
+        ],
+        "komputery, serwery i pamięci": [
+            ("電腦王", "https://feeds.feedburner.com/techbang/daily"),
+            ("XFastest", "https://news.xfastest.com/feed/"),
+        ],
+    },
+    "KR": {
+        AGENCJE: [
+            ("연합뉴스 경제", "https://www.yna.co.kr/rss/economy.xml"),
+            ("매일경제", "https://www.mk.co.kr/rss/30100041/"),
+            ("조선비즈", "https://biz.chosun.com/arc/outboundfeeds/rss/?outputType=xml"),
+            ("아시아경제", "https://www.asiae.co.kr/rss/economy.htm"),
+        ],
+        "półprzewodniki": [
+            ("전자신문", "http://rss.etnews.com/Section901.xml"),
+            ("디일렉", "https://www.thelec.kr/rss/allArticle.xml"),
+        ],
+        "elektronika użytkowa": [
+            ("ZDNet Korea", "https://feeds.feedburner.com/zdkorea"),
+        ],
+        "telekomunikacja": [
+            ("디지털데일리", "https://www.ddaily.co.kr/rss.xml"),
+        ],
+        "sztuczna inteligencja": [
+            ("AI타임스", "https://www.aitimes.com/rss/allArticle.xml"),
+            ("인공지능신문", "https://www.aitimes.kr/rss/allArticle.xml"),
+        ],
+        "przemysł i automatyka": [
+            ("로봇신문", "https://www.irobotnews.com/rss/allArticle.xml"),
+        ],
+        "producenci samochodów i części": [
+            ("오토헤럴드", "https://www.autoherald.co.kr/rss/allArticle.xml"),
+            ("오토데일리", "https://www.autodaily.co.kr/rss/allArticle.xml"),
+        ],
+        "elektroenergetyka i sieci": [
+            ("전기신문", "https://www.electimes.com/rss/allArticle.xml"),
+        ],
+        "ropa i gaz": [
+            ("투데이에너지", "https://www.todayenergy.kr/rss/allArticle.xml"),
+            ("에너지신문", "https://www.energy-news.co.kr/rss/allArticle.xml"),
+        ],
+        "górnictwo i metale": [
+            ("철강금속신문", "https://www.snmnews.com/rss/allArticle.xml"),
+            ("페로타임즈", "https://www.ferrotimes.com/rss/allArticle.xml"),
+        ],
+        "żegluga i porty": [
+            ("한국해운신문", "https://www.maritimepress.co.kr/rss/allArticle.xml"),
+            ("쉬핑뉴스넷", "https://www.shippingnewsnet.com/rss/allArticle.xml"),
+        ],
+        "transport drogowy i logistyka": [
+            ("물류신문", "https://www.klnews.co.kr/rss/allArticle.xml"),
+        ],
+        "farmacja i biotechnologia": [
+            ("히트뉴스", "http://www.hitnews.co.kr/rss/allArticle.xml"),
+            ("의학신문", "http://www.bosa.co.kr/rss/allArticle.xml"),
+        ],
+        "żywność i napoje": [
+            ("식품음료신문", "https://www.thinkfood.co.kr/rss/allArticle.xml"),
+        ],
+        "kosmetyki i artykuły domowe": [
+            ("장업신문", "https://www.jangup.com/rss/allArticle.xml"),
+        ],
+        "ubezpieczenia": [
+            ("보험매일", "https://www.fins.co.kr/rss/allArticle.xml"),
+        ],
+    },
+    "JP": {
+        AGENCJE: [
+            ("東洋経済オンライン", "https://toyokeizai.net/list/feed/rss"),
+            ("ITmedia ビジネス", "https://rss.itmedia.co.jp/rss/2.0/business.xml"),
+            ("ダイヤモンド・オンライン", "https://diamond.jp/list/feed/rss/dol"),
+        ],
+        "półprzewodniki": [
+            ("EE Times Japan", "https://rss.itmedia.co.jp/rss/2.0/eetimes.xml"),
+        ],
+        "elektrotechnika i komponenty": [
+            ("EDN Japan", "https://rss.itmedia.co.jp/rss/2.0/edn.xml"),
+            ("電波新聞デジタル", "https://dempa-digital.com/feed"),
+        ],
+        "komputery, serwery i pamięci": [
+            ("PC Watch", "https://pc.watch.impress.co.jp/data/rss/1.0/pcw/feed.rdf"),
+        ],
+        "producenci samochodów i części": [
+            ("Car Watch", "https://car.watch.impress.co.jp/data/rss/1.0/car/feed.rdf"),
+            ("レスポンス", "https://response.jp/rss/index.rdf"),
+        ],
+        "żegluga i porty": [
+            ("海事プレス", "https://www.kaijipress.com/feed/"),
+        ],
+        "lotnictwo cywilne": [
+            ("Aviation Wire", "https://www.aviationwire.jp/feed"),
+        ],
+        "farmacja i biotechnologia": [
+            ("薬事日報", "https://www.yakuji.co.jp/feed"),
+        ],
+        "gry wideo": [
+            ("4Gamer", "https://www.4gamer.net/rss/index.xml"),
+        ],
+        "oprogramowanie dla firm i chmura": [
+            ("クラウド Watch", "https://cloud.watch.impress.co.jp/data/rss/1.0/clw/feed.rdf"),
+        ],
+        "przemysł i automatyka": [
+            ("MONOist", "https://rss.itmedia.co.jp/rss/2.0/monoist.xml"),
+        ],
+        "telekomunikacja": [
+            ("ケータイ Watch", "https://k-tai.watch.impress.co.jp/data/rss/1.0/ktw/feed.rdf"),
+        ],
+        "e-commerce": [
+            ("ネットショップ担当者フォーラム", "https://netshop.impress.co.jp/rss.xml"),
+        ],
+        "supermarkety i handel spożywczy": [
+            ("流通ニュース", "https://www.ryutsuu.biz/feed"),
+        ],
+        "transport drogowy i logistyka": [
+            ("LNEWS", "https://www.lnews.jp/feed"),
+        ],
+        "hotele i podróże": [
+            ("トラベルボイス", "https://www.travelvoice.jp/feed"),
+        ],
+        "żywność i napoje": [
+            ("食品新聞", "https://shokuhin.net/feed/"),
+        ],
+        "płatności i fintech": [
+            ("ペイメントナビ", "https://paymentnavi.com/feed"),
+        ],
+        "odzież i marki modowe": [
+            ("WWDJAPAN", "https://www.wwdjapan.com/feed"),
+            ("FASHIONSNAP", "https://www.fashionsnap.com/rss.xml"),
+        ],
+        "ropa i gaz": [
+            ("gasエネルギー新聞", "https://www.gas-enenews.co.jp/feed/"),
+        ],
+    },
+    "IN": {
+        AGENCJE: [
+            ("The Economic Times", "https://economictimes.indiatimes.com/rssfeedsdefault.cms"),
+            ("Mint – Companies", "https://www.livemint.com/rss/companies"),
+            ("Business Standard", "https://www.business-standard.com/rss/companies-101.rss"),
+            ("BusinessLine", "https://www.thehindubusinessline.com/companies/feeder/default.rss"),
+            ("अमर उजाला – बिज़नेस", "https://www.amarujala.com/rss/business.xml"),
+            ("दैनिक भास्कर – बिज़नेस", "https://www.bhaskar.com/rss-v1--category-1051.xml"),
+        ],
+        "telekomunikacja": [
+            ("ETTelecom", "https://telecom.economictimes.indiatimes.com/rss/topstories"),
+        ],
+        "producenci samochodów i części": [
+            ("RushLane", "https://www.rushlane.com/feed"),
+            ("Autocar Professional", "https://www.autocarpro.in/rssfeeds/all"),
+        ],
+        "elektroenergetyka i sieci": [
+            ("ETEnergyWorld", "https://energy.economictimes.indiatimes.com/rss/topstories"),
+        ],
+        "żegluga i porty": [
+            ("Maritime Gateway", "https://www.maritimegateway.com/feed/"),
+        ],
+        "transport drogowy i logistyka": [
+            ("ETInfra", "https://infra.economictimes.indiatimes.com/rss/topstories"),
+        ],
+        "farmacja i biotechnologia": [
+            ("ETPharma", "https://pharma.economictimes.indiatimes.com/rss/topstories"),
+            ("Express Pharma", "https://www.expresspharma.in/feed/"),
+        ],
+        "chemia i tworzywa": [
+            ("Indian Chemical News", "https://www.indianchemicalnews.com/feed/"),
+        ],
+        "sieci sklepów": [
+            ("ETRetail", "https://retail.economictimes.indiatimes.com/rss/topstories"),
+        ],
+        "banki": [
+            ("ETBFSI", "https://bfsi.economictimes.indiatimes.com/rss/topstories"),
+        ],
+        "oprogramowanie dla firm i chmura": [
+            ("ETCIO", "https://cio.economictimes.indiatimes.com/rss/topstories"),
+        ],
+        "internet, platformy i startupy": [
+            ("Inc42", "https://inc42.com/feed/"),
+            ("MediaNama", "https://www.medianama.com/feed/"),
+        ],
+        "OZE i magazyny energii": [
+            ("Mercom India", "https://www.mercomindia.com/feed"),
+            ("pv magazine India", "https://www.pv-magazine-india.com/feed/"),
+        ],
+        "elektrotechnika i komponenty": [
+            ("ELE Times", "https://www.eletimes.com/feed"),
+            ("Electronics For You", "https://www.electronicsforu.com/feed"),
+        ],
+    },
+    "TH": {
+        AGENCJE: [
+            ("Bangkok Post – Business", "https://www.bangkokpost.com/rss/data/business.xml"),
+            ("ประชาชาติธุรกิจ", "https://www.prachachat.net/feed"),
+            ("ข่าวหุ้นธุรกิจ", "https://www.kaohoon.com/feed"),
+            ("อินโฟเควสท์", "https://www.infoquest.co.th/feed"),
+            ("THE STANDARD", "https://thestandard.co/feed/"),
+        ],
+        "elektronika użytkowa": [
+            ("Blognone", "https://www.blognone.com/atom.xml"),
+        ],
+        "producenci samochodów i części": [
+            ("Autolife Thailand", "https://www.autolifethailand.tv/feed/"),
+            ("Headlight Magazine", "https://www.headlightmag.com/feed/"),
+        ],
+        "elektroenergetyka i sieci": [
+            ("Energy News Center", "https://www.energynewscenter.com/feed/"),
+        ],
+        "internet, platformy i startupy": [
+            ("Techsauce", "https://techsauce.co/feed"),
+        ],
+        "reklama i wydawcy": [
+            ("Marketeer", "https://marketeeronline.co/feed"),
+            ("Marketing Oops!", "https://www.marketingoops.com/feed/"),
+        ],
+    },
+    "ID": {
+        AGENCJE: [
+            ("CNBC Indonesia", "https://www.cnbcindonesia.com/rss"),
+            ("ANTARA – Ekonomi", "https://www.antaranews.com/rss/ekonomi.xml"),
+            ("CNN Indonesia – Ekonomi", "https://www.cnnindonesia.com/ekonomi/rss"),
+            ("Tempo – Bisnis", "https://rss.tempo.co/bisnis"),
+            ("Republika – Ekonomi", "https://www.republika.co.id/rss/ekonomi/"),
+            ("IDX Channel", "https://www.idxchannel.com/rss"),
+            ("Katadata", "https://katadata.co.id/rss"),
+        ],
+        "ropa i gaz": [
+            ("Dunia Energi", "https://www.dunia-energi.com/feed/"),
+            ("Ruang Energi", "https://www.ruangenergi.com/feed/"),
+        ],
+        "górnictwo i metale": [
+            ("Majalah TAMBANG", "https://www.tambang.co.id/feed"),
+        ],
+        "rolnictwo i agrochemia": [
+            ("InfoSAWIT", "https://www.infosawit.com/feed/"),
+        ],
+    },
+    "MY": {
+        AGENCJE: [
+            ("Malay Mail – Money", "https://www.malaymail.com/feed/rss/money"),
+            ("Free Malaysia Today – Business", "https://www.freemalaysiatoday.com/category/category/business/feed/"),
+            ("BusinessToday Malaysia", "https://www.businesstoday.com.my/feed/"),
+        ],
+        "telekomunikacja": [
+            ("Malaysian Wireless", "https://www.malaysianwireless.com/feed/"),
+        ],
+        "producenci samochodów i części": [
+            ("Paul Tan's Automotive News", "https://paultan.org/feed/"),
+            ("DSF.my", "https://dsf.my/feed/"),
+        ],
+        "elektronika użytkowa": [
+            ("SoyaCincau", "https://soyacincau.com/feed/"),
+            ("Amanz", "https://amanz.my/feed/"),
+        ],
+        "internet, platformy i startupy": [
+            ("Digital News Asia", "https://www.digitalnewsasia.com/rss.xml"),
+        ],
+    },
+    "VN": {
+        AGENCJE: [
+            ("CafeF", "https://cafef.vn/doanh-nghiep.rss"),
+            ("VnExpress – Kinh doanh", "https://vnexpress.net/rss/kinh-doanh.rss"),
+            ("Vietstock", "https://vietstock.vn/830/chung-khoan/co-phieu.rss"),
+            ("Thanh Niên – Kinh tế", "https://thanhnien.vn/rss/kinh-te.rss"),
+            ("VietnamPlus – Kinh tế", "https://www.vietnamplus.vn/rss/kinhte-311.rss"),
+            ("Dân trí – Kinh doanh", "https://dantri.com.vn/rss/kinh-doanh.rss"),
+            ("Việt Nam News – Economy", "https://vietnamnews.vn/rss/economy.rss"),
+        ],
+        "elektroenergetyka i sieci": [
+            ("Năng lượng Việt Nam", "https://nangluongvietnam.vn/rss_feed/"),
+        ],
+        "transport drogowy i logistyka": [
+            ("Vietnam Logistics Review", "https://vlr.vn/rss/news"),
+        ],
+    },
+    "SA": {
+        AGENCJE: [
+            ("الشرق الأوسط – اقتصاد", "https://aawsat.com/feed/economy"),
+        ],
+        "ropa i gaz": [
+            ("الطاقة", "https://attaqa.net/feed/"),
+        ],
+        "elektronika użytkowa": [
+            ("عالم التقنية", "https://www.tech-wd.com/wd/feed/"),
+        ],
+    },
+    "AE": {
+        AGENCJE: [
+            ("The National – Business", "https://www.thenationalnews.com/arc/outboundfeeds/rss/category/business/?outputType=xml"),
+            ("Arabian Business", "https://www.arabianbusiness.com/feed"),
+            ("Gulf Business", "https://gulfbusiness.com/feed/"),
+            ("Economy Middle East", "https://economymiddleeast.com/feed/"),
+        ],
+        "ropa i gaz": [
+            ("Oil & Gas Middle East", "https://www.oilandgasmiddleeast.com/feed"),
+        ],
+        "elektronika użytkowa": [
+            ("البوابة التقنية", "https://aitnews.com/feed/"),
+        ],
+        "budownictwo": [
+            ("Construction Week", "https://www.constructionweekonline.com/feed"),
+        ],
+        "woda i wodociągi": [
+            ("Utilities Middle East", "https://www.utilities-me.com/feed"),
+        ],
+        "transport drogowy i logistyka": [
+            ("Logistics Middle East", "https://www.logisticsmiddleeast.com/feed"),
+        ],
+        "hotele i podróże": [
+            ("Hotelier Middle East", "https://www.hoteliermiddleeast.com/feed"),
+        ],
+        "lotnictwo cywilne": [
+            ("Aviation Business Middle East", "https://www.aviationbusinessme.com/feed"),
+        ],
+        "sieci sklepów": [
+            ("Images RetailME", "https://www.imagesretailme.com/feed/"),
+        ],
+        "oprogramowanie dla firm i chmura": [
+            ("TahawulTech", "https://www.tahawultech.com/feed/"),
+        ],
+    },
+    "AU": {
+        AGENCJE: [
+            ("SMH – Business", "https://www.smh.com.au/rss/business.xml"),
+            ("ABC News – Business", "https://www.abc.net.au/news/feed/51892/rss.xml"),
+            ("Small Caps", "https://smallcaps.com.au/feed/"),
+        ],
+        "rolnictwo i agrochemia": [
+            ("Beef Central", "https://www.beefcentral.com/feed/"),
+        ],
+        "producenci samochodów i części": [
+            ("CarExpert", "https://www.carexpert.com.au/feed"),
+        ],
+        "transport drogowy i logistyka": [
+            ("MHD Supply Chain", "https://mhdsupplychain.com.au/feed/"),
+            ("Prime Mover Magazine", "https://primemovermag.com.au/feed/"),
+        ],
+        "lotnictwo cywilne": [
+            ("Australian Aviation", "https://australianaviation.com.au/feed/"),
+        ],
+        "sieci sklepów": [
+            ("Inside Retail", "https://insideretail.com.au/feed"),
+        ],
+        "oprogramowanie dla firm i chmura": [
+            ("iTnews", "https://www.itnews.com.au/RSS/rss.ashx"),
+        ],
+        "OZE i magazyny energii": [
+            ("RenewEconomy", "https://reneweconomy.com.au/feed/"),
+            ("pv magazine Australia", "https://www.pv-magazine-australia.com/feed/"),
+        ],
+        "elektroenergetyka i sieci": [
+            ("Energy Source & Distribution", "https://esdnews.com.au/feed/"),
+            ("Utility Magazine", "https://utilitymagazine.com.au/feed/"),
+        ],
+        "przemysł i automatyka": [
+            ("Manufacturers' Monthly", "https://www.manmonthly.com.au/feed/"),
+        ],
+        "kolej": [
+            ("Rail Express", "https://www.railexpress.com.au/feed/"),
+        ],
+        "żywność i napoje": [
+            ("Food & Beverage Industry News", "https://foodmag.com.au/feed/"),
+        ],
+        "odpady i recykling": [
+            ("Waste Management Review", "https://wastemanagementreview.com.au/feed/"),
+        ],
+    },
+    "ZA": {
+        AGENCJE: [
+            ("Moneyweb", "https://www.moneyweb.co.za/feed/"),
+            ("Daily Maverick", "https://www.dailymaverick.co.za/dmrss/"),
+            ("Cape Business News", "https://www.cbn.co.za/feed/"),
+        ],
+        "telekomunikacja": [
+            ("TechCentral", "https://techcentral.co.za/feed/"),
+        ],
+        "rolnictwo i agrochemia": [
+            ("Farmer's Weekly", "https://www.farmersweekly.co.za/feed/"),
+        ],
+        "elektronika użytkowa": [
+            ("Gadget", "https://gadget.co.za/feed/"),
+        ],
+        "internet, platformy i startupy": [
+            ("Ventureburn", "https://ventureburn.com/feed/"),
+        ],
+        "transport drogowy i logistyka": [
+            ("Freight News", "https://freightnews.co.za/functions/rssFeed"),
+        ],
+        "oprogramowanie dla firm i chmura": [
+            ("ITWeb", "https://www.itweb.co.za/rss"),
+        ],
+        "elektroenergetyka i sieci": [
+            ("ESI Africa", "https://www.esi-africa.com/feed/"),
+        ],
+        "obronność": [
+            ("defenceWeb", "https://www.defenceweb.co.za/feed/"),
+        ],
+    },
+}
+KRAJ_KANALU = {adres: kraj for kraj, sekcje in KANALY_P28.items() for lista in sekcje.values() for _, adres in lista}
+
+
 def startowe() -> list[dict]:
     """Serwisy z KANALY i STRONY_HTML dla bazy źródeł (D50); ten sam adres w kilku branżach = jeden serwis."""
     wynik = {}
@@ -1507,7 +1956,7 @@ def startowe() -> list[dict]:
                               (True, STRONY_HTML_P2, SKAD_HTML_P2), (False, KANALY_P16, SKAD_P16),
                               (False, KANALY_P19, SKAD_P19), (False, KANALY_P20, SKAD_P20),
                               (False, KANALY_P21, SKAD_P21), (False, KANALY_P22, SKAD_P22), (True, STRONY_HTML_P22, SKAD_P22),
-                              (True, STRONY_HTML_D109, SKAD_D109)):
+                              (True, STRONY_HTML_D109, SKAD_D109), *((False, k, SKAD_P28) for k in KANALY_P28.values())):
         for sekcja, serwisy in lista.items():
             for nazwa, adres in serwisy:
                 s = wynik.setdefault(adres, {"nazwa": nazwa, "adres": adres, "html": html, "branze": [], "skad": skad,

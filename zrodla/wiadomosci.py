@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from itertools import zip_longest
+from zoneinfo import ZoneInfo
 from urllib.parse import parse_qs, quote_plus, urljoin, urlsplit
 
 import feedparser
@@ -23,6 +24,7 @@ import yfinance as yf
 import tickery
 import ustawienia
 from zrodla import finnhub, lokalne as lokalne_
+from zrodla.branzowe import KRAJ_KANALU
 
 PRZEGLADARKA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
@@ -142,11 +144,18 @@ def typ_wg_wydawcy(wydawca: str) -> str:
     return "opinia" if any(x in w for x in OPINIE) else "wiadomość"
 
 
-def _czas_wpisu(e) -> int | None:
+_STREFA = re.compile(r"([+-]\d\d:?\d\d|[A-Z]{1,5})\s*$")  # strefa na końcu daty wpisu
+CZAS_LOKALNY_JAKO_GMT = {"https://www.mercomindia.com/feed"}  # P28
+
+
+def _czas_wpisu(e, kanal: str = "") -> int | None:
     st = e.get("published_parsed") or e.get("updated_parsed")
     if not st:
         return None
     czas = calendar.timegm(st)
+    kraj = KRAJ_KANALU.get(kanal)
+    if kraj and (kanal in CZAS_LOKALNY_JAKO_GMT or not _STREFA.search(e.get("published") or e.get("updated") or "")):
+        czas = int(datetime(*st[:6], tzinfo=ZoneInfo(lokalne_.KRAJE[kraj][1])).timestamp())
     # część kanałów podaje czas lokalny jako UTC (pomiar P1: TheElec, Finextra) - czas z przyszłości to czas nieznany
     return None if czas > time.time() + 600 else czas
 
@@ -267,8 +276,8 @@ def _branzowy(klient, sekcja: str, serwis: str, url: str, nazwy: tuple, tematy: 
         opis = re.sub(r"<[^>]+>", " ", e.get("summary") or "")
         pasuje, temat = dopasuj(f"{tytul} {opis}", nazwy, tematy)
         if tytul and link.startswith(("https://", "http://")) and pasuje:
-            wynik.append(Artykul(tytul, link, serwis, _kanal(sekcja), e["czas"] if html else _czas_wpisu(e),
-                                 temat=temat, tylko_data=bool(e.get("tylko_data"))))
+            wynik.append(Artykul(tytul, link, serwis, _kanal(sekcja), e["czas"] if html else _czas_wpisu(e, url),
+                                 temat=temat, tylko_data=bool(e.get("tylko_data")), kraj=KRAJ_KANALU.get(url)))
     return wynik
 
 
@@ -574,4 +583,4 @@ def czasy_wpisow(adres: str, html: bool) -> list[int | None]:
     with nowy_klient() as klient:
         if html:
             return [e["czas"] for e in _wpisy_html(klient, adres, 0)]
-        return [_czas_wpisu(e) for e in _wpisy_kanalu(klient, adres, 0)]
+        return [_czas_wpisu(e, adres) for e in _wpisy_kanalu(klient, adres, 0)]

@@ -1506,6 +1506,8 @@ Metoda: `narzedzia/p27_wyszukiwarki_lokalne.py`, 10 dużych spółek z listy sta
 - **Mało wyników w RPA, ZEA i Australii:** te kraje potrzebują własnych portali (etap 5).
 - **Nazwy z Wikidata:** 20 z 22 sprawdzonych dużych spółek ma nazwę w co najmniej jednym z języków.
 
+- **Ocena Haiku** (jedno wywołanie, 40 tytułów o jednej dużej spółce, po 2–4 z 12 krajów; z RPA nie było artykułów): 64 s, ocenione wszystkie, tłumaczenia wierne w każdym języku. „Głównie o spółce” 28, „wzmianka” 12, „inny” 0; „wartościowy” 23, „zwykły” 11, „szum” 6. Przy tym tempie 500 tytułów to ok. 13 minut. Wiele tytułów z różnych krajów opisuje to samo zdarzenie.
+
 **Decyzje D118, D119, D120.**
 
 ## 26. P28 – portale branżowe i finansowe z 13 krajów (2026-12-22)
@@ -1710,4 +1712,4 @@ Metoda: `narzedzia/p28_portale_azja.py`, warunki jak w P19 i P20: działający k
 - Mercom India podpisuje czas indyjski jako GMT – ta sama poprawka.
 - iThome (Tajwan) zapisuje godziny w układzie 12-godzinnym bez oznaczenia pory dnia, więc czasu nie da się ustalić.
 
-**Decyzja D121: czeka na akceptację użytkownika.**
+**Decyzja D121** (użytkownik 2026-12-22): wszystkie 186 portali.

@@ -15,7 +15,7 @@ Każda wartość ma źródło i czas pobrania. Gdy danych brakuje, aplikacja pis
 | Zakładka | Co zawiera |
 |---|---|
 | Przegląd | wykres (Heikin Ashi, kropki reakcji kursu na wyniki, raporty i dni ex-dywidendy – D107), statystyki, najważniejsze wydarzenia, podsumowanie dnia, konsensus analityków, niespodzianki EPS, „Na radarze” |
-| Wiadomości | artykuły z wielu kanałów: serwisy finansowe, agencje, portale branżowe z USA, Europy i Polski; tytuły po polsku z oceną AI, wątki, osobno szum informacyjny i rekomendacje. Widoki: Wydarzenia, Artykuły, Podsumowania (dzień, tydzień, miesiąc) z Wnioskami. „Pogłęb analizę treści” daje raport z przypisami, oparty tylko na przeczytanych artykułach (D96–D99). Domyślny okres: 24 godz. |
+| Wiadomości | artykuły z wielu kanałów: serwisy finansowe, agencje, portale branżowe z USA, Europy i Polski, prasa z 13 krajów Azji, Bliskiego Wschodu, Australii i RPA w językach lokalnych; tytuły po polsku z oceną AI, wątki, osobno szum informacyjny i rekomendacje. Widoki: Wydarzenia, Artykuły, Podsumowania (dzień, tydzień, miesiąc) z Wnioskami. „Pogłęb analizę treści” daje raport z przypisami, oparty tylko na przeczytanych artykułach (D96–D99). Domyślny okres: 24 godz. |
 | Relacje inwestorskie | raporty z SEC EDGAR (USA) i ESPI/EBI (GPW) z linkiem do oryginału; streszczenie raportu wynikowego i rozmowy o wynikach (D64) |
 | Kalendarz, Dywidendy | najbliższe wydarzenia spółki, historia i stopa dywidendy |
 | Fundamenty | sprawozdania z 5 lat i kwartałów, zmiany względem okresu obok w kolorze (D76) |

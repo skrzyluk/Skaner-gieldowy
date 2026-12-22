@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 import httpx
 
 import tickery
+from zrodla.branzowe import KRAJ_KANALU
 
 ADRES = "https://www.wikidata.org/w/api.php"
 NAGLOWEK = {"User-Agent": "StockNewsReader/1.0"}
@@ -66,6 +67,9 @@ WYDAWCY = {
     "AU": ("afr.com",),
     "ZA": ("news24.com", "bizcommunity.com", "miningweekly.com"),
 }
+for _adres, _kraj in KRAJ_KANALU.items():
+    if "feedburner" not in _adres:
+        WYDAWCY[_kraj] = (*WYDAWCY.get(_kraj, ()), urlsplit(_adres).hostname.removeprefix("www."))
 # dopiski, których prasa zwykle pomija: forma prawna, 公司, 集团, objaśnienie w nawiasie
 _DOPISKI = re.compile(r"\s*[(（].*?[)）]|[\s,]+[A-Za-z.]+$|(股份有限公司|股份公司|有限公司|公司|集团|集團|株式会社)$|^株式会社"
                       r"|\s?(주식회사|회사|컴퍼니)$|\s(कंपनी|इंक)$|^(شركة|مجموعة)\s")

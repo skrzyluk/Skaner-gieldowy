@@ -134,6 +134,8 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D118 | Wyszukiwarki dla prasy lokalnej | Google News (15 wydań) i Bing News (13 rynków, bez Chin, gdzie nie ma wyników) automatycznie; Baidu i Naver przez oficjalne API (etap 4); Yandex pominięty. `robots.txt` Google News formalnie zabrania `/rss/search`, a skaner używa go od P0. Zostaje tylko tytuł w języku kraju albo wydawca z tego kraju, bo wydania krajowe oddają też światowe serwisy po angielsku (P27). Do Google najwyżej 2 zapytania lokalne naraz i jedna ponowna próba po HTTP 429 | użytkownik 2026-12-22 („Baidu i Naver przez API. Pomiń Yandex.”, „Google News i Bing News, ale także Baidu jeśli możliwe.”); filtr i tempo: pomiar P27 |
 | D119 | Limit 500 artykułów lokalnych | Najwyżej 500 na spółkę po deduplikacji (`wiadomosci.LIMIT_LOKALNYCH`), na zmianę z każdego kraju od najnowszych. Artykuł, który jest też w kanale głównym, nie wlicza się. Zmiana limitu po pomiarze wydajności | użytkownik 2026-12-22 („ustaw limit do 500 tytułów (zapisz do rozwoju zwiększenie albo zmniejszenie limitu w zależnści od wydajności)”) |
 | D120 | Nazwy lokalne z Wikidata | Nazwa spółki po chińsku, koreańsku, japońsku, hindi, tajsku i arabsku z Wikidata, przyjęta tylko przy zgodnym symbolu giełdowym; inaczej szukanie po nazwie łacińskiej, bez zgadywania. Do 3 nazw na język, zapis raz w `dane/nazwy_lokalne.json` (można poprawić ręcznie). Nazwy trafiają też do filtra portali branżowych i do Haiku. Pokrycie 20 z 22 dużych spółek, więc bez uzupełniania przez Haiku | użytkownik 2026-12-22 (plan zatwierdzony), pomiar P27 |
+| D121 | Portale z 13 krajów | 186 portali z pomiaru P28 (`branzowe.KANALY_P28`) w liście startowej: serwisy branżowe w sekcjach spółek, ogólne w „Agencje i serwisy ogólne”. Tylko dla spółek, dla których skaner szuka w prasie lokalnej (D117): bez GPW, kryptowalut i ETF-ów. Kanały koreańskie bez strefy i Mercom India czytane w czasie kraju | użytkownik 2026-12-22 (okno wyboru: „Dodać 186 portali”) |
+| D122 | Kraj przy artykule | Przy nazwie serwisu plakietka z pełną nazwą kraju, np. „Korea Płd.”: kraj wydawcy, a gdy adres go nie zdradza – kraj wydania wyszukiwarki. Makieta `static/makieta_17_kraje.html`, wariant A | użytkownik 2026-12-22 (okno wyboru: „Plakietka kraju, wariant A”) |
 
 ## Architektura
 
@@ -279,9 +281,17 @@ Czeka na użytkownika: testy ręczne w oknie aplikacji (D29 zaakceptowana 2026-1
 Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik); D83 i D84 – test ręczny: wyszukiwarka (polskie spółki, kryptowaluty, waluty), grupy w panelu, strona BTC i EURPLN; D82 – test ręczny: wiadomości spółek z GPW, sekcja „Z portali branżowych” i lista źródeł w Ustawieniach. D80 i D81 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”). D79 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”).
 
 ## Dziennik etapów
+### Portale z 13 krajów i plakietka kraju, etapy 5–6 (2026-12-22, D121, D122), pomiar P28
+
+**Wynik: 186 portali z 13 krajów w bazie źródeł, kraj widoczny przy artykule, tłumaczenia Haiku sprawdzone.** Na serwerze testowym (tymczasowy folder, AI wyłączone) duża spółka dostała 13 artykułów z nowych portali, wszystkie z datą; plakietki sprawdzone na zrzucie ekranu.
+
+- Próba Haiku: jedno wywołanie, 40 tytułów z 12 krajów, 64 s, wszystkie ocenione, tłumaczenia wierne (ANALIZA 25). 500 tytułów to ok. 13 minut w tle. Limit 500 zostaje do obserwacji (D119).
+- Otwarcie dużej spółki trwa ok. 21 s także bez nowych portali: kanał Nasdaq kończy się błędem dopiero po 19 s.
+- 291 testów bez sieci przechodzi. Zostaje etap 4 (Naver i Baidu, czeka na konta) i test ręczny użytkownika.
+
 ### Prasa z 13 krajów, etapy 1–3 (2026-12-22, D117–D120), pomiar P27
 
-**Wynik: wiadomości z 13 krajów w ich językach zbierają się przy otwarciu spółki.** 10 dużych spółek z rzędu: 1827 artykułów, 2–3 s na spółkę, bez HTTP 429 w dwóch pierwszych seriach (ANALIZA 25). Tłumaczenie i ocena przez Haiku na prawdziwych tytułach jeszcze nie były uruchamiane: czekają na zgodę użytkownika, tak jak pomiar czasu dla limitu 500.
+**Wynik: wiadomości z 13 krajów w ich językach zbierają się przy otwarciu spółki.** 10 dużych spółek z rzędu: 1827 artykułów, 2–3 s na spółkę, bez HTTP 429 w dwóch pierwszych seriach (ANALIZA 25). Próba tłumaczenia i oceny przez Haiku: w etapach 5–6.
 
 - Etap 1, języki: dopasowanie nazwy w pismach bez spacji i z doklejonymi cząstkami, deduplikacja po parach znaków, kodowania GBK, EUC-KR i Shift_JIS, przeliczone progi długości, „ó” bez uznawania tytułu za polski.
 - Etap 2, nazwy: `zrodla/lokalne.py`, bramka „Wikidata” w Ustawieniach. Wikidata przyjmuje ok. 10 zapytań z rzędu (5 nowych spółek), potem HTTP 429; brak nazw z tego powodu to jawny stan, a następne pobranie wiadomości próbuje ponownie.

@@ -39,6 +39,10 @@ def dodaj(app, kt) -> None:
         """D95: agencje i serwisy ogólne dla spółek i kryptowalut; GPW ma „Polska – rynek” (D13), pary walut bez nazwy do szukania."""
         return sekcje if gielda in ("PL", "FX") else [*sekcje, ustawienia_.AGENCJE]
 
+    def serwisy_spolki(sekcje: list[str], prasa_lokalna: bool) -> list[tuple]:
+        """Portale sekcji; te z 13 krajów (D121) tylko tam, gdzie skaner szuka w prasie lokalnej (D117)."""
+        return [s for s in baza.serwisy_dla(sekcje) if prasa_lokalna or s[2] not in branzowe.KRAJ_KANALU]
+
     @app.get("/api/wiadomosci")
     def wiadomosci(ticker: str, odswiez: bool = False):
         """Artykuły z kanałów właściwych dla giełdy (D13); odświeżane co 30 min (plan: wiadomości co 30 min),
@@ -51,12 +55,12 @@ def dodaj(app, kt) -> None:
             except Exception:  # noqa: BLE001
                 wpis = {"branze": [], "auto": None}
             sekcje = wpis["branze"]
-            t, serwisy = branzowe.tematy_spolki(folder_danych, ticker), baza.serwisy_dla(z_agencjami(sekcje, gielda))
+            # D117: prasa 13 krajów dla spółek spoza GPW (D13); nie dla kryptowalut, walut i ETF-ów
+            szukaj_lokalnie = gielda != "PL" and not tickery.rynek(ticker) and not (wpis["auto"] or "").startswith("ETF")
+            t, serwisy = branzowe.tematy_spolki(folder_danych, ticker), serwisy_spolki(z_agencjami(sekcje, gielda), szukaj_lokalnie)
             if odswiez:
                 wiadomosci_.zapomnij(s[2] for s in serwisy)
             nazwa, nazwy_lokalne, blad_nazw = kt.nazwa_dla(ticker), {}, None
-            # D117: prasa 13 krajów dla spółek spoza GPW (D13); nie dla kryptowalut, walut i ETF-ów
-            szukaj_lokalnie = gielda != "PL" and not tickery.rynek(ticker) and not (wpis["auto"] or "").startswith("ETF")
             if szukaj_lokalnie:
                 try:
                     nazwy_lokalne = lokalne.nazwy_spolki(folder_danych, ticker, nazwa, zr.pobierz_nazwy_lokalne)
@@ -96,12 +100,14 @@ def dodaj(app, kt) -> None:
         watki = baza.watki(ticker, [o["zdarzenie"] for o in oceny.values()])
         return [{**a, "tytul_pl": (pl.get(a["tytul"]) or {}).get("pl"), "dotyczy": (o := oceny.get(a["tytul"]) or {}).get("dotyczy"),
                  "zdarzenie": o.get("zdarzenie"), "watek": watki.get(o.get("zdarzenie")),
-                 "rekomendacja": a["rekomendacja"] or bool(o.get("rekomendacja")), "waga": o.get("waga"), "powod": o.get("powod")}
+                 "rekomendacja": a["rekomendacja"] or bool(o.get("rekomendacja")), "waga": o.get("waga"), "powod": o.get("powod"),
+                 "kraj": lokalne.KRAJE[a["kraj"]][0] if a.get("kraj") else None}
                 for a in artykuly], oceny
 
     kt.branze_dla = branze_dla
     kt.brak_branzy = brak_branzy
     kt.z_agencjami = z_agencjami
+    kt.serwisy_spolki = serwisy_spolki
     kt.wiadomosci = wiadomosci
     kt.z_ocenami = z_ocenami
     kt.newsy = newsy

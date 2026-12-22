@@ -140,8 +140,9 @@ def dodaj(app, kt) -> None:
                 except Exception:  # noqa: BLE001 - spółka bez branży: jawne 0 portali
                     sekcje = []
                 t = branzowe.tematy_spolki(folder_danych, x.ticker)
-                spolki.append({"ticker": x.ticker, "nazwa": x.nazwa, "branze": sekcje, "portale": baza.serwisy_dla(sekcje),
-                               "serwisy": baza.serwisy_dla(sekcje if agencje_wyl else kt.z_agencjami(sekcje, tickery.rozbij(x.ticker)[1])),
+                gielda = tickery.rozbij(x.ticker)[1]
+                spolki.append({"ticker": x.ticker, "nazwa": x.nazwa, "branze": sekcje, "portale": kt.serwisy_spolki(sekcje, gielda != "PL"),
+                               "serwisy": kt.serwisy_spolki(sekcje if agencje_wyl else kt.z_agencjami(sekcje, gielda), gielda != "PL"),
                                "nazwy": [*(t["nazwy"] or [x.nazwa]), *lokalne.wszystkie(lokalne.zapisane(folder_danych, x.ticker))],
                                "tematy": t["tematy"]})
             wyniki = zr.pobierz_branzowe(spolki)

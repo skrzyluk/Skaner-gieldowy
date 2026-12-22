@@ -28,6 +28,7 @@ function artykul(a, tag = 'div', inne = null) {
     meta.append(w);
   }
   meta.append(el('span', null, a.wydawca));
+  if (a.kraj) meta.append(opisz(el('span', 'plak', a.kraj), 'kraj artykułu'));
   if (a.temat) meta.append(opisz(el('span', 'plak temat', `temat: ${a.temat}`), 'temat'));
   // D68: w wierszu sam serwis artykułu, bez kanału („przez …”) i przedruków („także: …”)
   const inni = inne ? [...new Set(inne.map(x => x.wydawca))].filter(w => w !== a.wydawca) : [];

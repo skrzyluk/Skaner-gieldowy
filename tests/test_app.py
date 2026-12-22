@@ -421,16 +421,19 @@ def test_wiadomosci_dostaja_branze_i_tematy(tmp_path):
     serwisy = argumenty[0][5]  # D50: z bazy źródeł, bez serwisów płatnych
     # D95: agencje dla spółek spoza GPW i kryptowalut, bez par walut i GPW (D13)
     agencje = [{x[1] for x in a[5] if x[0] == AGENCJE} for a in argumenty]
-    assert "NBC News Business" in agencje[0] and agencje[1] == agencje[0] and agencje[2] == agencje[3] == set()
+    assert "NBC News Business" in agencje[1] and agencje[1] < agencje[0] and agencje[2] == agencje[3] == set()  # D121: kryptowaluty bez prasy lokalnej
     assert serwisy and {x[0] for x in serwisy} == {"półprzewodniki", "komputery, serwery i pamięci", AGENCJE} and "TrendForce" in {x[1] for x in serwisy}
     assert "DigiTimes Asia" not in {x[1] for x in serwisy}
     assert argumenty[0][6:] == (("Intel",), ("HBM",), {})
+    from zrodla.branzowe import KRAJ_KANALU
+    assert [bool({s[2] for s in a[5]} & set(KRAJ_KANALU)) for a in argumenty] == [True, False, False, False]
     assert [len(a) for a in argumenty] == [9, 8, 8, 8]  # D117: bez prasy lokalnej dla kryptowalut, walut i GPW
 
 
 def test_wiadomosci_z_prasy_lokalnej(tmp_path):
     """D117, D119, D120: nazwy lokalne trafiają do szukania, filtra portali i oceny; prasa lokalna oceniana na końcu;
     niedostępna Wikidata to jawny stan, a nie brak wiadomości; ETF bez prasy lokalnej."""
+    from zrodla import branzowe
     argumenty, oceniane, wikidata = [], [], []
     art = [{"tytul": t, "url": f"https://x/{t}", "wydawca": "W", "kanal": "K", "czas": int(time.time()), "typ": "wiadomość", "takze": [],
             "temat": None, "tylko_data": False, "rekomendacja": False, "strona": None, "kraj": kraj} for t, kraj in (("lokalny", "KR"), ("główny", None))]
@@ -457,6 +460,9 @@ def test_wiadomosci_z_prasy_lokalnej(tmp_path):
     assert argumenty[0][6] == ("AAA", "가나다") and argumenty[0][8] == {"ko": ["가나다"]} and a["spolka"]["nazwy_lokalne"] == ["가나다"]
     assert oceniane[0] == (["główny", "lokalny"], a["spolka"])
     assert b["kanaly"] == [{"kanal": "Wikidata – nazwy lokalne", "ile": 0, "blad": "ConnectionError"}] and argumenty[1][8] == {}
+    assert [x["kraj"] for x in a["artykuly"]] == ["Korea Płd.", None]
+    lokalne_kanaly = [{s[2] for s in arg[5]} & set(branzowe.KRAJ_KANALU) for arg in argumenty]
+    assert lokalne_kanaly[0] and not lokalne_kanaly[2]  # D121: portale z 13 krajów bez ETF-ów
     assert len(argumenty[2]) == 8 and wikidata == ["AAA.US", "BBB.US"]  # druga prośba o AAA z pliku
 
 
@@ -470,7 +476,7 @@ def test_baza_zrodel_lista_startowa(tmp_path):
     assert baza.uzupelnij_serwisy(start) == len(start) and baza.uzupelnij_serwisy(start) == 0
     assert {s["skad"] for s in baza.serwisy()} == {branzowe.SKAD_STARTOWE, branzowe.SKAD_P2, branzowe.SKAD_HTML_P2,
                                                branzowe.SKAD_P16, branzowe.SKAD_P19, branzowe.SKAD_P20, branzowe.SKAD_P21, branzowe.SKAD_P22,
-                                               branzowe.SKAD_D109}
+                                               branzowe.SKAD_D109, branzowe.SKAD_P28}
     # starsza baza: serwis bez nowej branży i w archiwum - dostaje branżę, archiwum zostaje
     b2 = Baza(tmp_path / "s2.db")
     b2.uzupelnij_serwisy([{"nazwa": "X", "adres": "https://x/rss", "html": False, "branze": ["a"], "platny": False}], "stara")

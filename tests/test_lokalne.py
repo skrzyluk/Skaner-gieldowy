@@ -90,6 +90,18 @@ def test_tylko_prasa_kraju(kraj, jezyk, tytul, strona, wynik):
     assert lokalne.kraj_artykulu(kraj, jezyk, tytul, strona) == wynik
 
 
+def test_czas_kanalu_bez_strefy():
+    """P28: kanał koreański bez strefy to czas koreański; strefa z wpisu ma pierwszeństwo; Mercom podpisuje czas indyjski jako GMT."""
+    from zrodla.branzowe import KANALY_P28
+    koreanski = KANALY_P28["KR"]["półprzewodniki"][0][1]
+    wpis = lambda opis: {"published": opis, "published_parsed": time.strptime("2026-12-01 21:00:00", "%Y-%m-%d %H:%M:%S")}
+    utc = 1_796_158_800  # 2026-12-01 21:00 UTC
+    assert wiadomosci._czas_wpisu(wpis("2026-12-01 21:00:00"), koreanski) == utc - 9 * 3600
+    assert wiadomosci._czas_wpisu(wpis("Tue, 01 Dec 2026 21:00:00 +0000"), koreanski) == utc == wiadomosci._czas_wpisu(wpis("2026-12-01 21:00:00"))
+    assert wiadomosci._czas_wpisu(wpis("Tue, 01 Dec 2026 21:00:00 GMT"), "https://www.mercomindia.com/feed") == utc - 19800
+    assert set(KANALY_P28) == set(lokalne.KRAJE)
+
+
 def test_limit_na_zmiane_z_krajow(monkeypatch):
     monkeypatch.setattr(wiadomosci, "LIMIT_LOKALNYCH", 5)
     a = [Artykul(f"{k}{i}", f"https://x/{k}{i}", "W", "K", 100 - i, kraj=k) for k, n in (("JP", 9), ("VN", 2)) for i in range(n)]

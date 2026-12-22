@@ -1455,3 +1455,30 @@ Pytanie: skąd wziąć branżę kandydata na portal, żeby nie dostawał branży
 - Próba na przykładowym tickerze: Haiku przypisał ad-hoc-news.de, TradingKey i Briefs Finance do „Agencje i serwisy ogólne” (jedno wywołanie, 7 s).
 
 **Decyzja D110.**
+
+## 24. P26 – Sonnet 5.6 i Opus 5.6 obok wersji 5.5 (2026-12-22)
+
+Pytanie: czy zmienić modele w `ai.py` po wydaniu Sonnet 5.6 i Opus 5.6 (2026-12-21). Wersje 5.5 nie mają ogłoszonego wycofania (dokumentacja Anthropic, 2026-12-22); Haiku 5.5 to nadal najnowszy Haiku.
+
+Metoda: `narzedzia/p26_modele_5_6.py` uruchamia zadania przez API aplikacji, a każde wywołanie Sonneta i Opusa idzie dwa razy na tym samym wejściu (prompt, schemat, wysiłek, narzędzia), kolejność na zmianę. Przykładowy ticker (spółka z USA), okres 24 godz., jedno uruchomienie na zadanie. Koszt to równowartość podana przez `claude -p` (plan Pro, bez opłat za tokeny).
+
+| Zadanie (wysiłek) | 5.5: czas, koszt, tury | 5.6: czas, koszt, tury | Wynik |
+|---|---|---|---|
+| Wydarzenia z siecią (średni) | 62 s, 0,28 USD, 5 | 74 s, 0,45 USD, 13 | 25 i 27 wydarzeń |
+| Streszczenie raportu (niski) | 12 s, 0,11 USD, 2 | 13 s, 0,12 USD, 2 | ta sama struktura i długość |
+| Rozmowa o wynikach (niski) | 33 s, 0,85 USD, 5 | 28 s, 0,88 USD, 5 | 5.6 krótsza prognoza (276 zamiast 546 znaków) |
+| Podsumowanie dnia (niski) | 6 s, 0,08 USD, 3 | 18 s, 0,12 USD, 3 | **5.5: pusty wynik** („x”, bez punktów i wniosków); 5.6: pełne |
+| Analiza treści Sonnet, 3 paczki (wysoki) | 92 s śr., 2,54 USD | 100 s śr., 3,85 USD | ta sama struktura; 5.6 więcej tur (10–17 zamiast 2–11) |
+| Scalanie analizy Sonnet (wysoki) | 77 s, 0,21 USD | 71 s, 0,20 USD | 10 wniosków w obu |
+| Analiza treści Opus, 3 paczki (wysoki) | 105 s śr., 6,84 USD | 94 s śr., 6,85 USD | ta sama struktura, 5.6 nieco krótsze teksty |
+| Scalanie analizy Opus (wysoki) | 90 s, 0,41 USD | 64 s, 0,36 USD | 10 wniosków w obu |
+| Szukanie portali w sieci (niski) | 26 s, 0,09 USD, 14 | 57 s, 0,22 USD, 27 | 2 i 7 portali (5.6: 6 z kanałem RSS) |
+
+Wnioski:
+
+- Żadnego błędu wywołania; Claude Code 2.1.334 przyjmuje identyfikatory `claude-sonnet-5-6` i `claude-opus-5-6`.
+- Opus 5.6 kosztuje i trwa tyle samo co 5.5 (scalanie szybciej).
+- Sonnet 5.6 częściej szuka w sieci: więcej tur, wyższy koszt (wydarzenia +57%, analiza +52%, portale ×2,3), ale też więcej wyników (portale).
+- Podsumowanie dnia Sonnet 5.5 zwrócił z wypełniaczem zamiast treści; kod przepuścił je, bo sprawdza tylko pusty tekst. Próbka to jedno wywołanie na zadanie – jakość tekstów niezmierzona poza tym przypadkiem.
+
+**Decyzja D115** (użytkownik 2026-12-22): Sonnet i Opus na 5.6; podsumowanie bez punktów i krótsze niż 40 znaków to błąd.

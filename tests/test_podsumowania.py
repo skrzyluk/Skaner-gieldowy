@@ -61,9 +61,10 @@ def test_odczyt_podsumowania(monkeypatch):
     w = ai.podsumowanie({"spolka": {"nazwa": "Intel"}}, None)
     assert w["podsumowanie"] == "P" and len(w["najwazniejsze"]) == 5 and w["wnioski"]["argumenty_za"] == ["a", "b", "c"]
     assert w["wnioski"]["argumenty_przeciw"] == [] and wywolania[0][:2] == (ai.MODEL_PODSUMOWAN, ())
-    odpowiedz = {"podsumowanie": "", "najwazniejsze": [], "wnioski": {}}
-    with pytest.raises(RuntimeError):
-        ai.podsumowanie({}, None)
+    for pusta in ("", "x"):  # P26: wypełniacz bez punktów to też brak podsumowania
+        odpowiedz = {"podsumowanie": pusta, "najwazniejsze": [], "wnioski": {}}
+        with pytest.raises(RuntimeError):
+            ai.podsumowanie({}, None)
 
 
 def test_archiwum(tmp_path):

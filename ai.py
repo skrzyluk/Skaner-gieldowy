@@ -294,7 +294,7 @@ def opisz_serwisy(serwisy: list[tuple[str, str, list[str]]], folder: Path) -> di
             if isinstance(x.get("i"), int) and 0 <= x["i"] < len(serwisy) and isinstance(x.get("opis"), str) and x["opis"].strip()}
 
 
-MODEL_PORTALI = "claude-sonnet-5-5"  # szukanie portali branżowych w sieci (D55)
+MODEL_PORTALI = "claude-sonnet-5-6"  # szukanie portali branżowych w sieci (D55); 5.6 od D115, pomiar P26
 
 
 def nazwa_modelu(model: str) -> str:
@@ -305,12 +305,12 @@ def nazwa_modelu(model: str) -> str:
     return f"Claude {czesci[1].capitalize()}" if len(czesci) > 1 and czesci[0] == "claude" else model
 
 
-MODELE_ANALIZY = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5",  # D48: pogłębiona analiza treści na żądanie
+MODELE_ANALIZY = {"sonnet": "claude-sonnet-5-6", "opus": "claude-opus-5-6",  # D48: pogłębiona analiza treści na żądanie
                   "sol": "gpt-6.2-sol", "astra": "gpt-6.3-astra"}  # D105: odpowiedniki OpenAI
 WYSILEK_ANALIZY = dict.fromkeys(MODELE_ANALIZY, "high")  # D92: pomiar P18b – przy medium Sonnet przestaje szukać artykułów (7 z 25, high 23 z 25)
-MODEL_WYDARZEN = "claude-sonnet-5-5"  # D63: wydarzenia z artykułów spółki (pomiar P7)
-MODEL_RAPORTOW = "claude-sonnet-5-5"  # D64: streszczenie raportów wynikowych i rozmów o wynikach (pomiar P8)
-MODEL_PODSUMOWAN = "claude-sonnet-5-5"  # D65: podsumowania dnia, tygodnia i miesiąca z Wnioskami (pomiar P9)
+MODEL_WYDARZEN = "claude-sonnet-5-6"  # D63: wydarzenia z artykułów spółki (pomiar P7)
+MODEL_RAPORTOW = "claude-sonnet-5-6"  # D64: streszczenie raportów wynikowych i rozmów o wynikach (pomiar P8)
+MODEL_PODSUMOWAN = "claude-sonnet-5-6"  # D65: podsumowania dnia, tygodnia i miesiąca z Wnioskami (pomiar P9)
 MODELE = {"portale": nazwa_modelu(MODEL_PORTALI), "wydarzenia": nazwa_modelu(MODEL_WYDARZEN),  # do dymków i etykiet
           "raporty": nazwa_modelu(MODEL_RAPORTOW), "podsumowania": nazwa_modelu(MODEL_PODSUMOWAN),
           **{f"analiza_{k}": nazwa_modelu(v) for k, v in MODELE_ANALIZY.items()}}
@@ -671,7 +671,8 @@ def podsumowanie(wejscie: dict, folder: Path) -> dict:
                                if isinstance(p, dict) and tekst(p.get("tekst")) and p.get("kierunek") in KIERUNKI_PUNKTOW
                                ][:LIMITY_PODSUMOWANIA["najwazniejsze"]],
              "wnioski": {k: lista(k) for k in ("argumenty_za", "argumenty_przeciw", "obserwuj")}}
-    if not wynik["podsumowanie"]:
+    # P26: model bywa, że zwraca wypełniacz („x”) bez punktów – to też brak podsumowania
+    if not wynik["podsumowanie"] or (len(wynik["podsumowanie"]) < 40 and not wynik["najwazniejsze"]):
         raise RuntimeError("claude -p: puste podsumowanie")
     return wynik
 

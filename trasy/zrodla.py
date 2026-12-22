@@ -9,7 +9,7 @@ import tickery
 import ustawienia as ustawienia_
 from zadania import Zadania
 from odswiezanie import CISZA_DO_ARCHIWUM, KONTROLA_CO, NIEUDANE_DO_ARCHIWUM
-from zrodla import branzowe, portale as portale_
+from zrodla import branzowe, lokalne, portale as portale_
 
 from trasy.wspolne import rozbij_lub_400
 
@@ -142,7 +142,8 @@ def dodaj(app, kt) -> None:
                 t = branzowe.tematy_spolki(folder_danych, x.ticker)
                 spolki.append({"ticker": x.ticker, "nazwa": x.nazwa, "branze": sekcje, "portale": baza.serwisy_dla(sekcje),
                                "serwisy": baza.serwisy_dla(sekcje if agencje_wyl else kt.z_agencjami(sekcje, tickery.rozbij(x.ticker)[1])),
-                               "nazwy": t["nazwy"], "tematy": t["tematy"]})
+                               "nazwy": [*(t["nazwy"] or [x.nazwa]), *lokalne.wszystkie(lokalne.zapisane(folder_danych, x.ticker))],
+                               "tematy": t["tematy"]})
             wyniki = zr.pobierz_branzowe(spolki)
             lista, serwisy = [], {}
             for x in spolki:

@@ -141,7 +141,9 @@ ZRODLA = [
      "GPW", "–", "Kursy, wskaźniki, kalendarz"),
     ("sec", "SEC EDGAR", "8-K, 10-Q, 10-K, 6-K, 20-F, komunikaty prasowe, zgłoszenia 13D/13G", "USA", "adres e-mail · 10 zapytań/s", "Raporty spółek"),
     ("espi", "ESPI/EBI (Bankier.pl)", "raporty bieżące i okresowe, akcjonariusze", "GPW", "–", "Raporty spółek"),
-    ("google", "Google News", "wiadomości po nazwie spółki i tematach (EN, PL, FR, DE), tytuły Reutera i AP", "wszystkie", "–", "Wiadomości"),
+    ("google", "Google News", "wiadomości po nazwie spółki i tematach (EN, PL, FR, DE), tytuły Reutera i AP, prasa z 13 krajów Azji, Bliskiego Wschodu, Australii i RPA", "wszystkie", "–", "Wiadomości"),
+    ("bing", "Bing News", "prasa z 12 krajów Azji, Bliskiego Wschodu, Australii i RPA, z linkami wprost do wydawcy", "poza GPW", "–", "Wiadomości"),
+    ("wikidata", "Wikidata", "nazwy spółek po chińsku, koreańsku, japońsku, hindi, tajsku i arabsku do szukania wiadomości", "poza GPW", "–", "Wiadomości"),
     ("nasdaq", "Nasdaq", "wiadomości o spółce", "USA", "–", "Wiadomości"),
     ("seeking_alpha", "Seeking Alpha", "tytuły analiz i wiadomości (treść płatna)", "USA", "–", "Wiadomości"),
     ("bankier", "Bankier.pl, Strefa Inwestorów", "wiadomości rynkowe", "GPW", "–", "Wiadomości"),
@@ -165,6 +167,8 @@ def zrodlo_kanalu(kanal: str) -> str | None:
     """Kanał wiadomości (wiadomosci.zbierz) -> id źródła z ZRODLA."""
     if kanal.startswith("Google News"):
         return "google"
+    if kanal.startswith("Bing News"):
+        return "bing"
     if kanal.startswith("Branżowe:"):
         return "portale"
     return {"Yahoo Finance": "yahoo", "Finnhub": "finnhub", "Seeking Alpha": "seeking_alpha", "Nasdaq": "nasdaq",

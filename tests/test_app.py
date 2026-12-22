@@ -424,7 +424,40 @@ def test_wiadomosci_dostaja_branze_i_tematy(tmp_path):
     assert "NBC News Business" in agencje[0] and agencje[1] == agencje[0] and agencje[2] == agencje[3] == set()
     assert serwisy and {x[0] for x in serwisy} == {"półprzewodniki", "komputery, serwery i pamięci", AGENCJE} and "TrendForce" in {x[1] for x in serwisy}
     assert "DigiTimes Asia" not in {x[1] for x in serwisy}
-    assert argumenty[0][6:] == (("Intel",), ("HBM",))
+    assert argumenty[0][6:] == (("Intel",), ("HBM",), {})
+    assert [len(a) for a in argumenty] == [9, 8, 8, 8]  # D117: bez prasy lokalnej dla kryptowalut, walut i GPW
+
+
+def test_wiadomosci_z_prasy_lokalnej(tmp_path):
+    """D117, D119, D120: nazwy lokalne trafiają do szukania, filtra portali i oceny; prasa lokalna oceniana na końcu;
+    niedostępna Wikidata to jawny stan, a nie brak wiadomości; ETF bez prasy lokalnej."""
+    argumenty, oceniane, wikidata = [], [], []
+    art = [{"tytul": t, "url": f"https://x/{t}", "wydawca": "W", "kanal": "K", "czas": int(time.time()), "typ": "wiadomość", "takze": [],
+            "temat": None, "tylko_data": False, "rekomendacja": False, "strona": None, "kraj": kraj} for t, kraj in (("lokalny", "KR"), ("główny", None))]
+
+    def nazwy(ticker, nazwa):
+        wikidata.append(ticker)
+        if ticker == "BBB.US":
+            raise ConnectionError
+        return {"ko": ["가나다"]}
+
+    def ocen(tytuly, spolka, *a):
+        oceniane.append((tytuly, spolka))
+        return {}
+    app = aplikacja.utworz(tmp_path, PORT, lambda s: {}, None, None, None, lambda *a: (argumenty.append(a), (art, []))[1], ocen=ocen,
+                           pobierz_nazwy_lokalne=nazwy, branza_zapasowa=lambda *a: None, uloz_wydarzenia=lambda *a: [],
+                           pobierz_klasyfikacje=lambda s: {"typ": "ETF" if s == "CCC" else "EQUITY", "branza": "Semiconductors"})
+    with TestClient(app, base_url=f"http://127.0.0.1:{PORT}") as k:
+        a, b, _ = [k.get("/api/wiadomosci", params={"ticker": t}, headers=HOST).json() for t in ("AAA.US", "BBB.US", "CCC.US")]
+        k.get("/api/wiadomosci", params={"ticker": "AAA.US", "odswiez": True}, headers=HOST)
+        for _ in range(100):
+            if oceniane:
+                break
+            time.sleep(0.02)
+    assert argumenty[0][6] == ("AAA", "가나다") and argumenty[0][8] == {"ko": ["가나다"]} and a["spolka"]["nazwy_lokalne"] == ["가나다"]
+    assert oceniane[0] == (["główny", "lokalny"], a["spolka"])
+    assert b["kanaly"] == [{"kanal": "Wikidata – nazwy lokalne", "ile": 0, "blad": "ConnectionError"}] and argumenty[1][8] == {}
+    assert len(argumenty[2]) == 8 and wikidata == ["AAA.US", "BBB.US"]  # druga prośba o AAA z pliku
 
 
 def test_baza_zrodel_lista_startowa(tmp_path):

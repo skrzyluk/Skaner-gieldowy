@@ -7,7 +7,7 @@ import tickery
 import ustawienia as ustawienia_
 from pamiec import Pamiec
 from odswiezanie import opis_bledu
-from zrodla import branzowe, wiadomosci as wiadomosci_
+from zrodla import branzowe, lokalne, wiadomosci as wiadomosci_
 
 from trasy.wspolne import OKRESY_ANALIZY, do_analizy, rozbij_lub_400
 
@@ -47,16 +47,30 @@ def dodaj(app, kt) -> None:
         def zbierz():
             symbol, gielda = rozbij_lub_400(ticker)
             try:  # branże spółki (D39); nieudany pierwszy skan = wiadomości bez kanałów branżowych, bez przerwania
-                sekcje = branze_dla(ticker, gielda)["branze"]
+                wpis = branze_dla(ticker, gielda)
             except Exception:  # noqa: BLE001
-                sekcje = []
+                wpis = {"branze": [], "auto": None}
+            sekcje = wpis["branze"]
             t, serwisy = branzowe.tematy_spolki(folder_danych, ticker), baza.serwisy_dla(z_agencjami(sekcje, gielda))
             if odswiez:
                 wiadomosci_.zapomnij(s[2] for s in serwisy)
-            artykuly, stany = zr.pobierz_wiadomosci(gielda, kt.nazwa_dla(ticker), symbol, tickery.yahoo(ticker), tickery.usa(ticker),
-                                                    tuple(serwisy), tuple(t["nazwy"]), tuple(t["tematy"]))
+            nazwa, nazwy_lokalne, blad_nazw = kt.nazwa_dla(ticker), {}, None
+            # D117: prasa 13 krajów dla spółek spoza GPW (D13); nie dla kryptowalut, walut i ETF-ów
+            szukaj_lokalnie = gielda != "PL" and not tickery.rynek(ticker) and not (wpis["auto"] or "").startswith("ETF")
+            if szukaj_lokalnie:
+                try:
+                    nazwy_lokalne = lokalne.nazwy_spolki(folder_danych, ticker, nazwa, zr.pobierz_nazwy_lokalne)
+                except Exception as e:  # noqa: BLE001 - szukanie idzie dalej po nazwie łacińskiej, powód w stanach kanałów
+                    blad_nazw = opis_bledu(e)
+            nazwy = tuple(dict.fromkeys([*(t["nazwy"] or [nazwa]), *lokalne.wszystkie(nazwy_lokalne)])) if nazwy_lokalne else tuple(t["nazwy"])
+            artykuly, stany = zr.pobierz_wiadomosci(gielda, nazwa, symbol, tickery.yahoo(ticker), tickery.usa(ticker),
+                                                    tuple(serwisy), nazwy, tuple(t["tematy"]),
+                                                    *((nazwy_lokalne,) if szukaj_lokalnie else ()))
+            if blad_nazw:
+                stany = [*stany, {"kanal": "Wikidata – nazwy lokalne", "ile": 0, "blad": blad_nazw}]
             baza.archiwizuj(ticker, artykuly, int(time.time()), podsumowania_.PRZECHOWYWANIE)  # D65: miesiąc potrzebuje 30 dni
-            return artykuly, stany, {"nazwa": kt.nazwa_dla(ticker), "symbol": symbol, "branze": sekcje, "tematy": t["tematy"]}
+            return artykuly, stany, {"nazwa": nazwa, "symbol": symbol, "branze": sekcje, "tematy": t["tematy"],
+                                     **({"nazwy_lokalne": lokalne.wszystkie(nazwy_lokalne)} if nazwy_lokalne else {})}
 
         def trzymaj(w):  # zawiodły wszystkie kanały: następne otwarcie spróbuje ponownie (D100)
             return w[0] or not w[1] or any(not s["blad"] for s in w[1])
@@ -66,7 +80,8 @@ def dodaj(app, kt) -> None:
         czekalo, ukladal = ocena_ai.czeka(ticker), ocena_ai.uklada_watki(ticker)
         artykuly, oceny = z_ocenami(ticker, artykuly)
         # bez oceny albo z oceną sprzed D46 (bez wagi) - do Haiku; wydawca pomaga odróżnić szum (D46)
-        ocena_ai.zglos(ticker, spolka, [a["tytul"] for a in artykuly if (oceny.get(a["tytul"]) or {}).get("waga") is None],
+        # D119: prasa lokalna na końcu, żeby główne wiadomości nie czekały
+        ocena_ai.zglos(ticker, spolka, [a["tytul"] for a in sorted(artykuly, key=lambda a: bool(a.get("kraj"))) if (oceny.get(a["tytul"]) or {}).get("waga") is None],
                        {a["tytul"]: a["wydawca"] for a in artykuly})
         return {"pobrano": int(pobrano), "artykuly": artykuly, "kanaly": stany, "spolka": spolka,
                 "do_analizy": {o: len(do_analizy(artykuly, o)) for o in OKRESY_ANALIZY},  # D96: liczba na pasku „Pogłęb analizę treści”

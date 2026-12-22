@@ -13,7 +13,7 @@ import ai
 import ustawienia as ustawienia_
 from baza import Baza
 from odswiezanie import KontrolaZrodel, Odswiezacz
-from zrodla import branzowe, damodaran, finnhub, fmp, jakosc as jakosc_, konkurencja as konkurencja_, portale as portale_, raporty as raporty_, tresc as tresc_, \
+from zrodla import branzowe, damodaran, finnhub, fmp, jakosc as jakosc_, konkurencja as konkurencja_, lokalne as lokalne_, portale as portale_, raporty as raporty_, tresc as tresc_, \
     rekomendacje_gpw as rekomendacje_gpw_, wiadomosci as wiadomosci_, wlasciciele as wlasciciele_, yahoo
 from zrodla.wycena import kurs_usd
 
@@ -46,6 +46,7 @@ ZRODLA_FUNKCJI: dict = {
     **dict.fromkeys(("pobierz_branze", "pobierz_wycene_branzy", "branza_zapasowa", "pobierz_konkurencje"), "damodaran"),
     "pobierz_zgloszenia": "sec",
     "pobierz_akcjonariat": "espi",
+    "pobierz_nazwy_lokalne": "wikidata",
     **dict.fromkeys(("pobierz_raporty", "pobierz_historie_raportow"), lambda gielda, *a: "sec" if gielda == "US" else "espi"),
     "pobierz_tresc_raportu": lambda r, *a: "espi" if r.get("zrodlo") == raporty_.BANKIER else "sec",
     "pobierz_branzowe": "portale",
@@ -82,7 +83,7 @@ def utworz(folder_danych: Path, port: int = PORT, pobierz=yahoo.kursy, pobierz_h
            pobierz_tresc_raportu=raporty_.tresc_raportu, podsumuj=ai.podsumowanie, pobierz_kurs_waluty=kurs_usd,
            pobierz_rekomendacje_gpw=rekomendacje_gpw_.bankier, pobierz_raporty_strefy=rekomendacje_gpw_.strefa,
            pobierz_spolki_gpw=yahoo.spolki_gpw, branza_zapasowa=damodaran.branza,
-           pobierz_historie_raportow=raporty_.historia) -> FastAPI:
+           pobierz_historie_raportow=raporty_.historia, pobierz_nazwy_lokalne=lokalne_.z_wikidata) -> FastAPI:
     app = FastAPI(title="Skaner giełdowy", docs_url=None, redoc_url=None, openapi_url=None)
     parametry = {n: v for n, v in locals().items() if n not in ("folder_danych", "port")}
     ustawienia_.FOLDER = folder_danych

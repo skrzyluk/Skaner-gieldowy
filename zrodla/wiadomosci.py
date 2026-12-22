@@ -11,7 +11,8 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
-from urllib.parse import quote_plus, urljoin, urlsplit
+from itertools import zip_longest
+from urllib.parse import parse_qs, quote_plus, urljoin, urlsplit
 
 import feedparser
 import httpx
@@ -21,7 +22,7 @@ import yfinance as yf
 
 import tickery
 import ustawienia
-from zrodla import finnhub
+from zrodla import finnhub, lokalne as lokalne_
 
 PRZEGLADARKA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
@@ -72,6 +73,11 @@ KANALY_GIELDY = {
 }
 # D95: Reuters i AP nie wpuszczają robotów (HTTP 401/403, robots.txt) – tytuły z Google News
 REUTERS_AP = "(site:reuters.com OR site:apnews.com)"
+# D117, D118: prasa 13 krajów; jeden stan na wyszukiwarkę
+GOOGLE_LOKALNE, BING_LOKALNE = "Google News – rynki lokalne", "Bing News – rynki lokalne"
+LIMIT_LOKALNYCH = 500  # D119: artykułów na spółkę, po deduplikacji; do zmiany po pomiarze wydajności
+_google_naraz = threading.Semaphore(2)  # wspólny dla wszystkich spółek: serie zapytań kończą się HTTP 429 (P21, P27)
+PRZERWA_429 = 3  # sekundy do jedynej ponownej próby
 SLEDZACE = ("utm_", "guccounter", ".tsrc", "mod=", "ncid=", "yptr=")
 KOMUNIKATY = ("pr newswire", "globenewswire", "business wire", "accesswire", "newsfile")
 OPINIE = ("seeking alpha", "motley fool", "zacks", "investorplace", "24/7 wall st", "simply wall st", "benzinga")
@@ -94,6 +100,7 @@ class Artykul:
     tylko_data: bool = False  # strona artykułu podaje sam dzień publikacji, bez godziny
     rekomendacja: bool = False  # tytuł powtarza rekomendację lub cenę docelową analityka (D36, reguły; AI w etapie 6)
     strona: str | None = None  # strona główna wydawcy z pola źródła kanału (Google News) - do szukania portali (D55)
+    kraj: str | None = None  # D117: kod kraju wydawcy albo wydania wyszukiwarki; None = kanał główny
 
     def __post_init__(self):  # D68: jeden serwis pod jedną nazwą (Finnhub podaje „Yahoo”, Google News i Yahoo – „Yahoo Finance”)
         self.wydawca = NAZWY_WYDAWCOW.get(self.wydawca, self.wydawca)
@@ -278,19 +285,55 @@ def _tematy_google(klient, url: str, nazwy: tuple, tematy: tuple) -> list[Artyku
 
 def _rss(klient, url: str, kanal: str, wydawca: str | None, slowa: tuple | None) -> list[Artykul]:
     r = klient.get(url)
+    if r.status_code == 429:
+        time.sleep(PRZERWA_429)
+        r = klient.get(url)
     r.raise_for_status()
     wynik = []
     for e in feedparser.parse(r.content).entries:
         tytul, link = (e.get("title") or "").strip(), e.get("link") or ""
         if not tytul or not link:
             continue
-        wyd = wydawca or (e.get("source") or {}).get("title") or kanal
+        wyd = wydawca or (e.get("source") or {}).get("title") or e.get("news_source") or kanal
         if not wydawca and tytul.endswith(f" - {wyd}"):
             tytul = tytul[: -len(wyd) - 3]  # Google News dopisuje wydawcę do tytułu
         if slowa and not dotyczy(tytul + " " + (e.get("summary") or ""), slowa):
             continue
         wynik.append(Artykul(tytul, link, wyd, kanal, _czas_wpisu(e), strona=(e.get("source") or {}).get("href")))
     return wynik
+
+
+def _google_lokalne(klient, url: str, slowa: tuple) -> list[Artykul]:
+    with _google_naraz:
+        return _rss(klient, url, GOOGLE_LOKALNE, None, slowa)
+
+
+def _lokalne(artykuly: list[Artykul], kraj: str, jezyk: str | None) -> list[Artykul]:
+    for a in artykuly:
+        a.kraj = lokalne_.kraj_artykulu(kraj, jezyk, a.tytul, a.strona)
+    return [a for a in artykuly if a.kraj]
+
+
+def _bing(klient, url: str, slowa: tuple) -> list[Artykul]:
+    """Bing News: adres wydawcy z parametru `url` przekierowania; wpisy starsze niż 7 dni odpadają tutaj, bo kanał
+    nie ma pewnego filtra czasu."""
+    wynik = []
+    for a in _rss(klient, url, BING_LOKALNE, None, slowa):
+        a.url = parse_qs(urlsplit(a.url).query).get("url", [a.url])[0]
+        if a.url.startswith(("https://", "http://")) and (a.czas is None or time.time() - a.czas <= 7 * 86400):
+            a.strona = "{0.scheme}://{0.netloc}".format(urlsplit(a.url))
+            wynik.append(a)
+    return wynik
+
+
+def _ogranicz_lokalne(artykuly: list[Artykul]) -> list[Artykul]:
+    """D119: najwyżej LIMIT_LOKALNYCH z prasy lokalnej, na zmianę z każdego kraju od najnowszych; reszta bez zmian."""
+    kraje: dict[str, list] = {}
+    for a in artykuly:
+        if a.kraj:
+            kraje.setdefault(a.kraj, []).append(a)
+    nadmiar = {id(a) for a in [a for runda in zip_longest(*kraje.values()) for a in runda if a][LIMIT_LOKALNYCH:]}
+    return [a for a in artykuly if id(a) not in nadmiar]
 
 
 def _reuters_ap(klient, url: str, slowa: tuple) -> list[Artykul]:
@@ -387,6 +430,8 @@ def deduplikuj(artykuly: list[Artykul]) -> list[Artykul]:
                 pierwszy.takze.append(wpis)
             if a.temat is None:
                 pierwszy.temat = None  # któraś kopia wymienia spółkę
+            if a.kraj is None:
+                pierwszy.kraj = None  # artykuł jest też w kanale głównym: poza limitem i kolejką prasy lokalnej
             continue
         po_url[ku], po_tytule[kt] = a, a
         slowa.append((a, sa))
@@ -427,10 +472,10 @@ def branzowe_spolek(spolki: list[dict]) -> dict[str, dict]:
 
 
 def zbierz(gielda_xtb: str, nazwa: str, symbol: str, symbol_yahoo: str | None, symbol_usa: str | None,
-           serwisy: tuple = (), nazwy: tuple = (), tematy: tuple = ()):
+           serwisy: tuple = (), nazwy: tuple = (), tematy: tuple = (), lokalne: dict | None = None):
     """-> (artykuły od najnowszych, stany kanałów). Kanał z błędem nie przerywa reszty.
     serwisy: (sekcja, nazwa, adres, html) z bazy źródeł dla branż spółki (D35, D50); nazwy i tematy: filtr kanałów
-    branżowych (dane/tematy_spolek.json)."""
+    branżowych (dane/tematy_spolek.json); lokalne: język -> nazwy spółki, szukanie w prasie 13 krajów (D117), None = bez."""
     slowa = slowa_kluczowe(nazwa, symbol)
     nazwy = _nazwy_branzowe(nazwa, nazwy)
     wyl = ustawienia.wylaczone()  # D30: wyłączony kanał nie jest odpytywany
@@ -473,6 +518,22 @@ def zbierz(gielda_xtb: str, nazwa: str, symbol: str, symbol_yahoo: str | None, s
             k = f"{_kanal(sekcja)}|{serwis}"
             zadania[k] = lambda sekcja=sekcja, serwis=serwis, url=url, html=html: _branzowy(klient, sekcja, serwis, url, nazwy, tematy, html)
             kanaly += (k,)
+        if lokalne is not None:  # na końcu kolejki; Bing przed Google, bo zapytania do Google czekają na siebie
+            for kanal, wydania in ((BING_LOKALNE, lokalne_.BING), (GOOGLE_LOKALNE, lokalne_.GOOGLE)):
+                if ustawienia.zrodlo_kanalu(kanal) in wyl:
+                    wylaczone.append(kanal)
+                    continue
+                for kraj, parametry, jezyk in wydania:
+                    szukane = (*lokalne.get(jezyk, ()), nazwa)
+                    zapytanie = " OR ".join(f'"{n}"' for n in szukane)
+                    filtr = slowa_kluczowe(nazwa, "") + tuple(map(_bez_akcentow, szukane))
+                    if kanal == BING_LOKALNE:
+                        funkcja, url = _bing, f"https://www.bing.com/news/search?q={quote_plus(zapytanie)}&format=rss&{parametry}"
+                    else:
+                        funkcja, url = _google_lokalne, f"https://news.google.com/rss/search?q={quote_plus(f'({zapytanie})')}+when:7d&{parametry}"
+                    k = f"{kanal}|{lokalne_.KRAJE[kraj][0]}|{parametry}"
+                    zadania[k] = lambda f=funkcja, url=url, filtr=filtr, kraj=kraj, jezyk=jezyk: _lokalne(f(klient, url, filtr), kraj, jezyk)
+                    kanaly += (k,)
 
         def uruchom(k):
             start = time.time()
@@ -490,7 +551,7 @@ def zbierz(gielda_xtb: str, nazwa: str, symbol: str, symbol_yahoo: str | None, s
     for a in wszystkie:
         a.typ = typ_wg_wydawcy(a.wydawca)
         a.rekomendacja = rekomendacja(a.tytul)
-    artykuly = sorted(deduplikuj(wszystkie), key=lambda a: a.czas or 0, reverse=True)
+    artykuly = _ogranicz_lokalne(sorted(deduplikuj(wszystkie), key=lambda a: a.czas or 0, reverse=True))
     stany = [{"kanal": k, "ile": len(lista), "blad": blad} for k, lista, blad, _ in wyniki if "|" not in k]
     # kanały branżowe: jeden stan na sekcję, z nazwą serwisów bez danych
     for sekcja in dict.fromkeys(s[0] for s in serwisy):
@@ -499,6 +560,11 @@ def zbierz(gielda_xtb: str, nazwa: str, symbol: str, symbol_yahoo: str | None, s
             bledy = [f"{s} ({b})" for s, _, b in moje if b]
             stany.append({"kanal": _kanal(sekcja), "ile": sum(len(x) for _, x, _ in moje), "serwisy": len(moje),
                           "blad": f"{len(bledy)} z {len(moje)} serwisów bez danych: {', '.join(bledy)}" if bledy else None})
+    for kanal in (GOOGLE_LOKALNE, BING_LOKALNE):
+        if moje := [(k.split("|")[1], lista, blad) for k, lista, blad, _ in wyniki if k.startswith(f"{kanal}|")]:
+            bledy = list(dict.fromkeys(f"{kraj} ({b})" for kraj, _, b in moje if b))
+            stany.append({"kanal": kanal, "ile": sum(len(x) for _, x, _ in moje),
+                          "blad": f"bez danych: {', '.join(bledy)}" if bledy else None})
     stany += [{"kanal": k, "ile": 0, "blad": ustawienia.WYLACZONE} for k in wylaczone]
     return [asdict(a) for a in artykuly], stany
 

@@ -1482,3 +1482,28 @@ Wnioski:
 - Podsumowanie dnia Sonnet 5.5 zwrócił z wypełniaczem zamiast treści; kod przepuścił je, bo sprawdza tylko pusty tekst. Próbka to jedno wywołanie na zadanie – jakość tekstów niezmierzona poza tym przypadkiem.
 
 **Decyzja D115** (użytkownik 2026-12-22): Sonnet i Opus na 5.6; podsumowanie bez punktów i krótsze niż 40 znaków to błąd.
+
+## 25. P27 – Google News i Bing News w 13 krajach (2026-12-22)
+
+Pytanie: czy wyszukiwarki w wydaniach krajowych dadzą wiadomości o spółkach w językach tych krajów, w jakim czasie i czy wytrzymają serię zapytań.
+
+Metoda: `narzedzia/p27_wyszukiwarki_lokalne.py`, 10 dużych spółek z listy stałej, jedna po drugiej. Dla każdej nazwy z Wikidata, potem 15 zapytań do Google News i 13 do Bing News (7 dni). Liczby po deduplikacji i limicie 500.
+
+| Miara | Bez filtra | Z filtrem D118 |
+|---|---|---|
+| Artykuły, 10 spółek | 2422 | 1827 |
+| Na spółkę | 23–500 | 2–500 (limit osiągnięty raz) |
+| Bing News z tego | 225 | 76 |
+| Czas zbierania | 1,5–3,1 s | 0,6–2,2 s |
+
+| Kraj | CN | TW | SA | JP | KR | ID | TH | IN | VN | MY | AU | AE | ZA |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Artykuły (trzecia seria) | 278 | 269 | 209 | 197 | 192 | 176 | 161 | 158 | 139 | 47 | 19 | 10 | 6 |
+
+- **Filtr języka albo wydawcy jest potrzebny.** W wydaniach angielskich (Australia, RPA, Indie, Malezja) większość to CNBC, Yahoo, Simple Flying i podobne, które skaner zbiera kanałem głównym. Kraj artykułu pochodzi z domeny wydawcy, a gdy jej nie zdradza – z wydania wyszukiwarki.
+- **Szum zostaje:** ogłoszenia używanych aut w Indiach, sprzedaż butów w Japonii, przypadkowe zbieżności nazw po tajsku. Odsiewa go ocena Haiku („nie o tej spółce”, „szum”), ale zajmuje miejsce w limicie.
+- **Tempo:** dwie pierwsze serie bez HTTP 429 przy 4 zapytaniach naraz. Trzecia w ciągu kwadransa dała HTTP 429 także w kanałach głównych. Po zmianie na 2 zapytania i jedną ponowną próbę kanały główne były pełne w czwartej serii, zostały pojedyncze kraje bez danych; czas wzrósł do 4–15 s.
+- **Mało wyników w RPA, ZEA i Australii:** te kraje potrzebują własnych portali (etap 5).
+- **Nazwy z Wikidata:** 20 z 22 sprawdzonych dużych spółek ma nazwę w co najmniej jednym z języków.
+
+**Decyzje D118, D119, D120.**

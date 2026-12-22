@@ -20,7 +20,7 @@ import ustawienia
 MODEL_OCENY = "claude-haiku-5-5"  # nowszy model Anthropic: zmiana tu (i w MODEL_PORTALI), interfejs bierze nazwę z nazwa_modelu
 MODELE_OCENY = {"haiku": MODEL_OCENY, "luna": "gpt-6-luna"}  # D105: wybór w Ustawieniach, domyślnie Haiku
 PACZKA = 40  # tytułów na jedno wywołanie
-POLSKIE = re.compile(r"[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+POLSKIE = re.compile(r"[ąćęłńśźżĄĆĘŁŃŚŹŻ]")  # bez „ó”: ma je też hiszpański i wietnamski
 DOTYCZY = ("glowny", "wzmianka", "inny")
 WAGI = ("szum", "zwykly", "wartosciowy")  # D46
 OKNO_ZDARZEN = 14 * 86400  # nazwy zdarzeń z ostatnich 2 tygodni wracają do modelu (D37)

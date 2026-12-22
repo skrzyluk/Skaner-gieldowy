@@ -10,7 +10,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from ustawienia import AGENCJE
-from zrodla.wiadomosci import PRZEGLADARKA, AdresLokalny, _czas_wpisu, _wpisy_html, dopasuj, lista_z_html, tylko_publiczne
+from zrodla.wiadomosci import AdresLokalny, _czas_wpisu, _wpisy_html, dopasuj, lista_z_html, nowy_klient
 
 # serwisy ogólne i agregatory: nie są portalami branżowymi, nawet gdy dużo piszą o spółce
 OGOLNE = ("yahoo", "reuters", "bloomberg", "cnbc", "marketwatch", "motley fool", "fool.com", "seeking alpha", "benzinga",
@@ -67,7 +67,7 @@ def z_danych(artykuly: list[dict], pomin_hosty: set) -> list[dict]:
 def o_sobie(strona: str) -> str:
     """Tytuł i opis serwisu z jego strony głównej (D110); pusty tekst, gdy strona nie odpowiada (HTTP 403 nie jest obchodzony, D35)."""
     try:
-        with httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]}) as k:
+        with nowy_klient() as k:
             r = k.get(strona)
             r.raise_for_status()
         s = BeautifulSoup(r.text, "html.parser")
@@ -155,7 +155,7 @@ def kontroluj(kandydat: dict, nazwy: tuple, tematy: tuple, teraz: float | None =
     """Kontrola jak P1/P2: kanał RSS albo lista artykułów ze strony, wpisy, najnowszy wpis, robots.txt, trafienia
     nazwy spółki i tematów. HTTP 403 nie jest obchodzony (D35). Zwraca kandydata z polami kontroli i `ok`."""
     w = {**kandydat, "ile": 0, "najnowszy": None, "robots": None, "trafienia": 0, "blad": None}
-    with httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]}) as k:
+    with nowy_klient() as k:
         try:
             w["kanal"], wpisy, w["robots"], w["blad"] = _znajdz_kanal(k, w, teraz or time.time())
             w["ile"], w["najnowszy"] = len(wpisy), max((c for _, c in wpisy if c), default=None)

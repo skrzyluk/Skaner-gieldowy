@@ -53,6 +53,59 @@ def test_trafnosc_bez_akcentow_i_calych_slow():
     assert dotyczy("PKO wyprzedził konkurencję", slowa_kluczowe("PKO", "PKO"))
 
 
+@pytest.mark.parametrize("nazwa, tytul, obcy", [
+    ("台积电", "阿斯麦赢得台积电和三星承诺", "联电宣布扩产"), ("輝達", "輝達股價創高", "聯發科股價創高"),
+    ("삼성전자", "삼성전자가 신제품을 공개했다", "삼성물산 주가 상승"), ("トヨタ", "米でトヨタが新工場", "ホンダが新工場"),
+    ("ปตท", "ราคาหุ้นปตท.วันนี้", "ราคาทองวันนี้"), ("أرامكو", "توقع لأرامكو السعودية", "سابك تعلن النتائج"),
+    ("रिलायंस", "रिलायंस के शेयर में तेजी", "टाटा के शेयर में तेजी"), ("Vingroup", "Cổ phiếu Vingroup tăng", "Cổ phiếu Vingroups tăng"),
+    ("Toyota", "米Toyotaの決算", "米Toyotasuの決算")])
+def test_nazwa_w_pismach_azji_i_arabskim(nazwa, tytul, obcy):
+    slowa = wiadomosci._nazwy_branzowe(nazwa, ())
+    assert slowa and dotyczy(tytul, slowa) and not dotyczy(obcy, slowa)
+
+
+def test_koreanska_sylaba_nie_pasuje_czesciowo():
+    assert not dotyczy("각본", ("가",))
+
+
+@pytest.mark.parametrize("a, b, inny", [
+    ("台积电宣布在美国亚利桑那州扩建新晶圆厂", "台积电宣布将在美国亚利桑那州扩建新晶圆厂", "台积电十一月营收同比增长三成创历史新高"),
+    ("トヨタ、北米で新型電気自動車の生産を開始へ", "トヨタ、北米で新型電気自動車の生産を開始", "トヨタ、国内工場の稼働を一時停止"),
+    ("ปตท. ประกาศลงทุนโรงงานแบตเตอรี่แห่งใหม่", "ปตท. ประกาศลงทุนโรงงานแบตเตอรี่แห่งใหม่แล้ว", "ปตท. ปรับราคาน้ำมันลงวันนี้"),
+    ("रिलायंस ने नई बैटरी फैक्ट्री का ऐलान किया", "रिलायंस ने नई बैटरी फैक्ट्री का ऐलान किया है", "रिलायंस के शेयर में भारी गिरावट आई")])
+def test_przedruk_w_innym_pismie(a, b, inny):
+    w = deduplikuj([Artykul(t, f"https://x{i}.example/1", f"W{i}", "K", 10 + i) for i, t in enumerate((a, b, inny))])
+    assert [x.tytul for x in w] == [a, inny]
+
+
+def test_kodowanie_i_dlugosc_stron_z_azji():
+    """GBK bez charset w nagłówku; krótszy tekst chiński nie jest zajawką, a do modelu idzie odpowiednio mniej znaków."""
+    from zrodla import tresc
+    strona = lambda n: f'<html><head><meta charset="gb2312"></head><article><p>{"台积电宣布扩产" * n}</p></article></html>'.encode("gbk")
+    k = wiadomosci.nowy_klient()
+    odp = lambda n: httpx.Response(200, content=strona(n), headers={"content-type": "text/html"}, default_encoding=k._default_encoding)
+    assert "台积电" in odp(1).text
+    p = tresc.Pobieracz(k)
+    p.wolno = lambda url: True
+    for n, stan, znaki in ((10, "niepobrany", 0), (60, "strona", 420), (2000, "strona", 4800)):
+        p._get = lambda url, n=n: httpx.Response(200, content=strona(n), headers={"content-type": "text/html"},
+                                                 default_encoding=k._default_encoding, request=httpx.Request("GET", url))
+        w = p.pobierz("https://a.example/1")
+        assert (w["stan"], len(w["tekst"])) == (stan, znaki)
+    assert wiadomosci._kodowanie(b'<meta charset="nieznane-1">') == "utf-8"
+
+
+def test_krotki_tytul_chinski_na_liscie_html():
+    html = '<h2><a href="/a/1">台积电宣布扩建美国晶圆厂</a></h2><h2><a href="/a/2">财经</a></h2>'
+    assert wiadomosci.lista_z_html(html, "https://s.example/") == ["https://s.example/a/1"]
+
+
+def test_tytul_z_o_kreskowanym_idzie_do_tlumaczenia():
+    import ai
+    assert ai.wymaga_tlumaczenia("Vingroup có kế hoạch mới") and ai.wymaga_tlumaczenia("La inversión crece")
+    assert not ai.wymaga_tlumaczenia("Spółka podnosi prognozę")
+
+
 def test_typ_wedlug_wydawcy():
     assert typ_wg_wydawcy("PR Newswire") == "komunikat"
     assert typ_wg_wydawcy("Seeking Alpha") == "opinia"
@@ -249,7 +302,7 @@ def test_branze_portali_wedlug_strony_glownej(monkeypatch, tmp_path):
     strony = {"token.example": httpx.Response(200, html='<title>Token</title><meta name="description" content="Crypto news">'),
               "blokada.example": httpx.Response(403)}
     klient = httpx.Client
-    monkeypatch.setattr(portale, "tylko_publiczne", lambda r: None)
+    monkeypatch.setattr(wiadomosci, "tylko_publiczne", lambda r: None)
     monkeypatch.setattr(portale.httpx, "Client", lambda **k: klient(transport=httpx.MockTransport(lambda r: strony[r.url.host]), **k))
     assert portale.opisy_wlasne([f"https://{h}/" for h in strony]) == ["Token – Crypto news", ""]
     wejscia = []

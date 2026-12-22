@@ -9,9 +9,9 @@ from urllib.robotparser import RobotFileParser
 import httpx
 from bs4 import BeautifulSoup
 
-from zrodla.wiadomosci import PRZEGLADARKA, AdresLokalny, tylko_publiczne
+from zrodla.wiadomosci import PRZEGLADARKA, AdresLokalny, dlugosc, nowy_klient
 
-MIN_TRESCI = 800  # znaków: krócej to zwykle zajawka albo strona zgody na pliki cookie
+MIN_TRESCI = 800  # znaków (dlugosc): krócej to zwykle zajawka albo strona zgody na pliki cookie
 MAX_TRESCI = 12000  # znaków na artykuł: tyle wystarcza do analizy, a limit planu Pro nie znika na jednym wątku
 POMIJANE = ("seekingalpha.com",)  # D49: pomijane w analizie treści (użytkownik 2026-12-04)
 POSREDNIE = ("news.google.com",)  # robots.txt Google News zabrania otwierania linków do artykułów (pomiar D49)
@@ -38,7 +38,7 @@ def tekst_strony(html: str) -> str:
         x.decompose()
     def akapity(korzen) -> list[str]:
         teksty = (re.sub(r"\s+", " ", p.get_text(" ", strip=True)) for p in korzen.find_all(["p", "li"]))
-        return [p for p in teksty if len(p) > 40]
+        return [p for p in teksty if dlugosc(p) > 40]
     # element article albo main z największą ilością tekstu: pierwszy bywa menu (TheElec) albo ramką boczną
     kandydaci = [akapity(k) for k in so.find_all(["article", "main"])] or [akapity(so.body or so)]
     return "\n".join(max(kandydaci, key=lambda a: sum(map(len, a))))
@@ -91,15 +91,14 @@ class Pobieracz:
             t = tekst_strony(r.text)
         except Exception as e:  # noqa: BLE001 - jedna strona nie przerywa analizy; jawny stan: typ błędu
             return {"stan": "niepobrany", "powod": str(e) if isinstance(e, AdresLokalny) else type(e).__name__, "tekst": ""}
-        if len(t) < MIN_TRESCI:
+        if dlugosc(t) < MIN_TRESCI:
             return {"stan": "niepobrany", "powod": "na stronie tylko zajawka", "tekst": ""}
-        return {"stan": "strona", "powod": None, "tekst": t[:MAX_TRESCI]}
+        return {"stan": "strona", "powod": None, "tekst": t[:int(MAX_TRESCI * len(t) / dlugosc(t))]}
 
 
 def pobierz_tresci(artykuly: list[dict], platne: set[str] = frozenset()) -> list[dict]:
     """Artykuły {tytul, url, wydawca, czas} -> te same z polami stan, powod, tekst; najwyżej 4 zapytania naraz."""
-    with httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20,
-                      event_hooks={"request": [tylko_publiczne]}) as klient:
+    with nowy_klient() as klient:
         p = Pobieracz(klient, set(platne))
         with ThreadPoolExecutor(4) as pula:
             wyniki = list(pula.map(lambda a: p.pobierz(a["url"], a.get("strona")), artykuly))

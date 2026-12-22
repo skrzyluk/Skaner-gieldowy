@@ -1,6 +1,7 @@
 """Wiadomości o spółce z wielu kanałów (pomiar źródeł: docs/ANALIZA.md, P0). Wychodzą tylko nazwa i symbol.
 Treść z sieci to dane: interfejs pokazuje ją wyłącznie jako tekst. Każdy kanał zwraca jawny stan (ile, błąd)."""
 import calendar
+import codecs
 import ipaddress
 import re
 import socket
@@ -15,6 +16,7 @@ from urllib.parse import quote_plus, urljoin, urlsplit
 import feedparser
 import httpx
 from bs4 import BeautifulSoup
+from bs4.dammit import EncodingDetector
 import yfinance as yf
 
 import tickery
@@ -39,6 +41,22 @@ def tylko_publiczne(zapytanie: httpx.Request) -> None:
         return  # nieznany host: httpx sam zgłosi błąd połączenia
     if any(not ipaddress.ip_address(a.split("%")[0]).is_global for a in adresy):
         raise AdresLokalny("adres lokalny zablokowany", request=zapytanie)
+
+
+def _kodowanie(tresc: bytes) -> str:
+    """Kodowanie strony bez charset w nagłówku HTTP: z deklaracji w HTML (serwisy z Azji: GBK, EUC-KR, Shift_JIS)."""
+    k = (EncodingDetector.find_declared_encoding(tresc, is_html=True) or "utf-8").lower()
+    try:
+        codecs.lookup(k)
+    except LookupError:
+        return "utf-8"
+    return "gb18030" if k in ("gb2312", "gbk") else k  # strony z deklaracją gb2312 używają też znaków spoza niego
+
+
+def nowy_klient() -> httpx.Client:
+    """Klient do stron i kanałów z obcej treści: straż adresów lokalnych i rozpoznanie kodowania."""
+    return httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]},
+                        default_encoding=_kodowanie)
 
 
 GOOGLE = {"en": "hl=en-US&gl=US&ceid=US:en", "pl": "hl=pl&gl=PL&ceid=PL:pl",
@@ -81,8 +99,21 @@ class Artykul:
         self.wydawca = NAZWY_WYDAWCOW.get(self.wydawca, self.wydawca)
 
 
+_CJK = "\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff"  # chińskie i japońskie
+_BEZ_SPACJI = _CJK + "\u0e00-\u0e7f"  # oraz tajskie: tekst bez spacji między słowami
+_BEZ_GRANIC = _BEZ_SPACJI + "\uac00-\ud7a3\u0600-\u06ff"  # oraz koreańskie i arabskie: cząstki doklejone do nazwy
+_ZNAK_CJK = re.compile(f"[{_CJK}\uac00-\ud7a3]")
+_ZNAK_BEZ_GRANIC = re.compile(f"[{_BEZ_GRANIC}]")
+
+
+def dlugosc(tekst: str) -> float:
+    """Długość w przeliczeniu na pismo łacińskie: znak chiński, japoński i koreański niesie tyle treści, co ok. 2,5 litery."""
+    return len(tekst) + 1.5 * len(_ZNAK_CJK.findall(tekst))
+
+
 def _bez_akcentow(t: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFKD", t.lower()) if not unicodedata.combining(c))
+    # NFC na końcu: rozłożona sylaba koreańska pasowałaby do początku innej
+    return unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFKD", t.lower()) if not unicodedata.combining(c)))
 
 
 def slowa_kluczowe(nazwa: str, symbol: str) -> tuple:
@@ -91,8 +122,10 @@ def slowa_kluczowe(nazwa: str, symbol: str) -> tuple:
 
 
 def dotyczy(tekst: str, slowa: tuple) -> bool:
+    """Nazwa jako całe słowo; w pismach bez granic słów – jako fragment. Nazwa łacińska może stykać się ze znakiem takiego pisma."""
     t = _bez_akcentow(tekst)
-    return any(re.search(rf"(?<![\w]){re.escape(s)}(?![\w])", t) for s in slowa)
+    litera = rf"[^\W{_BEZ_GRANIC}]"
+    return any(s in t if _ZNAK_BEZ_GRANIC.search(s) else re.search(rf"(?<!{litera}){re.escape(s)}(?!{litera})", t) for s in slowa)
 
 
 def typ_wg_wydawcy(wydawca: str) -> str:
@@ -151,7 +184,7 @@ def lista_z_html(html: str, adres: str, limit: int = 30) -> list[str]:
         # poza nagłówkami (np. karuzela TrendForce) artykuł rozpoznany po dacie w adresie
         if not (a.find_parent(["h1", "h2", "h3", "h4", "article"]) or re.search(r"/20\d\d/\d\d/\d\d/", url)):
             continue
-        if (len(a.get_text(strip=True)) > 25 and url.startswith("https://") and url not in wynik
+        if (dlugosc(a.get_text(strip=True)) > 25 and url.startswith("https://") and url not in wynik
                 and urlsplit(url).netloc.removeprefix("www.").endswith(domena) and url.rstrip("/") != adres.rstrip("/")):
             wynik.append(url)
     return wynik[:limit]
@@ -301,7 +334,8 @@ def _klucz_url(url: str) -> str:
 
 
 def _klucz_tytulu(tytul: str) -> str:
-    return re.sub(r"\W+", " ", _bez_akcentow(tytul)).strip()
+    # znaki samogłosek pism indyjskich i tajskiego nie są dla \w literami, a bez nich zostają same spółgłoski
+    return re.sub(r"[^\w\u0900-\u0dff\u0e00-\u0e7f]+", " ", _bez_akcentow(tytul)).strip()
 
 
 # słowa bez znaczenia przy porównywaniu tytułów (EN i PL)
@@ -323,7 +357,11 @@ def rekomendacja(tytul: str) -> bool:
 
 
 def _slowa_tytulu(tytul: str) -> frozenset:
-    return frozenset(w for w in _klucz_tytulu(tytul).split() if len(w) > 1 and w not in STOP)
+    """Słowa tytułu; w pismach bez spacji pary sąsiednich znaków."""
+    wynik = set()
+    for w in re.findall(rf"[{_BEZ_SPACJI}]+|[^{_BEZ_SPACJI}\s]+", _klucz_tytulu(tytul)):
+        wynik |= {w[i:i + 2] for i in range(len(w) - 1)} if re.match(f"[{_BEZ_SPACJI}]", w) else {w}
+    return frozenset(w for w in wynik if len(w) > 1 and w not in STOP)
 
 
 def podobne(a: frozenset, b: frozenset) -> bool:
@@ -358,7 +396,7 @@ def deduplikuj(artykuly: list[Artykul]) -> list[Artykul]:
 
 def _nazwy_branzowe(nazwa: str, nazwy: tuple) -> tuple:
     """Kanały branżowe czytają cały serwis: tylko pełne nazwy (bez pierwszego słowa i krótkiego symbolu, np. „O”, „C”)."""
-    return tuple(_bez_akcentow(n) for n in (nazwy or (nazwa,)) if len(n) >= 3)
+    return tuple(_bez_akcentow(n) for n in (nazwy or (nazwa,)) if len(n) >= (2 if _ZNAK_CJK.search(n) else 3))
 
 
 def branzowe_spolek(spolki: list[dict]) -> dict[str, dict]:
@@ -366,7 +404,7 @@ def branzowe_spolek(spolki: list[dict]) -> dict[str, dict]:
     (wspólna pamięć z zbierz). spolki: {ticker, nazwa, serwisy, nazwy, tematy} -> ticker: {artykuly, bledy}.
     Artykuły po deduplikacji, z flagą rekomendacji – jak w sekcji „Z portali branżowych”."""
     kanaly = {(url, html) for x in spolki for _, _, url, html in x["serwisy"]}
-    with httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]}) as klient:
+    with nowy_klient() as klient:
         def pobierz(k):
             try:
                 (_wpisy_html if k[1] else _wpisy_kanalu)(klient, k[0])
@@ -400,7 +438,7 @@ def zbierz(gielda_xtb: str, nazwa: str, symbol: str, symbol_yahoo: str | None, s
     wylaczone = list(dict.fromkeys(zrodlo(s)[1] for s in serwisy if zrodlo(s)[0] in wyl))
     serwisy = tuple(s for s in serwisy if zrodlo(s)[0] not in wyl)
     q = lambda zapytanie, jezyk: f"https://news.google.com/rss/search?q={quote_plus(zapytanie)}+when:7d&{GOOGLE[jezyk]}"
-    with httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]}) as klient:
+    with nowy_klient() as klient:
         zadania = {
             "Yahoo Finance": lambda: _yahoo(symbol_yahoo) if symbol_yahoo else [],
             "Finnhub": lambda: _finnhub(symbol_usa),
@@ -467,7 +505,7 @@ def zbierz(gielda_xtb: str, nazwa: str, symbol: str, symbol_yahoo: str | None, s
 
 def czasy_wpisow(adres: str, html: bool) -> list[int | None]:
     """Kontrola bazy źródeł (D50): czasy wpisów serwisu, pobrane na świeżo."""
-    with httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]}) as klient:
+    with nowy_klient() as klient:
         if html:
             return [e["czas"] for e in _wpisy_html(klient, adres, 0)]
         return [_czas_wpisu(e) for e in _wpisy_kanalu(klient, adres, 0)]

@@ -1507,3 +1507,207 @@ Metoda: `narzedzia/p27_wyszukiwarki_lokalne.py`, 10 dużych spółek z listy sta
 - **Nazwy z Wikidata:** 20 z 22 sprawdzonych dużych spółek ma nazwę w co najmniej jednym z języków.
 
 **Decyzje D118, D119, D120.**
+
+## 26. P28 – portale branżowe i finansowe z 13 krajów (2026-12-22)
+
+Pytanie: które portale z krajów z D117 skaner może czytać automatycznie.
+
+Metoda: `narzedzia/p28_portale_azja.py`, warunki jak w P19 i P20: działający kanał RSS, wpis z 30 dni, zgoda `robots.txt`, bez obchodzenia HTTP 403 (D35); potem próba treści 3 najnowszych artykułów i sprawdzenie strefy czasowej.
+
+**Wynik: 279 kandydatów, 186 portali do dodania.** Skrót „tytuły” oznacza, że skaner odczyta tytuły, ale nie treść (zajawka, HTTP 403 na artykule albo przekroczony czas). W analizie treści takie artykuły znajduje model, jak dotąd (D86).
+
+| Kraj | Kandydaci | Do dodania | W tym tylko tytuły |
+|---|---|---|---|
+| Chiny | 33 | 13 | 2 |
+| Tajwan | 21 | 12 | 4 |
+| Korea Płd. | 31 | 26 | 0 |
+| Japonia | 33 | 25 | 2 |
+| Indie | 27 | 24 | 8 |
+| Tajlandia | 17 | 12 | 1 |
+| Indonezja | 20 | 11 | 2 |
+| Malezja | 15 | 9 | 2 |
+| Wietnam | 16 | 9 | 2 |
+| Arabia Saudyjska | 10 | 3 | 0 |
+| ZEA | 18 | 13 | 8 |
+| Australia | 21 | 18 | 6 |
+| RPA | 17 | 11 | 1 |
+
+### 26.1. Portale do dodania
+
+**Chiny**
+
+- Agencje i serwisy ogólne: 中新网 财经, 钛媒体
+- internet, platformy i startupy: TechNode (tytuły), Pandaily
+- elektronika użytkowa: IT之家, cnBeta, 爱范儿
+- komputery, serwery i pamięci: 超能网 (tytuły)
+- sztuczna inteligencja: 量子位, 雷峰网
+- samochody elektryczne i baterie: CnEVPost, CarNewsChina
+- OZE i magazyny energii: pv magazine 中国
+
+**Tajwan**
+
+- Agencje i serwisy ogólne: 中央社 財經, 自由財經, 經濟日報, 科技新報 財經, 鉅亨網 (tytuły)
+- internet, platformy i startupy: INSIDE
+- półprzewodniki: 科技新報, 電子工程專輯 (tytuły), EDN Taiwan (tytuły)
+- elektronika użytkowa: mashdigi (tytuły)
+- komputery, serwery i pamięci: 電腦王, XFastest
+
+**Korea Płd.**
+
+- Agencje i serwisy ogólne: 연합뉴스 경제, 매일경제, 조선비즈, 아시아경제
+- półprzewodniki: 전자신문, 디일렉
+- elektronika użytkowa: ZDNet Korea
+- telekomunikacja: 디지털데일리
+- sztuczna inteligencja: AI타임스, 인공지능신문
+- przemysł i automatyka: 로봇신문
+- producenci samochodów i części: 오토헤럴드, 오토데일리
+- elektroenergetyka i sieci: 전기신문
+- ropa i gaz: 투데이에너지, 에너지신문
+- górnictwo i metale: 철강금속신문, 페로타임즈
+- żegluga i porty: 한국해운신문, 쉬핑뉴스넷
+- transport drogowy i logistyka: 물류신문
+- farmacja i biotechnologia: 히트뉴스, 의학신문
+- żywność i napoje: 식품음료신문
+- kosmetyki i artykuły domowe: 장업신문
+- ubezpieczenia: 보험매일
+
+**Japonia**
+
+- Agencje i serwisy ogólne: 東洋経済オンライン, ITmedia ビジネス, ダイヤモンド・オンライン
+- półprzewodniki: EE Times Japan
+- elektrotechnika i komponenty: EDN Japan, 電波新聞デジタル (tytuły)
+- komputery, serwery i pamięci: PC Watch
+- producenci samochodów i części: Car Watch, レスポンス
+- żegluga i porty: 海事プレス
+- lotnictwo cywilne: Aviation Wire
+- farmacja i biotechnologia: 薬事日報
+- gry wideo: 4Gamer
+- oprogramowanie dla firm i chmura: クラウド Watch
+- przemysł i automatyka: MONOist
+- telekomunikacja: ケータイ Watch
+- e-commerce: ネットショップ担当者フォーラム
+- supermarkety i handel spożywczy: 流通ニュース
+- transport drogowy i logistyka: LNEWS
+- hotele i podróże: トラベルボイス
+- żywność i napoje: 食品新聞
+- płatności i fintech: ペイメントナビ (tytuły)
+- odzież i marki modowe: WWDJAPAN, FASHIONSNAP
+- ropa i gaz: gasエネルギー新聞
+
+**Indie**
+
+- Agencje i serwisy ogólne: The Economic Times (tytuły), Mint – Companies, Business Standard (tytuły), BusinessLine, अमर उजाला – बिज़नेस, दैनिक भास्कर – बिज़नेस
+- telekomunikacja: ETTelecom (tytuły)
+- producenci samochodów i części: RushLane, Autocar Professional
+- elektroenergetyka i sieci: ETEnergyWorld (tytuły)
+- żegluga i porty: Maritime Gateway (tytuły)
+- transport drogowy i logistyka: ETInfra (tytuły)
+- farmacja i biotechnologia: ETPharma (tytuły), Express Pharma
+- chemia i tworzywa: Indian Chemical News
+- sieci sklepów: ETRetail (tytuły)
+- banki: ETBFSI
+- oprogramowanie dla firm i chmura: ETCIO
+- internet, platformy i startupy: Inc42, MediaNama
+- OZE i magazyny energii: Mercom India, pv magazine India
+- elektrotechnika i komponenty: ELE Times, Electronics For You
+
+**Tajlandia**
+
+- Agencje i serwisy ogólne: Bangkok Post – Business, ประชาชาติธุรกิจ, ข่าวหุ้นธุรกิจ, อินโฟเควสท์ (tytuły), THE STANDARD
+- elektronika użytkowa: Blognone
+- producenci samochodów i części: Autolife Thailand, Headlight Magazine
+- elektroenergetyka i sieci: Energy News Center
+- internet, platformy i startupy: Techsauce
+- reklama i wydawcy: Marketeer, Marketing Oops!
+
+**Indonezja**
+
+- Agencje i serwisy ogólne: CNBC Indonesia, ANTARA – Ekonomi, CNN Indonesia – Ekonomi, Tempo – Bisnis (tytuły), Republika – Ekonomi, IDX Channel, Katadata
+- ropa i gaz: Dunia Energi, Ruang Energi (tytuły)
+- górnictwo i metale: Majalah TAMBANG
+- rolnictwo i agrochemia: InfoSAWIT
+
+**Malezja**
+
+- Agencje i serwisy ogólne: Malay Mail – Money, Free Malaysia Today – Business, BusinessToday Malaysia (tytuły)
+- telekomunikacja: Malaysian Wireless
+- producenci samochodów i części: Paul Tan's Automotive News, DSF.my
+- elektronika użytkowa: SoyaCincau (tytuły), Amanz
+- internet, platformy i startupy: Digital News Asia
+
+**Wietnam**
+
+- Agencje i serwisy ogólne: CafeF, VnExpress – Kinh doanh, Vietstock, Thanh Niên – Kinh tế, VietnamPlus – Kinh tế (tytuły), Dân trí – Kinh doanh, Việt Nam News – Economy (tytuły)
+- elektroenergetyka i sieci: Năng lượng Việt Nam
+- transport drogowy i logistyka: Vietnam Logistics Review
+
+**Arabia Saudyjska**
+
+- Agencje i serwisy ogólne: الشرق الأوسط – اقتصاد
+- ropa i gaz: الطاقة
+- elektronika użytkowa: عالم التقنية
+
+**ZEA**
+
+- Agencje i serwisy ogólne: The National – Business, Arabian Business (tytuły), Gulf Business (tytuły), Economy Middle East
+- ropa i gaz: Oil & Gas Middle East (tytuły)
+- elektronika użytkowa: البوابة التقنية
+- budownictwo: Construction Week (tytuły)
+- woda i wodociągi: Utilities Middle East (tytuły)
+- transport drogowy i logistyka: Logistics Middle East (tytuły)
+- hotele i podróże: Hotelier Middle East (tytuły)
+- lotnictwo cywilne: Aviation Business Middle East (tytuły)
+- sieci sklepów: Images RetailME
+- oprogramowanie dla firm i chmura: TahawulTech
+
+**Australia**
+
+- Agencje i serwisy ogólne: SMH – Business, ABC News – Business, Small Caps
+- rolnictwo i agrochemia: Beef Central
+- producenci samochodów i części: CarExpert
+- transport drogowy i logistyka: MHD Supply Chain (tytuły), Prime Mover Magazine (tytuły)
+- lotnictwo cywilne: Australian Aviation
+- sieci sklepów: Inside Retail
+- oprogramowanie dla firm i chmura: iTnews
+- OZE i magazyny energii: RenewEconomy, pv magazine Australia
+- elektroenergetyka i sieci: Energy Source & Distribution, Utility Magazine (tytuły)
+- przemysł i automatyka: Manufacturers' Monthly (tytuły)
+- kolej: Rail Express (tytuły)
+- żywność i napoje: Food & Beverage Industry News
+- odpady i recykling: Waste Management Review (tytuły)
+
+**RPA**
+
+- Agencje i serwisy ogólne: Moneyweb, Daily Maverick, Cape Business News
+- telekomunikacja: TechCentral
+- rolnictwo i agrochemia: Farmer's Weekly
+- elektronika użytkowa: Gadget
+- internet, platformy i startupy: Ventureburn
+- transport drogowy i logistyka: Freight News (tytuły)
+- oprogramowanie dla firm i chmura: ITWeb
+- elektroenergetyka i sieci: ESI Africa
+- obronność: defenceWeb
+
+### 26.2. Odrzucone
+
+- Chiny: 人民网 财经 (brak wpisu z 30 dni); China Daily – Business (HTTP 404); FT中文网 (robots.txt zabrania); 36氪 (kanał bez wpisów); 虎嗅 (ReadTimeout); 芯智讯 (HTTP 403); 电子工程专辑 (ReadTimeout); 国际电子商情 (ReadTimeout); 爱集微 (brak RSS na stronie); 半导体行业观察 (RemoteProtocolError); 电子发烧友 (HTTP 403); 驱动之家 (robots.txt: brak pliku); 机器之心 (kanał bez wpisów); 第一电动 (brak RSS na stronie); Gasgoo (HTTP 403); 北极星太阳能光伏网 (brak RSS na stronie); 国际船舶网 (brak RSS na stronie); 民航资源网 (brak RSS na stronie); 生物谷 (brak RSS na stronie); GameLook (HTTP 502)
+- Tajwan: 工商時報 (brak RSS na stronie); Taipei Times – Business (HTTP 404); 數位時代 (HTTP 404); 新電子 (kanał bez wpisów); CTIMES (brak RSS na stronie); U-CAR (brak RSS na stronie); 環球生技 (kanał bez wpisów); iThome (godziny w układzie 12-godzinnym); 環境資訊中心 (HTTP 404)
+- Korea Płd.: 파이낸셜뉴스 (brak wpisu z 30 dni); 한겨레 경제 (brak wpisu z 30 dni); KED Global (HTTP 403); 화학저널 (brak RSS na stronie); 게임메카 (kanał bez wpisów)
+- Japonia: NHK 経済 (brak wpisu z 30 dni); The Japan Times – Business (robots.txt: brak pliku); Nikkei Asia (brak wpisu z 30 dni); 環境ビジネス (brak RSS na stronie); AnswersNews (HTTP 403); ロボスタ (HTTP 404); 化学工業日報 (HTTP 404); 鉄鋼新聞 (brak RSS na stronie)
+- Indie: ज़ी बिज़नेस (HTTP 403); ETAuto (HTTP 403); Textile Excellence (brak RSS na stronie)
+- Tajlandia: ฐานเศรษฐกิจ (brak RSS na stronie); กรุงเทพธุรกิจ (HTTP 403); Brand Buffet (HTTP 400); Brand Inside (robots.txt: brak pliku); TerraBKK (HTTP 403)
+- Indonezja: detikFinance (ConnectError); Kontan (brak RSS na stronie); Bisnis.com (brak RSS na stronie); Nikel.co.id (robots.txt: brak pliku); Infobank (kanał bez wpisów); Selular.ID (ConnectTimeout); GridOto (brak RSS na stronie); KabarOto (HTTP 403); Indonesia Shipping Gazette (brak wpisu z 30 dni)
+- Malezja: The Edge Malaysia (brak RSS na stronie); The Star – Business (HTTP 404); The Malaysian Reserve (HTTP 403); Berita Harian – Bisnes (brak RSS na stronie); 南洋商报 (HTTP 403); Lowyat.NET (robots.txt zabrania)
+- Wietnam: Tuổi Trẻ – Kinh doanh (brak wpisu z 30 dni); The Saigon Times (kanał bez wpisów); VnEconomy (brak RSS na stronie); Báo Đầu tư (brak RSS na stronie); GenK (brak wpisu z 30 dni); AutoPro (brak wpisu z 30 dni); PetroTimes (brak RSS na stronie)
+- Arabia Saudyjska: أرقام (brak RSS na stronie); الاقتصادية (brak RSS na stronie); مال (HTTP 404); Arab News – Business (brak RSS na stronie); Saudi Gazette (brak RSS na stronie); سعودي شفت (robots.txt: brak pliku); Saudi Projects (ConnectError)
+- ZEA: Gulf News – Business (brak RSS na stronie); Khaleej Times – Business (brak RSS na stronie); البيان – اقتصاد (brak RSS na stronie); الخليج (HTTP 403); DriveArabia (HTTP 403)
+- Australia: Stockhead (robots.txt zabrania); Mining.com.au (HTTP 502); Grain Central (robots.txt: brak pliku)
+- RPA: Daily Investor (HTTP 403); Miningmx (HTTP 404); Mining Review Africa (HTTP 403); MyBroadband (HTTP 403); TopAuto (HTTP 403); Supermarket & Retailer (HTTP 404)
+
+### 26.3. Czas publikacji
+
+- 19 kanałów koreańskich podaje godzinę koreańską bez strefy. Odczytana jako UTC wypada do 9 godz. za późno, a artykuł z „przyszłości” traci datę. Potrzebna strefa kraju.
+- Mercom India podpisuje czas indyjski jako GMT – ta sama poprawka.
+- iThome (Tajwan) zapisuje godziny w układzie 12-godzinnym bez oznaczenia pory dnia, więc czasu nie da się ustalić.
+
+**Decyzja D121: czeka na akceptację użytkownika.**

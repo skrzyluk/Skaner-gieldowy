@@ -464,8 +464,11 @@ function panelSzerzej(d) {
 const odmiana = (n, jeden, kilka_, wiele) => (n === 1 ? jeden : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? kilka_ : wiele);
 const liczebnik = (n) => (n === 1 ? 'artykuł' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'artykuły' : 'artykułów');
 
+// D126: kraj giełdy spółki, potem USA i Europa, na końcu reszta świata; w grupie krajów od najnowszych
+const wgKraju = (lista, grupa) => lista.sort((a, b) => (grupa(a) ?? 1) - (grupa(b) ?? 1));
+
 // D37: artykuły o tym samym zdarzeniu (ocena AI) w jednej pozycji, w miejscu najnowszego z nich;
-// wiersz pokazuje najwcześniejszą publikację (najbliżej źródła pierwotnego), reszta po rozwinięciu
+// wiersz pokazuje najwcześniejszą publikację z najbliższych krajów (D126; najbliżej źródła pierwotnego), reszta po rozwinięciu
 // to samo zdarzenie najwyżej 48 godz. od poprzedniego artykułu grupy (jak przedruki, D41): ogólne nazwy typu
 // „wzrost kursu dziś” z różnych dni to różne zdarzenia
 const OKNO_ZDARZENIA = 48 * 3600;
@@ -479,7 +482,8 @@ function zgrupuj(lista) {
     wynik.push(nowa);
   }
   return wynik.map(g => {
-    const datowane = g.filter(a => a.czas), pierwszy = datowane.length ? datowane.reduce((x, y) => (y.czas < x.czas ? y : x)) : g[0];
+    wgKraju(g, a => a.grupa);
+    const datowane = g.filter(a => a.czas && a.grupa === g[0].grupa), pierwszy = datowane.length ? datowane.reduce((x, y) => (y.czas < x.czas ? y : x)) : g[0];
     return [pierwszy, ...g.filter(a => a !== pierwszy)];
   });
 }
@@ -502,7 +506,8 @@ function watkuj(lista) {
     if (w) watki.set(w, nowy);
     wynik.push(nowy);
   }
-  return wynik;
+  for (const b of wynik) wgKraju(b, p => p[0].grupa);
+  return wgKraju(wynik, b => b[0][0].grupa);
 }
 
 const ileArt = (pozycje) => pozycje.reduce((n, p) => n + p.length, 0);

@@ -1,4 +1,4 @@
-"""Kraje i języki wiadomości lokalnych (D117) oraz nazwy spółek w tych językach (D120).
+"""Kraje i języki wiadomości lokalnych (D117), wydania krajowe USA i Europy (D125) oraz nazwy spółek w tych językach (D120).
 Nazwy pochodzą z Wikidata i są zapisywane raz w dane/nazwy_lokalne.json (prywatne: zdradza skład portfela):
 {ticker: {"nazwy": {język: [nazwa, ...]}, "data": ...}}; wpis można poprawić ręcznie. Do Wikidata wychodzi tylko nazwa spółki."""
 import json
@@ -45,6 +45,29 @@ BING = (  # bez Chin: Bing News nie zwraca tam wyników (sonda 2026-12-22)
     ("VN", "mkt=vi-VN", None), ("SA", "mkt=ar-SA", "ar"), ("AE", "mkt=ar-AE", "ar"), ("AU", "mkt=en-AU", None),
     ("ZA", "mkt=en-ZA", None),
 )
+# D125, D126: USA i Europa: kod -> (nazwa, wydanie Google News, rynek Bing News, słowo giełdowe do zapytania w kraju giełdy).
+# Dania nie ma wydania Google News.
+ZACHOD = {
+    "US": ("USA", "hl=en-US&gl=US&ceid=US:en", "mkt=en-US", "stock"),
+    "GB": ("Wielka Brytania", "hl=en-GB&gl=GB&ceid=GB:en", "mkt=en-GB", "shares"),
+    "DE": ("Niemcy", "hl=de&gl=DE&ceid=DE:de", "mkt=de-DE", "Aktie"), "FR": ("Francja", "hl=fr&gl=FR&ceid=FR:fr", "mkt=fr-FR", "action"),
+    "IT": ("Włochy", "hl=it&gl=IT&ceid=IT:it", "mkt=it-IT", "azioni"), "ES": ("Hiszpania", "hl=es&gl=ES&ceid=ES:es", "mkt=es-ES", "acciones"),
+    "PL": ("Polska", "hl=pl&gl=PL&ceid=PL:pl", "mkt=pl-PL", "akcje"),
+    "NL": ("Holandia", "hl=nl&gl=NL&ceid=NL:nl", "mkt=nl-NL", "aandeel"), "CH": ("Szwajcaria", "hl=de&gl=CH&ceid=CH:de", "mkt=de-CH", "Aktie"),
+    "BE": ("Belgia", "hl=fr&gl=BE&ceid=BE:fr", "mkt=fr-BE", "action"),
+    "PT": ("Portugalia", "hl=pt-PT&gl=PT&ceid=PT:pt-150", "mkt=pt-PT", "ações"),
+    "SE": ("Szwecja", "hl=sv&gl=SE&ceid=SE:sv", "mkt=sv-SE", "aktie"), "NO": ("Norwegia", "hl=no&gl=NO&ceid=NO:no", "mkt=nb-NO", "aksje"),
+    "DK": ("Dania", None, "mkt=da-DK", "aktie"), "FI": ("Finlandia", "hl=fi&gl=FI&ceid=FI:fi", "mkt=fi-FI", "osake"),
+    "CZ": ("Czechy", "hl=cs&gl=CZ&ceid=CZ:cs", "mkt=cs-CZ", "akcie"),
+}
+# D126: „new information” w języku wydania; dopisywane do nazwy spółki w każdym zapytaniu
+NOWE_INFORMACJE = {
+    "en": "new information", "de": "neue Informationen", "fr": "nouvelles informations", "it": "nuove informazioni", "es": "nueva información",
+    "pl": "nowe informacje", "nl": "nieuwe informatie", "pt": "novas informações", "sv": "ny information", "no": "ny informasjon",
+    "nb": "ny informasjon", "da": "nye oplysninger", "fi": "uutta tietoa", "cs": "nové informace", "zh-CN": "新信息", "zh-TW": "新資訊",
+    "ko": "새로운 정보", "ja": "新情報", "hi": "नई जानकारी", "th": "ข้อมูลใหม่", "id": "informasi baru", "ms": "maklumat baharu",
+    "vi": "thông tin mới", "ar": "معلومات جديدة",
+}
 # język -> (kody Wikidata w kolejności, znaki pisma): nazwa bez znaku tego pisma to nazwa łacińska, którą skaner już ma
 JEZYKI = {
     "zh-cn": (("zh-cn", "zh-hans", "zh"), "\u3400-\u9fff"), "zh-tw": (("zh-tw", "zh-hant", "zh-hk"), "\u3400-\u9fff"),
@@ -73,7 +96,24 @@ for _adres, _kraj in KRAJ_KANALU.items():
 # dopiski, których prasa zwykle pomija: forma prawna, 公司, 集团, objaśnienie w nawiasie
 _DOPISKI = re.compile(r"\s*[(（].*?[)）]|[\s,]+[A-Za-z.]+$|(股份有限公司|股份公司|有限公司|公司|集团|集團|株式会社)$|^株式会社"
                       r"|\s?(주식회사|회사|컴퍼니)$|\s(कंपनी|इंक)$|^(شركة|مجموعة)\s")
+# D125: Yahoo podaje pełną nazwę („… AG”, „… S.p.A.”), a prasa pisze samą nazwę
+_FORMA = re.compile(
+    r"^(?:The|AB|Telefonaktiebolaget) (?=\S)|[\s,]+(?:\(publ\)|(?:& ?)?Co\.?|KGaA|AG|SE|Inc\.?|Corp\.?|Corporation|Incorporated|Company|Limited|"
+    r"L[Tt][Dd]\.?|PLC|plc|N\.?V\.?|S\.?A\.?|SA/NV|S\.? ?[Pp]\.? ?A\.?|A/S|ASA|AB|Oyj|a\. ?s\.|SGPS|Spółka Akcyjna|"
+    r"Aktiengesellschaft(?: in \w+)?|[Ss]ociété (?:[Ee]uropéenne|[Aa]nonyme|en commandite par actions))$"
+    r"|(?:(?<=\S{4})|(?<=[A-Z]{3}))\s+(?:Group|Holdings?|Technolog(?:y|ies)|Platforms)$")  # „Man Group” zostaje, „UBS Group” nie
 _blokada = threading.Lock()
+
+
+def bez_formy_prawnej(nazwa: str) -> str:
+    while len(krotka := _FORMA.sub("", nazwa, count=1).strip(" ,&")) >= 2 and krotka != nazwa:
+        nazwa = krotka
+    return nazwa
+
+
+def jezyk_wydania(parametry: str) -> str:
+    """Klucz NOWE_INFORMACJE z parametrów wydania Google News (hl=…) albo rynku Bing News (mkt=…)."""
+    return re.match(r"(?:hl|mkt)=(zh-..|..)", parametry)[1]
 
 
 def kraj_artykulu(kraj: str, jezyk: str | None, tytul: str, strona: str | None) -> str | None:
@@ -84,6 +124,67 @@ def kraj_artykulu(kraj: str, jezyk: str | None, tytul: str, strona: str | None) 
             return k
     slad = re.compile(f"[{JEZYKI[jezyk][1]}]") if jezyk else SLADY.get(kraj)
     return kraj if slad and slad.search(tytul) else None
+
+
+# D127: kraj wydawcy do plakietki; kraje spoza KRAJE i ZACHOD, z których trafiają się artykuły
+INNE = {"CA": "Kanada", "IE": "Irlandia", "AT": "Austria", "HK": "Hongkong", "SG": "Singapur", "IL": "Izrael", "QA": "Katar", "NZ": "Nowa Zelandia",
+        "TR": "Turcja", "BR": "Brazylia", "MX": "Meksyk", "AR": "Argentyna", "CL": "Chile", "GR": "Grecja", "HU": "Węgry", "RO": "Rumunia",
+        "SK": "Słowacja", "LU": "Luksemburg", "UA": "Ukraina", "RU": "Rosja", "PH": "Filipiny", "PK": "Pakistan", "NG": "Nigeria", "KE": "Kenia"}
+NAZWY_KRAJOW = {**INNE, **{k: v[0] for k, v in (*ZACHOD.items(), *KRAJE.items())}}
+_KODY = {**{k.lower(): k for k in NAZWY_KRAJOW}, "uk": "GB", "us": "US"}
+# Wydawcy bez domeny krajowej: człon domeny albo nazwa bez spacji i znaków (Finnhub i Yahoo podają samą nazwę). Tylko pewne
+# siedziby; wydawca spoza listy zostaje bez kraju
+_SIEDZIBY = {kod: frozenset(nazwy.split()) for kod, nazwy in {
+    "US": """yahoo yahoofinance yahoofinancevideo benzinga benzingapredictionmarkets seekingalpha fool motleyfool themotleyfool nasdaq 247wallst cnbc
+        tikr tomshardware semafor barrons tradingview gurufocus gurufocuscom coindesk investors investorsbusinessdaily qz quartz trefis marketbeat
+        barchart barchartcom techcrunch siliconangle apnews ap associatedpress zacks bloomberg bloombergcom coinmarketcap wsj wallstreetjournal
+        thewallstreetjournal stocktwits geekwire fortune forexcom semiconductordigest nbcnews bitcoinmagazine thenewstack thestreet realmoneypro decrypt
+        businessinsider theblock latimes losangelestimes forbes mtnewswires semiengineering cbsnews venturebeat marketwatch insidermonkey investopedia
+        semianalysis theverge datacenterfrontier endpts endpointsnews cnn stonex pbs arstechnica servethehome upi abcnews ieee fintel ciodive axios globest
+        quiverquant quiverquantitative statnews wwd footwearnews defenseone eetimes cmegroup npr kiplinger futurism networkworld
+        datacenterknowledge thefly webull retaildive nytimes thenewyorktimes semiwiki prnewswire businesswire globenewswire accesswire washingtonpost
+        thewashingtonpost wired biopharmadive mashable morningstar coinbase unchainedcrypto ibtimes pharmacytimes electronicdesign gizmodo mensjournal
+        foxbusiness foxnews usatoday time newsweek politico thehill sfgate chicagotribune barrons engadget zdnet cnet theinformation variety
+        hollywoodreporter espn si sportico complex sneakernews hypebae healthcaredive utilitydive pymnts fastcompany motherjones robinhood usnews vaneck mlssoccer
+        golfwrx newsbreak""",
+    "GB": """reuters bbc theguardian ft financialtimes economist theeconomist cxtoday datacenterdynamics electronicsweekly diginomica proactiveinvestors
+        proactive uktech pharmaceuticaltechnology pharmaphorum theregister telegraph independent skynews cityam sharecast morningstaruk businessoffashion juststyle pvtech energystoragenews thepharmaletter ig liverpoolfc""",
+    "PL": "parkiet wyborcza xtb bankier bankierpl strefainwestorow businessinsiderpolska tvp tvpinfo oko okopress", "DE": "dw deutschewelle finanzennet dpa dpaafx cryptoticker cryptotickerio highsnobiety",
+    "FR": "finyear marketscreener zonebourse boursorama boursier journalducoin afp tradingsat", "ES": "fxstreet expansion elpais lavanguardia elespanol eleconomista marca",
+    "IT": "ilsole24ore ansa corriere", "NL": "techzine techzineeurope ing ingthink", "BE": "chartmill", "SE": "evertiq", "AT": "boerseexpress notebookcheck", "IE": "siliconrepublic",
+    "CA": "theglobeandmail globeandmail bnnbloomberg financialpost kalkineca", "AU": "simplywall simplywallst kalkine kalkinemedia tmgm",
+    "IL": "tipranks oledinfo calcalistech globes etoro", "SG": "channelnewsasia straitstimes businesstimes", "HK": "hypebeast scmp southchinamorningpost",
+    "QA": "aljazeera", "KR": "thelec tokenpost yna koreaherald", "TW": "trendforce digitimes biggo", "JP": "snkrdunk nikkei nikkeiasia",
+    "IN": "economictimes theeconomictimes kotakneo upstox",
+}.items()}
+_POSREDNICY = ("finnhub.io", "news.google.com", "msn.com", "youtu.be")  # adres nie mówi nic o wydawcy
+
+
+def _klucz(tekst: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", tekst.lower())
+
+
+def _kraj_hosta(host: str) -> str | None:
+    """Domena krajowa (gazeta.de) albo krajowe wydanie serwisu (uk.finance.yahoo.com)."""
+    czlony = host.split(".")
+    if len(czlony) < 2:
+        return None
+    return _KODY.get(czlony[-1]) or (_KODY.get(czlony[0]) if len(czlony) > 2 and czlony[0] not in ("my", "id", "ar") else None)
+
+
+def kraj_wydawcy(artykul: dict) -> str | None:
+    """Nazwa kraju do plakietki (D122, D127): domena krajowa, znany wydawca, na końcu kraj wydania wyszukiwarki. Bez wydań
+    angielskich USA i Wielkiej Brytanii, bo oddają prasę z całego świata. None = kraj nieznany."""
+    host = (urlsplit(artykul.get("strona") or artykul["url"]).hostname or "").removeprefix("www.")
+    if host.endswith(_POSREDNICY):
+        host = ""
+    nazwa = artykul["wydawca"].split(" via ")[0].lower().removeprefix("www.")
+    znane = lambda klucze: next((k for k, w in _SIEDZIBY.items() if w & klucze), None)
+    kod = (_kraj_hosta(host) or next((k for k, w in WYDAWCY.items() if f".{host}".endswith(tuple(f".{x}" for x in w))), None)
+           or znane({_klucz(nazwa)}) or znane({_klucz(c) for c in host.split(".")[-2:-1]})
+           or (_kraj_hosta(nazwa) if re.fullmatch(r"[\w-]+(\.[\w-]+)+", nazwa) else None)
+           or (artykul.get("kraj") if artykul.get("kraj") not in ("US", "GB") else None))
+    return NAZWY_KRAJOW.get(kod)
 
 
 def _symbol(s: str) -> str:
@@ -105,6 +206,8 @@ def _nazwy(encja: dict) -> dict[str, list[str]]:
                 wybrane.append(n)
         if wybrane:
             wynik[jezyk] = wybrane[:MAX_NAZW]
+    if "en" in encja.get("labels", {}):  # D125: potoczna nazwa („BMW” zamiast „Bayerische Motoren Werke”)
+        wynik["en"] = [bez_formy_prawnej(encja["labels"]["en"]["value"])]
     return wynik
 
 
@@ -119,10 +222,10 @@ def z_wikidata(ticker: str, nazwa: str) -> dict[str, list[str]]:
             if "error" in d:  # MediaWiki zgłasza część błędów (np. limit) z HTTP 200
                 raise RuntimeError(d["error"].get("code"))
             return d
-        ids = [x["id"] for x in pytaj(action="wbsearchentities", search=nazwa, language="en", limit=10).get("search", [])]
+        ids = [x["id"] for x in pytaj(action="wbsearchentities", search=bez_formy_prawnej(nazwa), language="en", limit=10).get("search", [])]
         if not ids:
             return {}
-        kody = "|".join(k for kody, _ in JEZYKI.values() for k in kody)
+        kody = "|".join(["en", *(k for kody, _ in JEZYKI.values() for k in kody)])
         encje = pytaj(action="wbgetentities", ids="|".join(ids), props="labels|aliases|claims", languages=kody)["entities"]
     for i in ids:
         symbole = {_symbol(str(q["datavalue"]["value"])) for g in encje[i].get("claims", {}).get("P414", [])
@@ -147,9 +250,9 @@ def nazwy_spolki(folder: Path, ticker: str, nazwa: str, pobierz) -> dict[str, li
     """Nazwy z pliku, a przy pierwszym otwarciu spółki z Wikidata. Błąd sieci: bez zapisu, następne otwarcie spróbuje ponownie."""
     with _blokada:
         wpis = _wczytaj(folder).get(ticker)
-    if wpis and (wpis["nazwy"] or date.today() - date.fromisoformat(wpis["data"]) < PONOWNIE):
+    if wpis and ("en" in wpis["nazwy"] or date.today() - date.fromisoformat(wpis["data"]) < PONOWNIE):
         return wpis["nazwy"]
-    nazwy = pobierz(ticker, nazwa)
+    nazwy = {**pobierz(ticker, nazwa), **(wpis["nazwy"] if wpis else {})}  # poprawki ręczne zostają
     with _blokada:
         mapa = _wczytaj(folder)
         mapa[ticker] = {"nazwy": nazwy, "data": date.today().isoformat()}

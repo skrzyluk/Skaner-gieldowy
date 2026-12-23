@@ -1757,3 +1757,50 @@ Metoda: `narzedzia/p30_bez_bigdata.py`. Te same artykuły co w pomiarach z Bigda
 - Raport cytuje mniej artykułów: 16–17 zamiast 21–23.
 
 **Decyzja D124** (użytkownik 2026-12-23): Bigdata.com wyłączone w Ustawieniach, włączane tylko w razie potrzeby.
+
+## 29. P31 – wiadomości z kraju giełdy, USA i Europy (2026-12-23)
+
+Pytanie: dlaczego spółka z giełdy niemieckiej ma mało artykułów, głównie z Azji, i jak szukać najpierw w kraju jej giełdy.
+
+Metoda: `narzedzia/p31_kraj_notowania.py`, sześć dużych spółek z giełd DE, IT, DK, CH, FI i UK, wpisy z 7 dni, bez modelu AI. Wyniki w `dane/p31/` (poza repozytorium).
+
+Przyczyny:
+
+- Skaner szukał pełnej nazwy z Yahoo („… AG”, „… S.p.A.”) w cudzysłowie, a prasa pisze samą nazwę. Azja trafiała, bo miała nazwy z Wikidata.
+- Własne wydanie Google News miały tylko giełdy DE, FR i USA; pozostałe giełdy europejskie szukały wyłącznie po angielsku.
+- Bing News na zapytanie z `OR` zwraca 0 wpisów (z jedną nazwą do 12), więc prasa lokalna z Binga (D118) nie działała dla spółek z nazwą w innym piśmie.
+
+| Giełda spółki | Pełna nazwa + słowo giełdowe | Krótka nazwa + słowo giełdowe | Sama krótka nazwa |
+|---|---|---|---|
+| DE | 15 | 54 | 95 |
+| IT | 2 | 11 | 97 |
+| DK | 0 | 0 | 4 |
+| CH | 22 | 44 | 64 |
+| FI | 0 | 3 | 20 |
+| UK | 16 | 29 | 91 |
+
+- Sama krótka nazwa daje głównie szum (recenzje produktów, sport), więc Google szuka jej ze słowem giełdowym kraju („Aktie”, „azioni”, „shares”). Szersze słowa biznesowe prawie nic nie dodają. Bing z samą nazwą daje 2–11 wpisów, dość trafnych.
+- Dania nie ma wydania Google News (wraca prasa norweska); zostaje Bing.
+- Spółki znane pod inną nazwą niż w Yahoo (skrót zamiast pełnej nazwy) mają nazwę potoczną z angielskiej etykiety Wikidata, z tą samą kontrolą symbolu co D120.
+
+Po zmianie, spółka z giełdy DE: 61 artykułów z Niemiec, 73 z USA i Europy, 178 z reszty świata, bez Yahoo i portali; przed zmianą razem 145, w tym 15 wpisów z wydania niemieckiego. Zbieranie 2–6 s, bez błędów 429.
+
+Ryzyko: spółka o nazwie będącej zwykłym słowem (np. „cel” po angielsku) dostaje więcej artykułów nie na temat; odsiewa je ocena AI, a nazwy do portali można zawęzić w `dane/tematy_spolek.json`.
+
+**Decyzja D125** (użytkownik 2026-12-23): najpierw kraj giełdy, potem USA i Europa, na końcu reszta świata.
+
+## 30. P32 – zapytanie „nazwa + new information” we wszystkich krajach (2026-12-23)
+
+Pytanie: po D125 lista dalej wyglądała na azjatycką. Odtworzenie widoku pokazało dwie przyczyny: kolejność według czasu (pierwszy artykuł z kraju giełdy na 20. pozycji) i różne zapytania – w Europie ze słowem giełdowym (notki o ruchu kursu, które AI chowa jako szum), w Azji sama nazwa (premiery produktów, które zostają na liście).
+
+Metoda: dwie duże spółki (z giełdy DE i z USA), Google News i Bing News, wpisy z 7 dni z nazwą w tytule, bez modelu AI, doraźny skrypt.
+
+- „Nazwa + new information” w języku kraju, bez cudzysłowu: w wydaniu niemieckim 3 zamiast 54 (spółka z DE) i 30 zamiast 99 (spółka z USA), ale mniej notek o kursie. Dlatego w kraju giełdy zostaje też zapytanie ze słowem giełdowym.
+- Dwa osobne zapytania (nazwa lokalna, nazwa łacińska) zamiast `OR`: na ogół podobnie albo więcej (Japonia 85 zamiast 57, Tajwan 71 zamiast 42), wyjątkowo mniej (Korea Płd. 18 zamiast 46).
+- Strony samej spółki: 2 z 209 różnych artykułów u jednej, 0 z 1218 u drugiej.
+
+Po zmianie, ta sama spółka z giełdy DE, bez Yahoo i portali: 68 artykułów z Niemiec, 49 z USA i Europy, 58 z reszty świata (przedtem 182). Na spółkę 63–71 zapytań, 7–18 s; w pierwszej z czterech spółek zbieranych po kolei trzy zapytania dostały HTTP 429 (jawny stan kanału), w trzech następnych żadne.
+
+**Decyzja D126** (użytkownik 2026-12-23).
+
+Kraj wydawcy (D127), sprawdzony na wszystkich artykułach z archiwum skanera: 13 654 z 14 320 (95%) ma kraj. Bez kraju zostają głównie serwisy o kryptowalutach i walutach oraz blogi z domeną `.com`, których siedziby nie dało się pewnie ustalić.

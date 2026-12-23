@@ -56,7 +56,7 @@ def dodaj(app, kt) -> None:
         blad, lista = None, []
         try:
             t = branzowe.tematy_spolki(folder_danych, ticker)
-            nazwy = tuple(n for n in (t["nazwy"] or [kt.nazwa_dla(ticker)]) if len(n) >= 3)
+            nazwy = tuple(n for n in (t["nazwy"] or [lokalne.bez_formy_prawnej(kt.nazwa_dla(ticker))]) if len(n) >= 3)
             serwisy = baza.serwisy()
             byli = baza.kandydaci(None)
             pomin = {portale_.host(s["adres"]) for s in serwisy}

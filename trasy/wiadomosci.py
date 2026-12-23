@@ -55,9 +55,10 @@ def dodaj(app, kt) -> None:
             except Exception:  # noqa: BLE001
                 wpis = {"branze": [], "auto": None}
             sekcje = wpis["branze"]
-            # D117: prasa 13 krajów dla spółek spoza GPW (D13); nie dla kryptowalut, walut i ETF-ów
-            szukaj_lokalnie = gielda != "PL" and not tickery.rynek(ticker) and not (wpis["auto"] or "").startswith("ETF")
-            t, serwisy = branzowe.tematy_spolki(folder_danych, ticker), serwisy_spolki(z_agencjami(sekcje, gielda), szukaj_lokalnie)
+            # D117, D126: prasa 13 krajów dla każdej spółki; nie dla kryptowalut, walut i ETF-ów. Portale z 13 krajów poza GPW (D121)
+            szukaj_lokalnie = not tickery.rynek(ticker) and not (wpis["auto"] or "").startswith("ETF")
+            t, serwisy = branzowe.tematy_spolki(folder_danych, ticker), serwisy_spolki(
+                z_agencjami(sekcje, gielda), szukaj_lokalnie and gielda != "PL")
             if odswiez:
                 wiadomosci_.zapomnij(s[2] for s in serwisy)
             nazwa, nazwy_lokalne, blad_nazw = kt.nazwa_dla(ticker), {}, None
@@ -66,7 +67,7 @@ def dodaj(app, kt) -> None:
                     nazwy_lokalne = lokalne.nazwy_spolki(folder_danych, ticker, nazwa, zr.pobierz_nazwy_lokalne)
                 except Exception as e:  # noqa: BLE001 - szukanie idzie dalej po nazwie łacińskiej, powód w stanach kanałów
                     blad_nazw = opis_bledu(e)
-            nazwy = tuple(dict.fromkeys([*(t["nazwy"] or [nazwa]), *lokalne.wszystkie(nazwy_lokalne)])) if nazwy_lokalne else tuple(t["nazwy"])
+            nazwy = tuple(dict.fromkeys([*(t["nazwy"] or [lokalne.bez_formy_prawnej(nazwa)]), *lokalne.wszystkie(nazwy_lokalne)])) if nazwy_lokalne else tuple(t["nazwy"])
             artykuly, stany = zr.pobierz_wiadomosci(gielda, nazwa, symbol, tickery.yahoo(ticker), tickery.usa(ticker),
                                                     tuple(serwisy), nazwy, tuple(t["tematy"]),
                                                     *((nazwy_lokalne,) if szukaj_lokalnie else ()))
@@ -84,8 +85,8 @@ def dodaj(app, kt) -> None:
         czekalo, ukladal = ocena_ai.czeka(ticker), ocena_ai.uklada_watki(ticker)
         artykuly, oceny = z_ocenami(ticker, artykuly)
         # bez oceny albo z oceną sprzed D46 (bez wagi) - do Haiku; wydawca pomaga odróżnić szum (D46)
-        # D119: prasa lokalna na końcu, żeby główne wiadomości nie czekały
-        ocena_ai.zglos(ticker, spolka, [a["tytul"] for a in sorted(artykuly, key=lambda a: bool(a.get("kraj"))) if (oceny.get(a["tytul"]) or {}).get("waga") is None],
+        # D125: najpierw kraj giełdy, potem USA i Europa, na końcu reszta świata
+        ocena_ai.zglos(ticker, spolka, [a["tytul"] for a in sorted(artykuly, key=lambda a: a.get("grupa", 1)) if (oceny.get(a["tytul"]) or {}).get("waga") is None],
                        {a["tytul"]: a["wydawca"] for a in artykuly})
         return {"pobrano": int(pobrano), "artykuly": artykuly, "kanaly": stany, "spolka": spolka,
                 "do_analizy": {o: len(do_analizy(artykuly, o)) for o in OKRESY_ANALIZY},  # D96: liczba na pasku „Pogłęb analizę treści”
@@ -101,7 +102,7 @@ def dodaj(app, kt) -> None:
         return [{**a, "tytul_pl": (pl.get(a["tytul"]) or {}).get("pl"), "dotyczy": (o := oceny.get(a["tytul"]) or {}).get("dotyczy"),
                  "zdarzenie": o.get("zdarzenie"), "watek": watki.get(o.get("zdarzenie")),
                  "rekomendacja": a["rekomendacja"] or bool(o.get("rekomendacja")), "waga": o.get("waga"), "powod": o.get("powod"),
-                 "kraj": lokalne.KRAJE[a["kraj"]][0] if a.get("kraj") else None}
+                 "kraj": lokalne.kraj_wydawcy(a)}
                 for a in artykuly], oceny
 
     kt.branze_dla = branze_dla

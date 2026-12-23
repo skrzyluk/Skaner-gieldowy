@@ -427,7 +427,7 @@ def test_wiadomosci_dostaja_branze_i_tematy(tmp_path):
     assert argumenty[0][6:] == (("Intel",), ("HBM",), {})
     from zrodla.branzowe import KRAJ_KANALU
     assert [bool({s[2] for s in a[5]} & set(KRAJ_KANALU)) for a in argumenty] == [True, False, False, False]
-    assert [len(a) for a in argumenty] == [9, 8, 8, 8]  # D117: bez prasy lokalnej dla kryptowalut, walut i GPW
+    assert [len(a) for a in argumenty] == [9, 8, 8, 9]  # D117, D126: bez prasy lokalnej dla kryptowalut i walut
 
 
 def test_wiadomosci_z_prasy_lokalnej(tmp_path):
@@ -436,7 +436,7 @@ def test_wiadomosci_z_prasy_lokalnej(tmp_path):
     from zrodla import branzowe
     argumenty, oceniane, wikidata = [], [], []
     art = [{"tytul": t, "url": f"https://x/{t}", "wydawca": "W", "kanal": "K", "czas": int(time.time()), "typ": "wiadomość", "takze": [],
-            "temat": None, "tylko_data": False, "rekomendacja": False, "strona": None, "kraj": kraj} for t, kraj in (("lokalny", "KR"), ("główny", None))]
+            "temat": None, "tylko_data": False, "rekomendacja": False, "strona": None, "kraj": kraj, "grupa": 2 if kraj else 0} for t, kraj in (("lokalny", "KR"), ("główny", None))]
 
     def nazwy(ticker, nazwa):
         wikidata.append(ticker)

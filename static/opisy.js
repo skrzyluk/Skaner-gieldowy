@@ -208,7 +208,7 @@ window.OPISY = {
   'ESPI': 'Elektroniczny System Przekazywania Informacji: raporty bieżące (informacje poufne, umowy, WZA) i okresowe spółek z GPW.',
   'EBI': 'Elektroniczna Baza Informacji: komunikaty o stosowaniu Dobrych Praktyk i innych zasad ładu korporacyjnego GPW.',
   'waga Bankier': 'Ocena ważności komunikatu nadana przez redakcję Bankier.pl, nie przez skaner.',
-  'kraj artykułu': 'Kraj wydawcy artykułu, a gdy adres strony go nie zdradza – kraj wydania Google News albo Bing News, w którym skaner znalazł artykuł.',
+  'kraj artykułu': 'Kraj wydawcy artykułu: z adresu strony albo z listy znanych wydawców, a gdy to za mało – kraj wydania Google News albo Bing News, w którym skaner znalazł artykuł. Bez plakietki: kraju wydawcy nie udało się ustalić.',
   'typ wiadomości': 'Typ według wydawcy: komunikat – serwis informacji prasowych spółek (np. GlobeNewswire), opinia – serwis analiz i komentarzy (np. Seeking Alpha, Motley Fool), wiadomość – pozostałe media.',
   // D70: kalendarz portfela
   'Mapa portfela': 'Wszystkie pozycje z ostatniego wyciągu XTB, pogrupowane według sektora z Yahoo Finance. Kolor kafelka to zmiana kursu z wybranego okresu: od czerwieni do zieleni według skali pod mapą, szary – brak danych. Kreskowanie oznacza kurs nieaktualny (ponad 20 min w czasie sesji). Kliknięcie otwiera stronę spółki.',

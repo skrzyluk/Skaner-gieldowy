@@ -1,6 +1,6 @@
 # Skaner giełdowy – historia powstania i kolejne kroki rozwoju
 
-Stan na: 2026-12-22 · Pozostałe dokumenty: [plan i rejestr decyzji](PLAN.md) · [dokumentacja techniczna](DOKUMENTACJA_TECHNICZNA.md)
+Stan na: 2026-12-23 · Pozostałe dokumenty: [plan i rejestr decyzji](PLAN.md) · [dokumentacja techniczna](DOKUMENTACJA_TECHNICZNA.md)
 
 ## 1. W skrócie
 
@@ -121,6 +121,7 @@ Przejęty z projektu CzatAI i z wiki użytkownika:
 - **Sonnet 5.6 i Opus 5.6 (2026-12-22, zrobione, P26, D115):** pomiar na tym samym wejściu dla wersji 5.5 i 5.6: Opus 5.6 tak samo szybki i drogi, Sonnet 5.6 częściej szuka w sieci (więcej limitu, więcej znalezionych portali). Wszystkie zadania Sonneta i Opusa na 5.6; Haiku zostaje na 5.5. Podsumowanie z samym wypełniaczem zamiast treści jest teraz błędem.
 - **Start bez wybranej spółki (2026-12-22, zrobione, D116):** po uruchomieniu skaner czeka na wybór spółki z listy; dopiero wtedy pobiera jej dane i uruchamia AI.
 - **Prasa z 13 krajów Azji, Bliskiego Wschodu, Australii i RPA (2026-12-22, P27, P28, D117–D122):** Google News i Bing News w językach tych krajów, nazwy spółek z Wikidata, 186 portali, tytuły tłumaczone przez Haiku, plakietka kraju przy artykule. Zostały: Naver i Baidu przez API (potrzebne konta). Czeka test ręczny.
+- **Rozmowy o wynikach z ROIC.ai (2026-12-23, zrobione, P29, D123):** zapis rozmowy pobiera skaner z darmowego planu ROIC.ai zamiast Sonneta szukającego w płatnym Bigdata.com; ok. 9 razy mniejsze zużycie limitu Claude. Czeka test ręczny.
 - **Limit 500 artykułów lokalnych na spółkę (D119):** zwiększyć albo zmniejszyć zależnie od wydajności (czas oceny, zużycie limitu planu, udział artykułów trafnych).
 - **Odłożone:** The Guardian i Euronews (wymagają uczciwego nagłówka zamiast przeglądarkowego, P21); Santander Bank Polska – brak notowań w Yahoo (potrzebne inne źródło kursu); szukanie po nazwie handlowej (Pekao); raporty IR dla giełd europejskich poza GPW.
 - **Techniczne:** interfejs (`static/js/`, 10 plików, D111) nie ma testów automatycznych – sprawdzany składnią (`node --check`) i w przeglądarce na serwerze testowym.

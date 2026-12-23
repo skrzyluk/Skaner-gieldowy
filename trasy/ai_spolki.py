@@ -14,7 +14,7 @@ import raport as raport_
 import tickery
 import ustawienia as ustawienia_
 from zadania import Zadania
-from zrodla import raporty as raporty_, tresc as tresc_
+from zrodla import raporty as raporty_, roic, tresc as tresc_
 
 from trasy.wspolne import OKRESY_ANALIZY, do_analizy, rozbij_lub_400
 
@@ -83,8 +83,16 @@ def dodaj(app, kt) -> None:
             with kolej_sonneta:
                 wynik = zr.streszcz_raport(spolka, raport, dokumenty, folder_danych / "claude")
         else:
+            try:
+                zapis = zr.pobierz_rozmowe(tickery.usa(ticker), ai.data_raportu(raport))
+            except httpx.HTTPError as e:
+                raise LookupError(f"nie udało się pobrać zapisu rozmowy z {roic.ZRODLO} ({type(e).__name__})") from e
+            if zapis is None:
+                wynik = {"znaleziono": False, "zrodlo": "", "serwis": roic.ZRODLO}
+                baza.zapisz_streszczenie(ticker, raport["url"], rodzaj, int(time.time()), ai.MODEL_RAPORTOW, wynik)
+                return
             with kolej_sonneta:
-                wynik = zr.streszcz_rozmowe(spolka, raport, folder_danych / "claude")
+                wynik = zr.streszcz_rozmowe(spolka, raport, zapis, folder_danych / "claude")
         baza.zapisz_streszczenie(ticker, raport["url"], rodzaj, int(time.time()), ai.MODEL_RAPORTOW, wynik)
 
     def zacznij_streszczenie(ticker: str, raport: dict, rodzaj: str) -> None:
@@ -105,7 +113,7 @@ def dodaj(app, kt) -> None:
                 "w_toku": [{"url": u, "rodzaj": r} for u, r in w_toku],
                 "bledy": [{"url": u, "rodzaj": r, "blad": b[0]} for (t_, u, r), b in streszczane.bledy().items() if t_ == ticker],
                 "blad": ustawienia_.WYLACZONE if "claude" in wyl else None,
-                "blad_rozmowy": ustawienia_.WYLACZONE if "claude" in wyl or "bigdata" in wyl else None}
+                "blad_rozmowy": ustawienia_.WYLACZONE if "claude" in wyl or "roic" in wyl else None}
 
     @app.get("/api/streszczenia")
     def streszczenia(ticker: str):

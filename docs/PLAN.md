@@ -136,6 +136,7 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D120 | Nazwy lokalne z Wikidata | Nazwa spółki po chińsku, koreańsku, japońsku, hindi, tajsku i arabsku z Wikidata, przyjęta tylko przy zgodnym symbolu giełdowym; inaczej szukanie po nazwie łacińskiej, bez zgadywania. Do 3 nazw na język, zapis raz w `dane/nazwy_lokalne.json` (można poprawić ręcznie). Nazwy trafiają też do filtra portali branżowych i do Haiku. Pokrycie 20 z 22 dużych spółek, więc bez uzupełniania przez Haiku | użytkownik 2026-12-22 (plan zatwierdzony), pomiar P27 |
 | D121 | Portale z 13 krajów | 186 portali z pomiaru P28 (`branzowe.KANALY_P28`) w liście startowej: serwisy branżowe w sekcjach spółek, ogólne w „Agencje i serwisy ogólne”. Tylko dla spółek, dla których skaner szuka w prasie lokalnej (D117): bez GPW, kryptowalut i ETF-ów. Kanały koreańskie bez strefy i Mercom India czytane w czasie kraju | użytkownik 2026-12-22 (okno wyboru: „Dodać 186 portali”) |
 | D122 | Kraj przy artykule | Przy nazwie serwisu plakietka z pełną nazwą kraju, np. „Korea Płd.”: kraj wydawcy, a gdy adres go nie zdradza – kraj wydania wyszukiwarki. Makieta `static/makieta_17_kraje.html`, wariant A | użytkownik 2026-12-22 (okno wyboru: „Plakietka kraju, wariant A”) |
+| D123 | Rozmowy o wynikach z ROIC.ai (zmienia D5, D49 i D64) | Zapis rozmowy o wynikach spółki z USA pobiera skaner z ROIC.ai (plan darmowy: dwie ostatnie rozmowy spółki, 5 zapytań na minutę), a Sonnet go streszcza; bez Bigdata.com, które jest dodatkowo płatne. Klucz ROIC.ai w Ustawieniach, w sekcji Klucze API, szyfrowany jak pozostałe. Starsza rozmowa albo spółka bez zapisu: „Brak zapisu rozmowy o wynikach za ten okres w ROIC.ai”. Analiza treści bez zmian: Bigdata.com zostaje w niej do wyłączenia w Ustawieniach. Haiku sprawdzony i odrzucony w tym zadaniu (P29) | użytkownik 2026-12-23 („tak, wdróż D123 i zrób oba próbne streszczenia”); model Sonnet: użytkownik 2026-12-23 („tak, zostaw Sonnet”) |
 
 ## Architektura
 
@@ -221,7 +222,7 @@ Potencjał do ceny docelowej liczony w walucie natywnej instrumentu (reguła z `
 **Zakres.** Analiza AI wiadomości dla wszystkich spółek z wyciągu; Fundamenty, Właściciele, Kalendarz, Dywidendy, Projekcje, Konkurencja i podsumowania AI bez abonamentu. Lista spółek czytana z wyciągu brokera, więc obejmuje wszystkie pozycje i nie rozjeżdża się ze stanem rachunku (lista wpisywana ręcznie łatwo się dezaktualizuje).
 
 **Luki w darmowych źródłach** (do potwierdzenia w P0):
-- transkrypcje rozmów o wynikach: Finnhub i FMP mają je w płatnych planach. Zostaje Bigdata.com (indeksuje transkrypcje), a jeśli to nie zadziała, link do nagrania na stronie IR;
+- transkrypcje rozmów o wynikach: Finnhub i FMP mają je w płatnych planach. Od D123 ROIC.ai (plan darmowy, dwie ostatnie rozmowy spółki z USA), wcześniej Bigdata.com;
 - grupowanie artykułów w zdarzenia i ocena wpływu: robi to Claude (`claude -p`, jedno wywołanie na spółkę) albo bierzemy zdarzenia z Bigdata.com;
 - transakcje insiderów: Finnhub `insider-transactions` i SEC Form 4 (tylko USA);
 - łańcuch dostaw: pominięty w 1. wersji.
@@ -281,6 +282,14 @@ Czeka na użytkownika: testy ręczne w oknie aplikacji (D29 zaakceptowana 2026-1
 Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik); D83 i D84 – test ręczny: wyszukiwarka (polskie spółki, kryptowaluty, waluty), grupy w panelu, strona BTC i EURPLN; D82 – test ręczny: wiadomości spółek z GPW, sekcja „Z portali branżowych” i lista źródeł w Ustawieniach. D80 i D81 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”). D79 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”).
 
 ## Dziennik etapów
+### Rozmowy o wynikach z ROIC.ai (2026-12-23, D123), pomiar P29
+
+**Wynik: „Streść rozmowę o wynikach” działa bez Bigdata.com, z darmowym kluczem i ok. 9 razy mniejszym zużyciem limitu Claude.** Zapis pobiera skaner (`zrodla/roic.py`), Sonnet tylko go streszcza: 14 s i 0,10 USD równowartości zamiast 28 s i 0,88 USD (ANALIZA 27).
+
+- Ustawienia: wiersz ROIC.ai w „Klucze API” (DPAPI, „Zapisz i sprawdź”) i źródło ROIC.ai na liście źródeł.
+- Brak zapisu rozmowy to jawny stan, bez wywołania AI. Streszczenia zrobione wcześniej z Bigdata.com zostają i są tak podpisane.
+- Testy bez sieci przechodzą. Test ręczny w oknie należy do użytkownika.
+
 ### Portale z 13 krajów i plakietka kraju, etapy 5–6 (2026-12-22, D121, D122), pomiar P28
 
 **Wynik: 186 portali z 13 krajów w bazie źródeł, kraj widoczny przy artykule, tłumaczenia Haiku sprawdzone.** Na serwerze testowym (tymczasowy folder, AI wyłączone) duża spółka dostała 13 artykułów z nowych portali, wszystkie z datą; plakietki sprawdzone na zrzucie ekranu.

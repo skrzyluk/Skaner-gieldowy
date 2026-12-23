@@ -25,6 +25,7 @@ def dodaj(app, kt) -> None:
         wyl, sec = ustawienia_.wylaczone(folder_danych), ustawienia_.adres_sec(u.get("sec_user_agent"))
         czytane = [s["branze"] for s in baza.serwisy() if s["stan"] == "aktywny" and not s["platny"]]
         uwagi = {"finnhub": None if klucze["finnhub"]["skad"] else "brak klucza", "fmp": None if klucze["fmp"]["skad"] else "brak klucza",
+                 "roic": None if klucze["roic"]["skad"] else "brak klucza",
                  "sec": None if sec else "brak adresu", "claude": None if ai.sciezka_claude() else "brak Claude Code (D7)",
                  "openai": None if "openai" in wyl else ai.stan_openai(),
                  "portale": f"{sum(b != [ustawienia_.AGENCJE] for b in czytane)} aktywnych w Bazie źródeł",

@@ -84,7 +84,7 @@ function rysujUstawienia(d, bledy) {
   }
   const sk = el('section');
   sk.append(el('h2', null, 'Klucze API'), t, ...Object.keys(d.klucze).flatMap(n => blad(`klucz-${n}`)),
-    el('p', 'pod', 'Klucz nie wraca do okna po zapisaniu. Klucz z Ustawień ma pierwszeństwo przed zmienną środowiskową. „Zapisz i sprawdź” z pustym polem sprawdza obecny klucz. Darmowe klucze: finnhub.io/register, financialmodelingprep.com.'));
+    el('p', 'pod', 'Klucz nie wraca do okna po zapisaniu. Klucz z Ustawień ma pierwszeństwo przed zmienną środowiskową. „Zapisz i sprawdź” z pustym polem sprawdza obecny klucz. Darmowe klucze: finnhub.io/register, financialmodelingprep.com, roic.ai.'));
 
   const zapiszS = przycisk('Zapisz', 'btn maly gl');
   const [poleS, adres] = poleUstawien('Adres kontaktowy', 'u-sec', d.sec, zapiszS);

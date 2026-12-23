@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 import ai
 import app as aplikacja
-from zrodla import raporty
+from zrodla import raporty, roic
 
 PORT = 8010
 HOST = {"host": f"127.0.0.1:{PORT}"}
@@ -51,9 +51,9 @@ def test_odczyt_streszczenia(monkeypatch):
                                                 {"nazwa": "Marża", "wartosc": "50%", "zmiana_rr": "brak danych r/r w zapisie"},
                                                 {"nazwa": "", "wartosc": "x", "zmiana_rr": ""}],
                 "prognoza": "P", "nastroj": "euforyczny", "nastroj_powod": "N", "najwazniejsze": [f"p{i}" for i in range(9)],
-                "ryzyka": ["r1", " ", "r2", "r3", "r4"], "znaleziono": znaleziono, "zrodlo": "Transkrypcja 17.11.2026"}
+                "ryzyka": ["r1", " ", "r2", "r3", "r4"]} if not pusto else {}
 
-    wywolania, znaleziono = [], True
+    wywolania, pusto = [], False
     monkeypatch.setattr(ai, "_wywolaj", wywolaj)
     s = ai.streszczenie_raportu({"nazwa": "AMD", "symbol": "AMD", "branze": ["x"]}, _r("u"), [{"dokument": "q3pr.htm", "tekst": "T"}], None)
     assert s["okres"] == "III kw." and s["nastroj"] == "brak" and s["dokumenty"] == ["q3pr.htm"]
@@ -62,18 +62,59 @@ def test_odczyt_streszczenia(monkeypatch):
     model, prompt, mcp, we = wywolania[0]
     assert model == ai.MODEL_RAPORTOW and mcp == () and we["spolka"] == {"nazwa": "AMD", "symbol": "AMD"}
     assert we["raport"]["data"] == "2026-11-18" and we["dokumenty"][0]["dokument"] == "q3pr.htm"
-    r = ai.rozmowa_o_wynikach({"nazwa": "AMD", "symbol": "AMD"}, _r("u"), None)
-    assert r["znaleziono"] is True and r["zrodlo"] == "Transkrypcja 17.11.2026" and wywolania[1][2] == ai.BIGDATA
-    znaleziono = False
-    assert ai.rozmowa_o_wynikach({"nazwa": "AMD"}, _r("u"), None)["znaleziono"] is False
+    zapis = {"tytul": "Q3 2027, 2026-11-17", "tekst": "Good afternoon"}
+    r = ai.rozmowa_o_wynikach({"nazwa": "AMD", "symbol": "AMD"}, _r("u"), zapis, None)
+    assert (r["znaleziono"], r["zrodlo"], r["serwis"]) == (True, "Q3 2027, 2026-11-17", "ROIC.ai")
+    assert wywolania[1][2] == () and wywolania[1][3]["zapis"] == zapis  # bez Bigdata.com (D123)
+    pusto = True
+    with pytest.raises(RuntimeError, match="puste"):
+        ai.rozmowa_o_wynikach({"nazwa": "AMD"}, _r("u"), zapis, None)
 
 
-def _aplikacja(tmp_path, lista, tresc, streszcz, rozmowa, wylaczone=()):
+def test_zapis_rozmowy_z_roic(monkeypatch):
+    """D123: symbol tylko z giełd USA, rozmowa z datą komunikatu, wersja surowa, jawne błędy bez klucza w treści."""
+    adresy, stan = [], {"kod": 200, "rozmowy": True}
+    zdarzenia = [{"release_date": d, "fiscal_year": 2027, "fiscal_quarter": q, "transcripts": [
+        {"id": f"tredit_{q}", "type": "edited"}, {"id": f"trraw_{q}", "type": "raw"}]} for d, q in (("2026-11-18", 3), ("2026-08-26", 2))]
+
+    def odpowiedz(zadanie):
+        adresy.append(str(zadanie.url))
+        assert zadanie.headers["Authorization"] == "Bearer tajny" and "tajny" not in str(zadanie.url)
+        if stan["kod"] != 200:
+            return httpx.Response(stan["kod"], json={}, headers={"Retry-After": "7"})
+        if "search" in zadanie.url.path:
+            return httpx.Response(200, json={"data": [{"symbol": "TSX:BRK.B"}, {"symbol": "NYSE:BRK.B"}]})
+        if "company-events" in zadanie.url.path:
+            return httpx.Response(200, json={"data": zdarzenia if stan["rozmowy"] else []})
+        return httpx.Response(200, json={"text": f" tekst {zadanie.url.path.split('/')[-2]} "})
+
+    klient = httpx.Client
+    monkeypatch.setattr(roic.httpx, "Client", lambda **k: klient(transport=httpx.MockTransport(odpowiedz), **k))
+    monkeypatch.setattr(roic.ustawienia, "klucz", lambda n: ("tajny", "ustawienia"))
+    assert roic.rozmowa("BRK-B", "2026-11-17") == {"tytul": "Q3 2027, 2026-11-18", "tekst": "tekst trraw_3"}
+    assert "NYSE" in adresy[1]
+    assert roic.rozmowa("BRK-B", "2026-05-20") is None  # starsza niż dwie ostatnie
+    assert roic.rozmowa("NIEMA", "2026-11-17") is None
+    stan["rozmowy"] = False
+    assert roic.rozmowa("BRK-B", "2026-11-17") is None
+    czekania = []
+    monkeypatch.setattr(roic.time, "sleep", czekania.append)
+    for kod, opis in ((401, "odrzucił klucz"), (429, "limit zapytań")):
+        stan["kod"] = kod
+        with pytest.raises(LookupError, match=opis):
+            roic.rozmowa("BRK-B", "2026-11-17")
+    assert czekania == [8]  # Retry-After + 1 s, tylko raz i tylko przy limicie
+    monkeypatch.setattr(roic.ustawienia, "klucz", lambda n: (None, None))
+    with pytest.raises(LookupError, match="brak klucza"):
+        roic.rozmowa("BRK-B", "2026-11-17")
+
+
+def _aplikacja(tmp_path, lista, tresc, streszcz, rozmowa, wylaczone=(), zapis=lambda *a: None):
     tmp_path.mkdir(exist_ok=True)
     (tmp_path / "ustawienia.json").write_text(json.dumps({"sec_user_agent": "SkanerGieldowy test@example.com",
                                                           "wylaczone_zrodla": list(wylaczone)}), encoding="utf-8")
     return aplikacja.utworz(tmp_path, PORT, lambda s: {}, pobierz_raporty=lambda *a: {"zrodlo": raporty.SEC, "raporty": lista, "blad": None},
-                            pobierz_tresc_raportu=tresc, streszcz_raport=streszcz, streszcz_rozmowe=rozmowa)
+                            pobierz_tresc_raportu=tresc, streszcz_raport=streszcz, streszcz_rozmowe=rozmowa, pobierz_rozmowe=zapis)
 
 
 def _czekaj(k, ticker, warunek):
@@ -97,11 +138,16 @@ def test_najnowszy_sam_reszta_na_zadanie(tmp_path):
         wywolania.append(("raport", r["url"], spolka["symbol"]))
         return {"okres": "Q3", "wyniki": [], "najwazniejsze": ["x"], "dokumenty": [d["dokument"] for d in dok]}
 
-    def rozmowa(spolka, r, folder):
-        wywolania.append(("rozmowa", r["url"]))
-        return {"znaleziono": False, "zrodlo": ""}
+    def zapis(symbol, dzien):
+        zapytania.append((symbol, dzien))
+        return zapisy.get("rozmowa")
 
-    with TestClient(_aplikacja(tmp_path, lista, tresc, streszcz, rozmowa), base_url=f"http://127.0.0.1:{PORT}") as k:
+    def rozmowa(spolka, r, z, folder):
+        wywolania.append(("rozmowa", z["tytul"]))
+        return {"znaleziono": True, "zrodlo": z["tytul"], "serwis": "ROIC.ai"}
+
+    zapytania, zapisy = [], {}
+    with TestClient(_aplikacja(tmp_path, lista, tresc, streszcz, rozmowa, zapis=zapis), base_url=f"http://127.0.0.1:{PORT}") as k:
         d = _czekaj(k, "AMD.US", lambda d: "https://www.sec.gov/n.htm" in d["streszczenia"] and not d["w_toku"])
         assert d["streszczalne"] == ["https://www.sec.gov/n.htm", "https://www.sec.gov/s.htm"]  # bez 10-Q
         assert d["rozmowa"] is True and d["model"] == "Claude Sonnet" and d["blad"] is None
@@ -118,7 +164,13 @@ def test_najnowszy_sam_reszta_na_zadanie(tmp_path):
         k.post("/api/streszczenia", json={**dane, "rodzaj": "rozmowa"}, headers=POST)
         d = _czekaj(k, "AMD.US", lambda d: not d["w_toku"] and len(d["streszczenia"]) == 2)
         assert d["streszczenia"]["https://www.sec.gov/s.htm"]["raport"]["wynik"]["dokumenty"] == ["q3pr.htm"]
-        assert d["streszczenia"]["https://www.sec.gov/s.htm"]["rozmowa"]["wynik"]["znaleziono"] is False
+        assert d["streszczenia"]["https://www.sec.gov/s.htm"]["rozmowa"]["wynik"] == {
+            "znaleziono": False, "zrodlo": "", "serwis": "ROIC.ai"}
+        assert zapytania == [("AMD", "2026-11-18")] and "rozmowa" not in [w[0] for w in wywolania]  # brak zapisu = bez AI
+        zapisy["rozmowa"] = {"tytul": "Q3", "tekst": "T"}
+        k.post("/api/streszczenia", json={**dane, "rodzaj": "rozmowa"}, headers=POST)
+        d = _czekaj(k, "AMD.US", lambda d: not d["w_toku"])
+        assert d["streszczenia"]["https://www.sec.gov/s.htm"]["rozmowa"]["wynik"]["znaleziono"] is True and wywolania[-1] == ("rozmowa", "Q3")
     with TestClient(_aplikacja(tmp_path / "pl", [_r("https://www.bankier.pl/w.html", "ESPI", zrodlo=raporty.BANKIER)], tresc, streszcz,
                                rozmowa), base_url=f"http://127.0.0.1:{PORT}") as k:
         assert k.post("/api/streszczenia", json={"ticker": "PKO.PL", "url": "https://www.bankier.pl/w.html", "rodzaj": "rozmowa"},
@@ -145,3 +197,7 @@ def test_bledy_i_wylaczony_claude(tmp_path):
         d = k.get("/api/streszczenia", params={"ticker": "AMD.US"}, headers=HOST).json()
         assert d["blad"] == d["blad_rozmowy"] == "wyłączone w Ustawieniach" and not d["w_toku"]
     assert len(proby) == 1
+    (tmp_path / "r").mkdir()
+    with TestClient(_aplikacja(tmp_path / "r", lista, tresc, None, None, wylaczone=["roic"]), base_url=f"http://127.0.0.1:{PORT}") as k:
+        d = k.get("/api/streszczenia", params={"ticker": "AMD.US"}, headers=HOST).json()
+        assert d["blad"] is None and d["blad_rozmowy"] == "wyłączone w Ustawieniach"

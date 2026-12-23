@@ -39,7 +39,7 @@ Skaner łączy w jednym oknie to, czego darmowe serwisy nie dają razem: lista s
 - Zakładki strony spółki (D6, D17): Przegląd, Wiadomości (widoki Wydarzenia, Artykuły, Podsumowania, Wnioski; kolumna „Na radarze”), Relacje inwestorskie, Kalendarz, Dywidendy, Projekcje, Fundamenty, Konkurencja, Właściciele, Kontrola jakości, Społeczność (StockTwits, oznaczone jako opinie inwestorów).
 - Panel portfela z listą pozycji, zmianą dzienną i stanem rynku; zegary giełd; wyszukiwarka (Ctrl+K) spółek spoza portfela i lista „Obserwowane” (D23).
 - Przyciski „Sprawdź na X” otwierające X w przeglądarce użytkownika; aplikacja nie czyta X automatycznie (D19).
-- AI przez `claude -p` na subskrypcji Claude Pro: Haiku do klasyfikacji nagłówków, Sonnet do streszczeń i wniosków, Bigdata.com tylko na żądanie i poza GPW (D13, D16). Wyniki AI mają datę i model.
+- AI przez `claude -p` na subskrypcji Claude Pro: Haiku do klasyfikacji nagłówków, Sonnet do streszczeń i wniosków, Bigdata.com tylko w analizie treści na żądanie (D49, D123). Wyniki AI mają datę i model.
 - Ceny w walucie natywnej (USD, PLN, EUR, GBp dla instrumentów z Londynu – D15).
 - Wartości pozycji z wyciągu nie opuszczają komputera.
 

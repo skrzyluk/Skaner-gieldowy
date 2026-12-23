@@ -11,7 +11,8 @@ from pathlib import Path
 import httpx
 
 ZNACZNIK_DPAPI = "dpapi:"
-KLUCZE = {"finnhub": ("Finnhub", "FINNHUB_KEY"), "fmp": ("Financial Modeling Prep", "FMP_KEY")}
+KLUCZE = {"finnhub": ("Finnhub", "FINNHUB_KEY"), "fmp": ("Financial Modeling Prep", "FMP_KEY"),
+          "roic": ("ROIC.ai", "ROIC_KEY")}
 WZOR_ADRESU = re.compile(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+")
 FOLDER: Path | None = None  # folder danych ustawia app.utworz; moduły źródeł czytają stąd klucze
 _blokada = threading.Lock()
@@ -105,6 +106,8 @@ def sprawdz_klucz(nazwa: str, k: str) -> tuple[bool, bool, str]:
     try:
         if nazwa == "finnhub":
             r = httpx.get("https://finnhub.io/api/v1/quote", params={"symbol": "AAPL"}, headers={"X-Finnhub-Token": k}, timeout=15)
+        elif nazwa == "roic":
+            r = httpx.get("https://api.roic.ai/v3.0.0/tickers/NASDAQ:AAPL", headers={"Authorization": f"Bearer {k}"}, timeout=15)
         else:
             r = httpx.get("https://financialmodelingprep.com/stable/quote", params={"symbol": "AAPL", "apikey": k}, timeout=15)
     except httpx.HTTPError as e:
@@ -141,6 +144,7 @@ ZRODLA = [
      "GPW", "–", "Kursy, wskaźniki, kalendarz"),
     ("sec", "SEC EDGAR", "8-K, 10-Q, 10-K, 6-K, 20-F, komunikaty prasowe, zgłoszenia 13D/13G", "USA", "adres e-mail · 10 zapytań/s", "Raporty spółek"),
     ("espi", "ESPI/EBI (Bankier.pl)", "raporty bieżące i okresowe, akcjonariusze", "GPW", "–", "Raporty spółek"),
+    ("roic", "ROIC.ai", "zapis rozmowy o wynikach (2 ostatnie rozmowy spółki)", "USA", "klucz · 5 zapytań/min", "Raporty spółek"),
     ("google", "Google News", "wiadomości po nazwie spółki i tematach (EN, PL, FR, DE), tytuły Reutera i AP, prasa z 13 krajów Azji, Bliskiego Wschodu, Australii i RPA", "wszystkie", "–", "Wiadomości"),
     ("bing", "Bing News", "prasa z 12 krajów Azji, Bliskiego Wschodu, Australii i RPA, z linkami wprost do wydawcy", "poza GPW", "–", "Wiadomości"),
     ("wikidata", "Wikidata", "nazwy spółek po chińsku, koreańsku, japońsku, hindi, tajsku i arabsku do szukania wiadomości", "poza GPW", "–", "Wiadomości"),
@@ -153,7 +157,7 @@ ZRODLA = [
      "wszystkie", "Claude Pro · limit planu", "AI i analiza treści"),
     ("openai", "OpenAI (Codex)", "analiza treści; tłumaczenie i ocena tytułów, wątki i opisy serwisów po wybraniu GPT Luna",
      "wszystkie", "plan ChatGPT · limit planu", "AI i analiza treści"),
-    ("bigdata", "Bigdata.com", "treść artykułów niepobranych w analizie treści Claude, rozmowy o wynikach", "wszystkie", "konektor claude.ai", "AI i analiza treści"),
+    ("bigdata", "Bigdata.com", "treść artykułów niepobranych w analizie treści Claude", "wszystkie", "konektor claude.ai", "AI i analiza treści"),
 ]
 ID_ZRODEL = {z[0] for z in ZRODLA}
 

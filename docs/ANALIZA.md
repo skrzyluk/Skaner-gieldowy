@@ -1713,3 +1713,26 @@ Metoda: `narzedzia/p28_portale_azja.py`, warunki jak w P19 i P20: działający k
 - iThome (Tajwan) zapisuje godziny w układzie 12-godzinnym bez oznaczenia pory dnia, więc czasu nie da się ustalić.
 
 **Decyzja D121** (użytkownik 2026-12-22): wszystkie 186 portali.
+
+## 27. P29 – zapis rozmowy o wynikach z ROIC.ai zamiast Bigdata.com (2026-12-23)
+
+Pytanie: czy darmowe źródło zastąpi Bigdata.com, które jest dodatkowo płatne, w „Streść rozmowę o wynikach” (D64).
+
+Kandydaci: ROIC.ai – zapisy w planie darmowym; API Ninjas – tylko w planie płatnym; Alpha Vantage – dokumentacja nie mówi jasno, czy zapisy są darmowe; MarketBeat – zapisy na stronie, robots.txt ich nie zabrania (możliwy zapas, niezmierzony); Motley Fool – robots.txt zabrania ClaudeBot.
+
+Metoda: `narzedzia/p29_roic.py`, próbka spółek z USA, bez modelu AI. Potem jedna rozmowa streszczona przez Sonnet i Haiku tym samym promptem (`ai.PROMPT_ROZMOWY`, wysiłek niski) i porównana ze streszczeniem tej samej rozmowy z Bigdata.com zapisanym wcześniej w bazie. Wyniki w `dane/p29/` (poza repozytorium).
+
+- Pełny tekst, od powitania do zakończenia i z pytaniami analityków, mają prawie wszystkie spółki z próbki: 41–60 tys. znaków.
+- Plan darmowy oddaje dwie ostatnie rozmowy; wersja redagowana z podziałem na mówców: HTTP 402 (plan płatny).
+- Data rozmowy i data komunikatu z listy raportów skanera są te same.
+- Limit 5 zapytań na minutę: jedno streszczenie to 3 zapytania, więc drugie z rzędu czeka na nową minutę (`Retry-After`).
+
+| Wariant | Czas | Koszt (równowartość) | Jakość |
+|---|---|---|---|
+| Sonnet 5.6 szuka w Bigdata.com (P26) | 28 s | 0,88 USD | punkt odniesienia: streszczenie tej rozmowy przez Sonnet 5.5 |
+| Sonnet 5.6, zapis z ROIC.ai | 14 s | 0,10 USD | te same liczby i prognoza; najważniejsze zdarzenie na pierwszym miejscu; krótsze punkty |
+| Haiku 5.5, zapis z ROIC.ai | 15 s | 0,007 USD | te same liczby i prognoza; zmiany kwartał do kwartału wpisane w kolumnę „Zmiana r/r”, najważniejsze zdarzenie dopiero na drugim miejscu, słabsza polszczyzna |
+
+Wniosek: ROIC.ai zastępuje Bigdata.com w tym zadaniu; zostaje Sonnet. Próbka jakości to jedna rozmowa.
+
+**Decyzja D123** (użytkownik 2026-12-23): ROIC.ai zamiast Bigdata.com w streszczeniu rozmowy.

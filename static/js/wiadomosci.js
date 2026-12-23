@@ -594,7 +594,7 @@ function sekcjaBranzowa(lista, d, widoczne, okres, s) {
   return box;
 }
 
-// ---------- D64: streszczenie raportu wynikowego (najnowszy sam, starsze na żądanie) i rozmowy o wynikach (Bigdata.com) ----------
+// ---------- D64: streszczenie raportu wynikowego (najnowszy sam, starsze na żądanie) i rozmowy o wynikach (ROIC.ai, D123) ----------
 const NASTROJ = { optymistyczny: 'optymistyczny', neutralny: 'neutralny', ostrozny: 'ostrożny', brak: 'brak wypowiedzi zarządu' };
 
 async function wczytajStreszczenia(s, zadanie = null) {
@@ -620,6 +620,7 @@ function wierszRaportu(s, r) {
   const blad = (rodzaj) => d.bledy.find(x => x.url === r.url && x.rodzaj === rodzaj)?.blad;
   const zlec = (rodzaj) => { d.w_toku.push({ url: r.url, rodzaj }); rysujRaporty(s); wczytajStreszczenia(s, { url: r.url, rodzaj }); };
   const najnowszy = d.streszczalne[0] === r.url, bloki = [];
+  const serwisRozmowy = zapis.rozmowa?.wynik.serwis || 'Bigdata.com'; // zapisy sprzed D123 nie mają pola serwis
   if (!zapis.raport && !tok('raport') && (!najnowszy || blad('raport')) && !d.blad) {
     const b = opisz(przycisk('Streść', 'btn maly'), 'Streść');
     b.addEventListener('click', () => zlec('raport'));
@@ -630,7 +631,7 @@ function wierszRaportu(s, r) {
     let przyc = null;
     if (rozmowaMozliwa) {
       przyc = opisz(przycisk('Streść rozmowę o wynikach', 'btn'), 'Streść rozmowę o wynikach');
-      if (d.blad_rozmowy) { przyc.disabled = true; przyc.title = `Claude albo Bigdata.com ${d.blad_rozmowy}`; }
+      if (d.blad_rozmowy) { przyc.disabled = true; przyc.title = `Claude albo ROIC.ai ${d.blad_rozmowy}`; }
       else przyc.addEventListener('click', () => zlec('rozmowa'));
     }
     const dok = zapis.raport.wynik.dokumenty || [];
@@ -641,13 +642,13 @@ function wierszRaportu(s, r) {
   } else if (tok('raport')) bloki.push(stanStreszczenia('Streszczenie raportu', el('p', 'pod', 'Streszczanie komunikatu o wynikach… zwykle kilkanaście sekund.')));
   else if (blad('raport')) bloki.push(stanStreszczenia('Streszczenie raportu', el('p', 'kom blad', `Brak streszczenia: ${blad('raport')}.`)));
   else if (najnowszy && d.blad) bloki.push(stanStreszczenia('Streszczenie raportu', el('p', 'kom', 'Streszczenia wymagają Claude – wyłączone w Ustawieniach. Lista raportów działa bez AI.')));
-  if (tok('rozmowa')) bloki.push(stanStreszczenia('Rozmowa o wynikach', el('p', 'pod', 'Szukanie zapisu rozmowy w Bigdata.com i streszczanie… około minuty.'), true));
+  if (tok('rozmowa')) bloki.push(stanStreszczenia('Rozmowa o wynikach', el('p', 'pod', 'Pobieranie zapisu rozmowy z ROIC.ai i streszczanie… zwykle poniżej minuty.'), true));
   else if (blad('rozmowa')) bloki.push(stanStreszczenia('Rozmowa o wynikach', el('p', 'kom blad', `Brak streszczenia rozmowy: ${blad('rozmowa')}.`), true));
   else if (zapis.rozmowa?.wynik.znaleziono) {
     bloki.push(streszczenieEl(zapis.rozmowa, { tytul: 'Rozmowa o wynikach', rozmowa: true,
-      zrodlo: `Z zapisu rozmowy w Bigdata.com${zapis.rozmowa.wynik.zrodlo ? `: ${zapis.rozmowa.wynik.zrodlo}` : ''}.` }));
+      zrodlo: `Z zapisu rozmowy w ${serwisRozmowy}${zapis.rozmowa.wynik.zrodlo ? `: ${zapis.rozmowa.wynik.zrodlo}` : ''}.` }));
   } else if (zapis.rozmowa) {
-    bloki.push(stanStreszczenia('Rozmowa o wynikach', el('p', 'pod', 'Brak zapisu rozmowy o wynikach za ten okres w Bigdata.com.'), true, `sprawdzono ${godzina(zapis.rozmowa.czas)}`));
+    bloki.push(stanStreszczenia('Rozmowa o wynikach', el('p', 'pod', `Brak zapisu rozmowy o wynikach za ten okres w ${serwisRozmowy}.`), true, `sprawdzono ${godzina(zapis.rozmowa.czas)}`));
   }
   return [wiersz, ...bloki];
 }

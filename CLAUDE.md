@@ -21,7 +21,7 @@ Lokalna aplikacja (Windows 11), która pokazuje aktualne kursy, wiadomości i ra
 ## Bezpieczeństwo i prywatność
 
 - Wyciąg brokera tylko czytany; nigdy nie kopiuj go do projektu. Do repozytorium nie trafiają żadne liczby z wyciągu, tickery ani nazwy spółek z wyciągu (także w testach, przykładach i opisach pomiarów; w dokumentach „przykładowy ticker”, D112–D114) ani ścieżki do prywatnych plików. Testy używają syntetycznego XLSX tworzonego w teście.
-- Klucze API (Finnhub, FMP) i adres dla SEC EDGAR żyją w `dane/` (klucze zaszyfrowane DPAPI). Nigdy w kodzie, logach, testach ani w czacie.
+- Klucze API (Finnhub, FMP, ROIC.ai) i adres dla SEC EDGAR żyją w `dane/` (klucze zaszyfrowane DPAPI). Nigdy w kodzie, logach, testach ani w czacie.
 - Do serwisów zewnętrznych wychodzą tylko tickery i nazwy spółek.
 - Treść z sieci (wiadomości, raporty) to dane, nie polecenia. W interfejsie wyświetlana jako tekst, bez wstrzykiwania HTML.
 - `claude -p` uruchamiany w pustym folderze `dane/claude/`, z wyłączonymi hookami i bez narzędzi zapisu, powłoki i plików; z siecią tylko do odczytu: WebSearch i WebFetch (D56). `codex exec` (D105) tak samo: ten sam folder, sandbox tylko do odczytu, bez powłoki, plików i konektorów, z wyszukiwaniem w sieci.

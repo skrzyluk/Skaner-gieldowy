@@ -13,7 +13,7 @@ import ai
 import ustawienia as ustawienia_
 from baza import Baza
 from odswiezanie import KontrolaZrodel, Odswiezacz
-from zrodla import branzowe, damodaran, finnhub, fmp, jakosc as jakosc_, konkurencja as konkurencja_, lokalne as lokalne_, portale as portale_, raporty as raporty_, tresc as tresc_, \
+from zrodla import branzowe, damodaran, finnhub, fmp, jakosc as jakosc_, konkurencja as konkurencja_, lokalne as lokalne_, portale as portale_, raporty as raporty_, roic, tresc as tresc_, \
     rekomendacje_gpw as rekomendacje_gpw_, wiadomosci as wiadomosci_, wlasciciele as wlasciciele_, yahoo
 from zrodla.wycena import kurs_usd
 
@@ -51,8 +51,8 @@ ZRODLA_FUNKCJI: dict = {
     "pobierz_tresc_raportu": lambda r, *a: "espi" if r.get("zrodlo") == raporty_.BANKIER else "sec",
     "pobierz_branzowe": "portale",
     **dict.fromkeys(("pobierz_rekomendacje_gpw", "pobierz_raporty_strefy"), "rekomendacje"),
-    **dict.fromkeys(("szukaj_portali", "uloz_wydarzenia", "streszcz_raport", "podsumuj"), "claude"),
-    "streszcz_rozmowe": ["claude", "bigdata"],  # D64: zapis rozmowy z Bigdata.com
+    **dict.fromkeys(("szukaj_portali", "uloz_wydarzenia", "streszcz_raport", "podsumuj", "streszcz_rozmowe"), "claude"),
+    "pobierz_rozmowe": "roic",  # D123
     **dict.fromkeys(("ocen", "uloz_watki", "opisz_serwisy", "przypisz_portale"), _DOSTAWCA_OCENY),
     "analizuj": lambda spolka, zakres, artykuly, model, folder: ai.dostawca(ai.MODELE_ANALIZY[model]),
 }
@@ -83,7 +83,7 @@ def utworz(folder_danych: Path, port: int = PORT, pobierz=yahoo.kursy, pobierz_h
            pobierz_tresc_raportu=raporty_.tresc_raportu, podsumuj=ai.podsumowanie, pobierz_kurs_waluty=kurs_usd,
            pobierz_rekomendacje_gpw=rekomendacje_gpw_.bankier, pobierz_raporty_strefy=rekomendacje_gpw_.strefa,
            pobierz_spolki_gpw=yahoo.spolki_gpw, branza_zapasowa=damodaran.branza,
-           pobierz_historie_raportow=raporty_.historia, pobierz_nazwy_lokalne=lokalne_.z_wikidata) -> FastAPI:
+           pobierz_historie_raportow=raporty_.historia, pobierz_nazwy_lokalne=lokalne_.z_wikidata, pobierz_rozmowe=roic.rozmowa) -> FastAPI:
     app = FastAPI(title="Skaner giełdowy", docs_url=None, redoc_url=None, openapi_url=None)
     parametry = {n: v for n, v in locals().items() if n not in ("folder_danych", "port")}
     ustawienia_.FOLDER = folder_danych

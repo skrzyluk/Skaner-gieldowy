@@ -137,6 +137,7 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D121 | Portale z 13 krajów | 186 portali z pomiaru P28 (`branzowe.KANALY_P28`) w liście startowej: serwisy branżowe w sekcjach spółek, ogólne w „Agencje i serwisy ogólne”. Tylko dla spółek, dla których skaner szuka w prasie lokalnej (D117): bez GPW, kryptowalut i ETF-ów. Kanały koreańskie bez strefy i Mercom India czytane w czasie kraju | użytkownik 2026-12-22 (okno wyboru: „Dodać 186 portali”) |
 | D122 | Kraj przy artykule | Przy nazwie serwisu plakietka z pełną nazwą kraju, np. „Korea Płd.”: kraj wydawcy, a gdy adres go nie zdradza – kraj wydania wyszukiwarki. Makieta `static/makieta_17_kraje.html`, wariant A | użytkownik 2026-12-22 (okno wyboru: „Plakietka kraju, wariant A”) |
 | D123 | Rozmowy o wynikach z ROIC.ai (zmienia D5, D49 i D64) | Zapis rozmowy o wynikach spółki z USA pobiera skaner z ROIC.ai (plan darmowy: dwie ostatnie rozmowy spółki, 5 zapytań na minutę), a Sonnet go streszcza; bez Bigdata.com, które jest dodatkowo płatne. Klucz ROIC.ai w Ustawieniach, w sekcji Klucze API, szyfrowany jak pozostałe. Starsza rozmowa albo spółka bez zapisu: „Brak zapisu rozmowy o wynikach za ten okres w ROIC.ai”. Analiza treści bez zmian: Bigdata.com zostaje w niej do wyłączenia w Ustawieniach. Haiku sprawdzony i odrzucony w tym zadaniu (P29) | użytkownik 2026-12-23 („tak, wdróż D123 i zrób oba próbne streszczenia”); model Sonnet: użytkownik 2026-12-23 („tak, zostaw Sonnet”) |
+| D124 | Analiza treści bez Bigdata.com (zmienia D49 i D57 w użyciu) | Bigdata.com w analizie treści jest wyłączone w Ustawieniach, bo jest dodatkowo płatne; artykułów, których skaner nie pobrał, model szuka tylko w sieci. Kod bez zmian: źródło można włączyć, gdy potrzebny jest najpełniejszy raport. Pomiar P30 (ANALIZA 28): 79 zamiast 95 przeczytanych artykułów ze 100, te same główne wnioski, ok. 60% mniejsze zużycie limitu Claude | użytkownik 2026-12-23 („sam wyłączę, zapisz D124”) |
 
 ## Architektura
 
@@ -282,6 +283,10 @@ Czeka na użytkownika: testy ręczne w oknie aplikacji (D29 zaakceptowana 2026-1
 Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik); D83 i D84 – test ręczny: wyszukiwarka (polskie spółki, kryptowaluty, waluty), grupy w panelu, strona BTC i EURPLN; D82 – test ręczny: wiadomości spółek z GPW, sekcja „Z portali branżowych” i lista źródeł w Ustawieniach. D80 i D81 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”). D79 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”).
 
 ## Dziennik etapów
+### Analiza treści bez Bigdata.com (2026-12-23, D124), pomiar P30
+
+**Wynik: bez Bigdata.com raport ma te same główne wnioski z mniejszej liczby artykułów i zużywa ok. 60% mniej limitu Claude.** Te same artykuły co w P26 i P18c, po jednym przebiegu (ANALIZA 28). Kod aplikacji bez zmian; źródło wyłącza użytkownik w Ustawieniach.
+
 ### Rozmowy o wynikach z ROIC.ai (2026-12-23, D123), pomiar P29
 
 **Wynik: „Streść rozmowę o wynikach” działa bez Bigdata.com, z darmowym kluczem i ok. 9 razy mniejszym zużyciem limitu Claude.** Zapis pobiera skaner (`zrodla/roic.py`), Sonnet tylko go streszcza: 14 s i 0,10 USD równowartości zamiast 28 s i 0,88 USD (ANALIZA 27).

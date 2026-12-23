@@ -1736,3 +1736,24 @@ Metoda: `narzedzia/p29_roic.py`, próbka spółek z USA, bez modelu AI. Potem je
 Wniosek: ROIC.ai zastępuje Bigdata.com w tym zadaniu; zostaje Sonnet. Próbka jakości to jedna rozmowa.
 
 **Decyzja D123** (użytkownik 2026-12-23): ROIC.ai zamiast Bigdata.com w streszczeniu rozmowy.
+
+## 28. P30 – analiza treści bez Bigdata.com (2026-12-23)
+
+Pytanie: ile traci analiza treści (D48, D86) po wyłączeniu Bigdata.com, które jest dodatkowo płatne.
+
+Metoda: `narzedzia/p30_bez_bigdata.py`. Te same artykuły co w pomiarach z Bigdata.com: trzy paczki spółki z USA z P26 (wejście identyczne co do znaku, modele 5.6) i zestaw BTC z P18c. Prompt i wywołanie jak w aplikacji z Bigdata.com wyłączonym w Ustawieniach. Stan artykułu podaje model; otwarte strony widać w zapisie użycia narzędzi. Po jednym przebiegu.
+
+| Zestaw (25 artykułów) | Przeczytane: z Bigdata.com → bez | Koszt (równowartość) | Czas |
+|---|---|---|---|
+| Spółka z USA, paczka 1, Sonnet | 25 → 20 | 1,45 → 0,58 USD | 107 → 163 s |
+| Spółka z USA, paczka 2, Sonnet | 24 → 21 | 1,38 → 0,61 USD | 101 → 130 s |
+| Spółka z USA, paczka 1, Opus | 23 → 19 | 2,41 → 0,91 USD | 118 → 108 s |
+| BTC, Sonnet (przedtem wersja 5.5) | 23 → 19 | brak danych → 1,09 USD | 263 → 153 s |
+| Razem | 95 → 79 ze 100 | trzy pierwsze: 5,23 → 2,10 USD (−60%) | |
+
+- Przepadają głównie artykuły wydawców, którzy odmawiają robotom (Benzinga, TheStreet, Quartz, TechPowerUp, Reuters) – Bigdata.com ma ich treść, a skaner blokad nie obchodzi (D35). Linki Finnhuba mają w wejściu domenę `finnhub.io`, ale za nimi też stoją głównie wydawcy z HTTP 403, więc sama poprawka domeny mało by dała.
+- Część artykułów model znalazł w sieci: depeszę AP u innego wydawcy, Motley Fool, większość tekstów o BTC. Raz (BTC, Yahoo) otworzył inny artykuł o tym samym zdarzeniu niż wskazany.
+- Najważniejsze wnioski raportów są te same (regulacje, ład korporacyjny, wyniki, wycena; dla BTC: bezpieczeństwo kryptografii, stopy, wymuszona sprzedaż). Z utraconych artykułów jeden był jedynym źródłem osobnego punktu – pobocznego ryzyka w raporcie Opus.
+- Raport cytuje mniej artykułów: 16–17 zamiast 21–23.
+
+**Decyzja D124** (użytkownik 2026-12-23): Bigdata.com wyłączone w Ustawieniach, włączane tylko w razie potrzeby.

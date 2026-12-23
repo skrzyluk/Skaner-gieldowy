@@ -2,7 +2,7 @@
 
 Lokalna aplikacja na Windows 11, która po otwarciu pokazuje aktualne dane o spółkach z wyciągu brokera: kursy, wiadomości z różnych serwisów i blogów finansowych oraz raporty z relacji inwestorskich. Listę spółek bierze z wyciągu XTB (arkusz Open Positions).
 
-Stan (2026-12-20): wszystkie etapy planu (0–7) ukończone; etap 6 (AI) w trzech częściach: Wydarzenia (D63), streszczenia raportów wynikowych (D64), podsumowania i Wnioski (D65). Potem rozwój według decyzji D66–D114. Ostatnie zmiany: przebudowa kodu bez zmian w działaniu (D111), dane z wyciągu poza repozytorium (D112–D114) i poprawki po przeglądzie kodu. Plan, decyzje i dziennik: [docs/PLAN.md](docs/PLAN.md).
+Stan (2026-12-23): wszystkie etapy planu (0–7) ukończone; etap 6 (AI) w trzech częściach: Wydarzenia (D63), streszczenia raportów wynikowych (D64), podsumowania i Wnioski (D65). Potem rozwój według decyzji D66–D127. Ostatnie zmiany: wiadomości szukane w 29 krajach w ich językach, od kraju giełdy spółki, z krajem wydawcy przy artykule (D117–D122, D125–D127), rozmowy o wynikach z ROIC.ai (D123) i analiza treści bez Bigdata.com (D124). Plan, decyzje i dziennik: [docs/PLAN.md](docs/PLAN.md).
 
 ## Co pokazuje
 
@@ -15,7 +15,7 @@ Każda wartość ma źródło i czas pobrania. Gdy danych brakuje, aplikacja pis
 | Zakładka | Co zawiera |
 |---|---|
 | Przegląd | wykres (Heikin Ashi, kropki reakcji kursu na wyniki, raporty i dni ex-dywidendy – D107), statystyki, najważniejsze wydarzenia, podsumowanie dnia, konsensus analityków, niespodzianki EPS, „Na radarze” |
-| Wiadomości | artykuły z wielu kanałów: serwisy finansowe, agencje, portale branżowe z USA, Europy i Polski, prasa z 13 krajów Azji, Bliskiego Wschodu, Australii i RPA w językach lokalnych; tytuły po polsku z oceną AI, wątki, osobno szum informacyjny i rekomendacje. Widoki: Wydarzenia, Artykuły, Podsumowania (dzień, tydzień, miesiąc) z Wnioskami. „Pogłęb analizę treści” daje raport z przypisami, oparty tylko na przeczytanych artykułach (D96–D99). Domyślny okres: 24 godz. |
+| Wiadomości | artykuły z wielu kanałów: serwisy finansowe, agencje, portale branżowe oraz Google News i Bing News w USA, 15 krajach Europy i 13 krajach Azji, Bliskiego Wschodu, Australii i Afryki, w językach tych krajów (D126). Lista zaczyna się od kraju giełdy spółki, potem USA i Europa, na końcu reszta świata; przy artykule kraj wydawcy, jeśli da się go ustalić (D127). Tytuły po polsku z oceną AI, wątki, osobno szum informacyjny i rekomendacje. Widoki: Wydarzenia, Artykuły, Podsumowania (dzień, tydzień, miesiąc) z Wnioskami. „Pogłęb analizę treści” daje raport z przypisami, oparty tylko na przeczytanych artykułach (D96–D99). Domyślny okres: 24 godz. |
 | Relacje inwestorskie | raporty z SEC EDGAR (USA) i ESPI/EBI (GPW) z linkiem do oryginału; streszczenie raportu wynikowego i rozmowy o wynikach (D64) |
 | Kalendarz, Dywidendy | najbliższe wydarzenia spółki, historia i stopa dywidendy |
 | Fundamenty | sprawozdania z 5 lat i kwartałów, zmiany względem okresu obok w kolorze (D76) |

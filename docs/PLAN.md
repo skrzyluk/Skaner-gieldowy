@@ -1,6 +1,6 @@
 # Skaner giełdowy – plan, rejestr decyzji i dziennik etapów
 
-Stan na: 2026-12-06 – etapy 0–5 i 7 ukończone (5b: Kontrola jakości i Właściciele, D60–D62), zadania z listy 1–7 wykonane; test ręczny w oknie należy do użytkownika · [dokumentacja techniczna](DOKUMENTACJA_TECHNICZNA.md) · Pozostałe dokumenty: [historia i rozwój](HISTORIA_I_ROZWOJ.md)
+Stan na: 2026-12-23 – etapy 0–7 ukończone, dalszy rozwój według decyzji D66–D127; test ręczny w oknie należy do użytkownika · [dokumentacja techniczna](DOKUMENTACJA_TECHNICZNA.md) · Pozostałe dokumenty: [historia i rozwój](HISTORIA_I_ROZWOJ.md)
 
 ## Kontekst
 
@@ -183,7 +183,7 @@ D:\Aplikacje\Skaner giełdowy\
 | Zakładka | Główne źródło | Zapas / uzupełnienie |
 |---|---|---|
 | Kurs, wykres, statystyki | yfinance (wszystkie giełdy) | Stooq CSV, Finnhub quote (USA) |
-| Wiadomości | Finnhub company-news (USA), RSS: Yahoo Finance, Google News (PL i EN), Nasdaq, Seeking Alpha, Motley Fool, Investing.com; GPW: Bankier.pl, StockWatch.pl, Strefa Inwestorów | Bigdata.com (sentyment, ranking zdarzeń) |
+| Wiadomości | Finnhub company-news (USA), Yahoo Finance, Nasdaq i Seeking Alpha (USA), Google News i Bing News w 29 krajach (D126), agencje i portale branżowe z bazy źródeł; GPW: Bankier.pl, Strefa Inwestorów, polskie portale | Wikidata (nazwy spółek w innych językach, D120) |
 | Relacje inwestorskie | SEC EDGAR (`data.sec.gov/submissions`: 8-K, 10-Q, 10-K, 6-K, 20-F; komunikat prasowy z załącznika 99.1); ESPI/EBI dla GPW | kanały RSS stron IR, gdzie istnieją (`zrodla_ir.json`) |
 | Kalendarz, Dywidendy, Na radarze | Finnhub earnings calendar, yfinance calendar/dividends | FMP, Bigdata.com events |
 | Niespodzianki EPS, insiderzy | Finnhub `stock/earnings`, `insider-transactions` (USA) | yfinance earnings dates, SEC Form 4 |

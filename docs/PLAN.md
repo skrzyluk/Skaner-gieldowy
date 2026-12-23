@@ -293,7 +293,7 @@ Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik
 
 - Ustawienia: wiersz ROIC.ai w „Klucze API” (DPAPI, „Zapisz i sprawdź”) i źródło ROIC.ai na liście źródeł.
 - Brak zapisu rozmowy to jawny stan, bez wywołania AI. Streszczenia zrobione wcześniej z Bigdata.com zostają i są tak podpisane.
-- Testy bez sieci przechodzą. Test ręczny w oknie należy do użytkownika.
+- Testy bez sieci przechodzą. Test ręczny zaliczony (użytkownik 2026-12-23: „streszczenie rozmowy działa”).
 
 ### Portale z 13 krajów i plakietka kraju, etapy 5–6 (2026-12-22, D121, D122), pomiar P28
 

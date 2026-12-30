@@ -1,4 +1,5 @@
 """Strona spółki: wykres, profil, raporty IR, kalendarz, zdarzenia z reakcją kursu, projekcje, fundamenty, konkurencja."""
+import math
 import time
 from datetime import date, datetime, timezone
 
@@ -16,8 +17,18 @@ from zrodla import branzowe, finnhub, fmp, konkurencja as konkurencja_, raporty 
 from trasy.wspolne import bez_nan, rozbij_lub_400, symbol_yahoo, czesc, drugie_zrodlo
 
 
+def po_podzialach(historia: list[dict], podzialy: list) -> list[dict]:
+    """Punkty zapisane przed podziałem akcji w dzisiejszej skali (D128); baza trzyma wartości z dnia zapisu.
+    shortcut: zakłada, że cel zapisany przed podziałem był w skali sprzed podziału; Yahoo czasem przelicza cele z opóźnieniem."""
+    wynik = []
+    for h in historia:
+        k = math.prod(r for dzien, r in podzialy if dzien > h["dzien"])
+        wynik.append({**h, **{p: h[p] / k for p in ("kurs", "cel", "cel_min", "cel_max") if h[p] is not None}})
+    return wynik
+
+
 def dodaj(app, kt) -> None:
-    folder_danych, zr = kt.folder, kt.zr
+    folder_danych, baza, zr = kt.folder, kt.baza, kt.zr
 
     wykresy = Pamiec()  # (symbol, interwał, zakres) -> świece
 
@@ -68,7 +79,12 @@ def dodaj(app, kt) -> None:
                 except Exception as e:  # noqa: BLE001 - tylko typ błędu: komunikat httpx mógłby zawierać adres
                     eps["blad"] = f"błąd: {type(e).__name__}"
             dane["karty"]["eps_wzrost_5l"] = eps
-            return bez_nan(dane)
+            dane = bez_nan(dane)
+            k, cena = dane.get("konsensus") or {}, dane.get("cena")
+            if k.get("cel_sredni") and cena:  # D128: brak celu albo kursu = brak punktu, nie wartość zastępcza
+                baza.zapisz_cel(ticker, date.today().isoformat(), cena, k["cel_sredni"], k.get("cel_min"), k.get("cel_max"),
+                                k.get("liczba"), dane.get("waluta"))
+            return dane
         pobrano, dane = profile.pobierz(ticker, 15 * 60, pobierz_profil)
         return {**dane, "zrodlo": yahoo.ZRODLO, "pobrano": int(pobrano)}
 
@@ -156,7 +172,10 @@ def dodaj(app, kt) -> None:
             d["finnhub"] = drugie_zrodlo(zr.pobierz_trend, usa, finnhub.ZRODLO)
             d["fmp"] = drugie_zrodlo(zr.pobierz_cel_fmp, usa, fmp.ZRODLO)
             return d
-        return {**z_pamieci("projekcje", ticker, 3600, dane), "zrodlo": yahoo.ZRODLO}
+        d = z_pamieci("projekcje", ticker, 3600, dane)
+        # historia spoza pamięci: punkt z dzisiejszego otwarcia spółki ma być widoczny od razu
+        historia = po_podzialach(baza.historia_celu(ticker, d.get("waluta")), d.get("podzialy") or [])
+        return {**d, "historia": historia, "zrodlo": yahoo.ZRODLO}
 
     def z_pamieci_lub_blad(rodzaj: str, klucz: str, waznosc: int, funkcja, zrodlo: str) -> dict:
         """Sekcja z pamięci; błąd źródła jawny i nie trzymany w pamięci (następne otwarcie spróbuje ponownie)."""

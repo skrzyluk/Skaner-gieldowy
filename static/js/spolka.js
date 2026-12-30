@@ -606,6 +606,8 @@ async function wczytajProjekcje(s) {
   el2.push(el('p', 'pod', f.dane
     ? `Drugie źródło – ${f.zrodlo}: średni cel ${liczba(f.dane.sredni)} USD, mediana ${lub(f.dane.mediana, liczba)}, zakres ${lub(f.dane.min, liczba)}–${lub(f.dane.max, liczba)}${c.sredni ? `; różnica wobec Yahoo ${proc((f.dane.sredni / c.sredni - 1) * 100)}` : ''}.`
     : `Drugie źródło – ${f.zrodlo}: brak danych (${f.blad}).`));
+  const [sekcjaHistorii, rysujHistorie] = sekcjaHistoriiCelu(d);
+  el2.push(...sekcjaHistorii);
   if (!d.zmiany.length && !rg?.rekomendacje?.length) el2.push(el('p', 'pod', 'Yahoo nie podaje dat pojedynczych rekomendacji dla tej spółki – nie da się sprawdzić, czy cele są aktualne (reguła: rekomendacja starsza niż 6 mies. jest nieaktualna).'));
 
   // rekomendacje: USA – trend Finnhub z okresem; pozostałe – rozkład Yahoo
@@ -649,6 +651,37 @@ async function wczytajProjekcje(s) {
       return [[x.nazwa], [lub(r.current, liczba)], [lub(r['30daysAgo'], liczba)], [lub(r['90daysAgo'], liczba)], [lub(zm, proc), klasaZnaku(zm)]];
     })));
   p.replaceChildren(...el2);
+  rysujHistorie?.();  // wykres potrzebuje elementu już na stronie
+}
+
+// D128: kurs i średni cel z zapisanych dni, pod nimi potencjał. Zwraca [elementy, funkcja rysująca].
+function sekcjaHistoriiCelu(d) {
+  const tytul = 'Historia celu', h = d.historia;
+  if (!h.length) return [[naglowekSekcji(tytul, d.zrodlo, null, tytul), el('p', 'brak', `Brak zapisanej historii celu z ${d.zrodlo}.`)]];
+  const kolor = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const legenda = el('p', 'legenda-wyk legenda-linii'), pole = el('div', 'wyk-celu');
+  const serie = [['Kurs', '--tekst-mocny', 0, x => x.kurs], ['Średni cel', '--zloto', 0, x => x.cel],
+    ['Potencjał do celu (%)', '--akcent', 1, x => (x.cel / x.kurs - 1) * 100]];
+  for (const [nazwa, barwa] of serie) {
+    const poz = el('span'), kreska = el('i');
+    kreska.style.background = `var(${barwa})`;
+    poz.append(kreska, nazwa);
+    legenda.append(poz);
+  }
+  const elementy = [naglowekSekcji(tytul, `${d.zrodlo} · od ${dataPL(h[0].dzien, false)}`, null, tytul), legenda, pole];
+  if (d.podzialy === null) elementy.push(el('p', 'brak', `Brak danych o podziałach akcji z ${d.zrodlo} – starsze punkty mogą być w innej skali.`));
+  return [elementy, () => {
+    const LC = window.LightweightCharts, linia = { color: kolor('--linia') }, ramka = { borderColor: kolor('--krawedz') };
+    const wykres = LC.createChart(pole, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: kolor('--tekst-2') },
+      grid: { vertLines: linia, horzLines: linia }, rightPriceScale: ramka, timeScale: ramka,
+      localization: { locale: 'pl-PL', priceFormatter: liczbaW } });
+    for (const [, barwa, panel, wartosc] of serie) {
+      wykres.addSeries(LC.LineSeries, { color: kolor(barwa), lineWidth: 2, priceLineVisible: false, pointMarkersVisible: h.length < 10 }, panel)
+        .setData(h.map(x => ({ time: x.dzien, value: wartosc(x) })));
+    }
+    wykres.panes()[1].setHeight(110);
+    wykres.timeScale().fitContent();
+  }];
 }
 
 const formatWiersza = (nazwa, x) => (x == null ? '–' : nazwa.startsWith('Marża') ? `${liczba(x, 1)}%` : nazwa.startsWith('EPS') ? liczba(x) : duza(x, ''));

@@ -71,7 +71,7 @@ Dla osoby, która rozwija kod. Decyzje (Dxx) i ich uzasadnienia są w [PLAN.md](
 
 | Plik | Zawartość |
 |---|---|
-| `skaner.db` | tabele `notowania`, `tlumaczenia`, `oceny`, `watki`, `serwisy`, `kandydaci`, `szukania`, `analizy`, `wydarzenia`, `streszczenia`, `archiwum`, `podsumowania` |
+| `skaner.db` | tabele `notowania`, `tlumaczenia`, `oceny`, `watki`, `serwisy`, `kandydaci`, `szukania`, `analizy`, `wydarzenia`, `streszczenia`, `archiwum`, `podsumowania`, `cele` (historia celu analityków, D128) |
 | `ustawienia.json` | folder wyciągów, `sec_user_agent`, `klucze` (DPAPI, prefiks `dpapi:`), `kontrola_kluczy`, `wylaczone_zrodla` |
 | `obserwowane.json`, `przegladane.json` | spółki spoza portfela: obserwowane (D23) i 10 ostatnio otwartych z wyszukiwarki (D97); uszkodzone przeglądane zaczynają się od pustej listy, uszkodzone obserwowane dają `blad_obserwowanych` w `/api/stan` i HTTP 409 przy zapisie |
 | `branze_spolek.json`, `tematy_spolek.json` | branże i tematy spółek; prywatne, bo zawierają spółki z wyciągu. Wpis ręczny – lista sekcji, automatyczny – `{branze, auto: "Yahoo: Sektor / Branża", data}`, z zapasu (D106) `auto: "Damodaran: Branża"`. Start aplikacji zamienia sekcje z `branzowe.POLACZONE` na nowe w pliku i w bazie (D88). Odczyt i zapis tylko przez `branzowe.wczytaj_mape` i `zapisz_mape` |

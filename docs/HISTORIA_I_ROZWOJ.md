@@ -127,6 +127,7 @@ Przejęty z projektu CzatAI i z wiki użytkownika:
 - **Wiadomości najpierw z kraju giełdy (2026-12-23, zrobione, P31, D125):** nazwa bez formy prawnej, wydania Google News i Bing News kraju giełdy, potem USA i Europy, na końcu 13 krajów; naprawiona prasa lokalna z Bing News. Test ręczny: lista dalej pokazywała głównie Azję – poprawka w D126.
 - **Jednakowe zapytania we wszystkich krajach (2026-12-23, zrobione, P32, D126):** nazwa i „new information” w języku kraju dla każdej spółki, także z GPW; lista w kolejności krajów. Test ręczny zaliczony.
 - **Kraj przy artykułach z każdego kraju (2026-12-23, zrobione, D127):** plakietka także dla USA, Europy i kanałów głównych. Test ręczny zaliczony.
+- **Historia celu analityków (2026-12-30, D128):** w Projekcjach wykres kursu, średniego celu i potencjału; punkt zapisuje się w dniu otwarcia spółki. Czeka test ręczny.
 - **Limity artykułów na spółkę: 500 z 13 krajów (D119) i 200 z USA i Europy poza krajem giełdy (D125):** zwiększyć albo zmniejszyć zależnie od wydajności (czas oceny, zużycie limitu planu, udział artykułów trafnych).
 - **Czas zbierania wiadomości:** po D126 trwa 7–18 s na spółkę zamiast 2–6 s, a przy kilku spółkach z rzędu Google News odrzuca czasem część zapytań (HTTP 429, jawny stan kanału). Gdyby to przeszkadzało: mniej krajów albo dłuższa pamięć wyników.
 - **Lista znanych wydawców (D127):** serwis bez kraju dopisać do `lokalne._SIEDZIBY`, gdy jego siedziba jest pewna.

@@ -295,12 +295,16 @@ def projekcje(symbol: str, teraz=None) -> dict:
     waluta_prognoz = None
     if ee is not None and not ee.empty and "currency" in ee.columns:
         waluta_prognoz = ee["currency"].dropna().iloc[0] if not ee["currency"].dropna().empty else None
+    try:  # D128: do przeliczenia zapisanej historii celu po podziale akcji
+        podzialy = [[dzien.strftime("%Y-%m-%d"), float(r)] for dzien, r in t.splits.items() if r > 0]
+    except Exception:  # noqa: BLE001 - None = nie wiadomo, interfejs to pisze
+        podzialy = None
     sredni = _liczba(c.get("mean"))
     return {"waluta": i.get("currency"), "cena": cena, "waluta_prognoz": waluta_prognoz or i.get("financialCurrency"),
             "cel": {"sredni": sredni, "mediana": _liczba(c.get("median")), "min": _liczba(c.get("low")), "max": _liczba(c.get("high")),
                     "liczba": i.get("numberOfAnalystOpinions"), "rekomendacja": i.get("recommendationKey"),
                     "potencjal_proc": (sredni / cena - 1) * 100 if sredni and cena else None},
-            "rozklad": rozklad, "zmiany": zmiany, "prognozy": prognozy}
+            "rozklad": rozklad, "zmiany": zmiany, "prognozy": prognozy, "podzialy": podzialy}
 
 
 def porownanie(symbole: list[str], watki: int = 8) -> list[dict]:

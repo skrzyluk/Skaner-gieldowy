@@ -1737,3 +1737,23 @@ def test_blad_claude_z_powodem(tmp_path, monkeypatch, wyjscie, powod):
     kolejka.zglos("INTC.US", {}, ["a"])
     kolejka.watek.join(10)
     assert kolejka.blad == powod
+
+
+def test_historia_celu(tmp_path):
+    """D128: otwarcie spółki zapisuje punkt; punkty sprzed podziału akcji w dzisiejszej skali; bez celu – bez punktu."""
+    from baza import Baza
+
+    def profil(s):
+        return {"cena": 100.0, "waluta": "USD", "karty": {},
+                "konsensus": {"cel_sredni": 120.0 if s == "AMD" else None, "cel_min": 90.0, "cel_max": None, "liczba": 7}}
+
+    app = aplikacja.utworz(tmp_path, PORT, lambda s: {}, pobierz_profil=profil, pobierz_metryki=lambda s: {},
+                           pobierz_trend=lambda s: [], pobierz_cel_fmp=lambda s: None,
+                           pobierz_projekcje=lambda s: {"waluta": "USD", "podzialy": [["2020-01-02", 4.0]]})
+    Baza(tmp_path / "skaner.db").zapisz_cel("AMD.US", "2019-05-06", 400.0, 480.0, 360.0, None, 5, "USD")
+    with TestClient(app, base_url=f"http://127.0.0.1:{PORT}") as k:
+        for t in ("AMD.US", "NKE.US"):
+            assert k.get("/api/spolka", params={"ticker": t}, headers=HOST).status_code == 200
+        h = k.get("/api/projekcje", params={"ticker": "AMD.US"}, headers=HOST).json()["historia"]
+        assert [(x["kurs"], x["cel"], x["cel_min"], x["cel_max"]) for x in h] == [(100.0, 120.0, 90.0, None)] * 2
+        assert k.get("/api/projekcje", params={"ticker": "NKE.US"}, headers=HOST).json()["historia"] == []

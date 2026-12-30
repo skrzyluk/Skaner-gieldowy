@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skaner giełdowy – makieta: historia oczekiwań</title>
+<link rel="stylesheet" href="fonty.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* tylko makieta: ramki i podpisy */
+  .mk { max-width: 1040px; margin: 0 auto; padding: 16px; }
+  .mk .por { border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); padding: 10px 14px; margin: 8px 0 24px; }
+  .mk .etyk-mk { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--tekst-2); }
+  .wyk { height: 280px; }
+  .leg { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--tekst-2); }
+  .leg i { display: inline-block; width: 18px; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<!-- Liczby zmyślone: ilustracja układu. -->
+<main class="mk">
+  <h1>Projekcje: historia celu analityków</h1>
+  <p>Miejsce: pod „Ceną docelową”. Wszystkie liczby są przykładowe.</p>
+  <div class="por"><p class="etyk-mk">Wariant A: kurs i średni cel</p><div id="a"></div></div>
+  <div class="por"><p class="etyk-mk">Wariant B: kurs, średni cel oraz najniższy i najwyższy</p><div id="b"></div></div>
+  <div class="por"><p class="etyk-mk">Wariant C: kurs i średni cel, pod nimi potencjał w %</p><div id="c"></div></div>
+  <div class="por"><p class="etyk-mk">Początek zbierania (w każdym wariancie)</p><div id="d"></div></div>
+</main>
+<script src="lib/lightweight-charts.standalone.production.js"></script>
+<script>
+  const LC = window.LightweightCharts, kolor = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const dni = [];
+  for (let t = new Date('2026-07-01'), i = 0; i < 130; t.setDate(t.getDate() + 1)) {
+    if (t.getDay() % 6 === 0) continue;
+    const kurs = 100 + 14 * Math.sin(i / 17) + 3 * Math.sin(i / 3) + i / 12;
+    const cel = 122 + (i > 40 ? 9 : 0) + (i > 100 ? -6 : 0);
+    dni.push({ time: t.toISOString().slice(0, 10), kurs, cel, min: cel - 24, max: cel + 28 });
+    i++;
+  }
+  const SERIE = { kurs: ['Kurs', '--tekst-mocny', 0], cel: ['Średni cel', '--zloto', 0], min: ['Najniższy cel', '--tekst-3', 2], max: ['Najwyższy cel', '--tekst-3', 2] };
+
+  function rysuj(id, klucze, dane, potencjal) {
+    const p = document.getElementById(id);
+    p.innerHTML = '<h2 title="Jak zmieniały się kurs i cena docelowa analityków. Skaner zapisuje jeden punkt dziennie, w dniach, w których otworzysz spółkę.">Historia celu '
+      + `<span class="stempel">Yahoo Finance · od ${dane[0].time.split('-').reverse().join('.')}</span></h2><div class="leg"></div><div class="wyk"></div>`;
+    const wyk = p.querySelector('.wyk');
+    if (potencjal) wyk.style.height = '380px';
+    const ch = LC.createChart(wyk, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: kolor('--tekst-2'), attributionLogo: false },
+      grid: { vertLines: { color: kolor('--linia') }, horzLines: { color: kolor('--linia') } }, rightPriceScale: { borderColor: kolor('--krawedz') },
+      timeScale: { borderColor: kolor('--krawedz') }, localization: { locale: 'pl-PL' } });
+    const dodaj = (nazwa, barwa, styl, wartosci, panel) => {
+      ch.addSeries(LC.LineSeries, { color: kolor(barwa), lineWidth: 2, lineStyle: styl, priceLineVisible: false, pointMarkersVisible: dane.length < 10 }, panel)
+        .setData(dane.map((d, i) => ({ time: d.time, value: wartosci[i] })));
+      p.querySelector('.leg').insertAdjacentHTML('beforeend', `<span><i style="border-color:var(${barwa});border-top-style:${styl ? 'dashed' : 'solid'}"></i>${nazwa}</span>`);
+    };
+    for (const k of klucze) dodaj(...SERIE[k], dane.map(d => d[k]), 0);
+    if (potencjal) {
+      dodaj('Potencjał do celu (%)', '--akcent', 0, dane.map(d => (d.cel / d.kurs - 1) * 100), 1);
+      ch.panes()[1].setHeight(110);
+    }
+    ch.timeScale().fitContent();
+  }
+  rysuj('a', ['kurs', 'cel'], dni);
+  rysuj('b', ['kurs', 'cel', 'min', 'max'], dni);
+  rysuj('c', ['kurs', 'cel'], dni, true);
+  rysuj('d', ['kurs', 'cel'], dni.slice(-3));
+</script>
+</body>
+</html>

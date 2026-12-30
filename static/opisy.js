@@ -48,6 +48,7 @@ window.OPISY = {
   // projekcje (D33)
   'Projekcje': 'Oczekiwania analityków: cena docelowa, rekomendacje, prognozy zysku i przychodów oraz ich rewizje. To opinie i szacunki, nie gwarancja.',
   'Cena docelowa': 'Kurs, jakiego analitycy oczekują zwykle za 12 miesięcy. Potencjał to odległość średniego celu od bieżącego kursu, w walucie notowania. Drugie źródło (FMP) pozwala sprawdzić, czy konsensus jest spójny. Przy kilku analitykach (liczba w nagłówku) konsensus jest mało wiarygodny.',
+  'Historia celu': 'Jak zmieniały się kurs i średnia cena docelowa analityków, a pod nimi potencjał do celu. Pokazuje, czy potencjał urósł przez spadek kursu, czy przez podniesienie celu. Skaner zapisuje jeden punkt dziennie, w dniach, w których otworzysz spółkę; wartości sprzed podziału akcji są przeliczone.',
   'Średni cel': 'Średnia cen docelowych analityków. Dopisek: potencjał wobec bieżącego kursu w walucie notowania.',
   'Mediana celu': 'Środkowa cena docelowa; mniej wrażliwa na pojedyncze skrajne wyceny niż średnia.',
   'Najniższy cel': 'Najbardziej ostrożna cena docelowa wśród analityków.',

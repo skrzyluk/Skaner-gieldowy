@@ -22,7 +22,7 @@ Każda wartość ma źródło i czas pobrania. Gdy danych brakuje, aplikacja pis
 | Kontrola jakości | pasek ocen, 15 kryteriów, czerwone flagi, Piotroski F, Altman Z, ROIC, wartość godziwa (DCF z FMP, własny DCF skanera, mnożniki branży – D72, D77) |
 | Właściciele | struktura akcjonariatu, najwięksi akcjonariusze, transakcje insiderów, zgłoszenia 13D/13G; dla GPW komunikaty o progach 5% |
 | Konkurencja | spółki z tej samej branży ze wskaźnikami (D73, D74) |
-| Projekcje | cena docelowa i potencjał w walucie natywnej, trend rekomendacji, dla GPW rekomendacje biur maklerskich (D80) |
+| Projekcje | cena docelowa i potencjał w walucie natywnej, historia celu z potencjałem (D128), trend rekomendacji, dla GPW rekomendacje biur maklerskich (D80) |
 
 Kryptowaluty i pary walut mają tylko Przegląd i Wiadomości.
 

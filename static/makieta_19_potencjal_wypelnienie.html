@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skaner giełdowy – makieta: potencjał jako wypełnienie</title>
+<link rel="stylesheet" href="fonty.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* tylko makieta: ramki i podpisy */
+  .mk { display: block; max-width: 1040px; margin: 0 auto; padding: 16px; }
+  .mk .por { border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); padding: 10px 14px; margin: 8px 0 24px; }
+  .mk .etyk-mk { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--tekst-2); }
+  .wyk-celu { height: 320px; }
+  .legenda-linii i.pole { height: 10px; }
+  .legenda-linii b { font-weight: 600; }
+</style>
+</head>
+<body>
+<!-- Liczby zmyślone: ilustracja układu. -->
+<main class="mk">
+  <h1>Historia celu: potencjał jako wypełnienie</h1>
+  <p>Wszystkie liczby są przykładowe. Najedź na wykres: „Potencjał” w legendzie pokaże wartość z wybranego dnia.</p>
+  <div class="por"><p class="etyk-mk">Spółka z USA</p><div id="a"></div></div>
+  <div class="por"><p class="etyk-mk">Spółka spoza USA po dwóch miesiącach zapisów</p><div id="b"></div></div>
+  <div class="por"><p class="etyk-mk">Spółka spoza USA, pierwszy dzień</p><div id="c"></div></div>
+</main>
+<script src="lib/lightweight-charts.standalone.production.js"></script>
+<script src="js/wspolne.js"></script>
+<script>
+  const LC = window.LightweightCharts, kolor = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const zZnakiem = (x) => (x > 0 ? '+' : '') + liczba(x);
+
+  // pole między kursem a celem: zielone, gdy cel jest powyżej kursu, czerwone, gdy poniżej
+  class Wypelnienie {
+    constructor(punkty) { this.punkty = punkty; }
+    attached({ chart, series }) { this.wykres = chart; this.seria = series; }
+    paneViews() {
+      return [{ zOrder: () => 'bottom', renderer: () => ({ draw: (plotno) => plotno.useBitmapCoordinateSpace(({ context: c, horizontalPixelRatio: r, verticalPixelRatio: v }) => {
+        const p = this.punkty.map(d => ({ x: this.wykres.timeScale().timeToCoordinate(d.time) * r, k: this.seria.priceToCoordinate(d.kurs) * v, c: this.seria.priceToCoordinate(d.cel) * v }));
+        // jeden kształt na każdy odcinek między przecięciami linii (osobne paski dawałyby widoczne szwy)
+        const pole = (o) => {
+          c.fillStyle = o.some(q => q.c < q.k) ? 'rgba(34, 197, 94, .20)' : 'rgba(239, 68, 68, .28)';  // piksele rosną w dół
+          c.beginPath();
+          o.forEach(q => c.lineTo(q.x, q.k));
+          o.toReversed().forEach(q => c.lineTo(q.x, q.c));
+          c.fill();
+        };
+        let odcinek = [];
+        p.forEach((q, i) => {
+          const o = p[i - 1], ro = o && o.k - o.c, rq = q.k - q.c;
+          if (o && ro * rq < 0) {
+            const u = ro / (ro - rq), y = o.k + u * (q.k - o.k), s = { x: o.x + u * (q.x - o.x), k: y, c: y };
+            pole([...odcinek, s]);
+            odcinek = [s];
+          }
+          odcinek.push(q);
+        });
+        pole(odcinek);
+      }) }) }];
+    }
+  }
+
+  const dni = [];
+  for (let t = new Date('2026-07-01T12:00:00Z'), i = 0; i < 130; t.setUTCDate(t.getUTCDate() + 1)) {
+    if (t.getUTCDay() % 6 === 0) continue;
+    dni.push({ time: t.toISOString().slice(0, 10), kurs: 110 + 16 * Math.sin(i / 20) + 2.5 * Math.sin(i / 2.3), cel: 134 + (i > 12 ? 4 : 0) - (i > 26 ? 18 : 0) - (i > 72 ? 14 : 0) + (i > 110 ? 15 : 0) });
+    i++;
+  }
+
+  // zapisOd: numer dnia, od którego cel jest zapisany (linia ciągła); wyliczone: czy wcześniej jest linia przerywana
+  function rysuj(id, waluta, zapisOd, wyliczone) {
+    const p = document.getElementById(id), zapis = dni.slice(zapisOd), przed = wyliczone ? dni.slice(0, zapisOd) : [], punkty = [...przed, ...zapis];
+    const kreska = (b, przer) => `<i style="background:${przer ? `repeating-linear-gradient(90deg, var(${b}) 0 4px, transparent 4px 7px)` : `var(${b})`}"></i>`;
+    p.innerHTML = `<h2>Historia celu <span class="stempel">Yahoo Finance · od 01.07.2026</span></h2>
+      <p class="legenda-wyk legenda-linii"><span>${kreska('--tekst-mocny')}Kurs</span><span>${kreska('--zloto')}Średni cel</span>${przed.length ? `<span>${kreska('--zloto', true)}Średni cel z rekomendacji</span>` : ''}<span class="pot"></span></p>
+      <div class="wyk-celu"><span class="os-nazwa">Cena (${waluta})</span></div>`
+      + (wyliczone ? '' : '<p class="pod">Yahoo Finance nie podaje wystarczająco wielu datowanych celów dla tej spółki – średni cel tylko z dni zapisanych przez skaner.</p>');
+    const pot = p.querySelector('.pot');
+    const pokaz = (d) => {
+      if (!d) { pot.textContent = 'Potencjał: –'; return; }
+      const r = d.cel - d.kurs;
+      pot.innerHTML = `<i class="pole" style="background:${r >= 0 ? 'rgba(34, 197, 94, .45)' : 'rgba(239, 68, 68, .5)'}"></i>Potencjał: <b class="${r >= 0 ? 'w' : 's'}">${zZnakiem(r)} ${waluta} (${zZnakiem(r / d.kurs * 100)}%)</b>`;
+    };
+    pokaz(punkty.at(-1));
+    const linia = { color: kolor('--linia') }, ramka = { borderColor: kolor('--krawedz') };
+    const w = LC.createChart(p.querySelector('.wyk-celu'), { autoSize: true, grid: { vertLines: linia, horzLines: linia }, timeScale: ramka,
+      layout: { background: { color: 'transparent' }, textColor: kolor('--tekst-2') },
+      rightPriceScale: { ...ramka, minimumWidth: 88 }, localization: { locale: 'pl-PL', priceFormatter: x => liczba(x) } });
+    const seria = (b, przer, dane) => {
+      const s = w.addSeries(LC.LineSeries, { color: kolor(b), lineWidth: 2, lineStyle: przer ? 2 : 0, priceLineVisible: false, lastValueVisible: !przer, pointMarkersVisible: !przer && dane.length < 10 });
+      s.setData(dane);
+      return s;
+    };
+    const kurs = seria('--tekst-mocny', false, dni.map(d => ({ time: d.time, value: d.kurs })));
+    seria('--zloto', true, przed.map(d => ({ time: d.time, value: d.cel })));
+    seria('--zloto', false, zapis.map(d => ({ time: d.time, value: d.cel })));
+    kurs.attachPrimitive(new Wypelnienie(punkty));
+    w.subscribeCrosshairMove(z => pokaz(z.time ? punkty.find(d => d.time === z.time) : punkty.at(-1)));
+    w.timeScale().fitContent();
+    return [w, kurs];
+  }
+  const wykresy = [rysuj('a', 'USD', 112, true), rysuj('b', 'EUR', 88, false), rysuj('c', 'PLN', 129, false)];
+</script>
+</body>
+</html>

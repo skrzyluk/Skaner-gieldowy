@@ -606,7 +606,8 @@ async function wczytajProjekcje(s) {
   el2.push(el('p', 'pod', f.dane
     ? `Drugie źródło – ${f.zrodlo}: średni cel ${liczba(f.dane.sredni)} USD, mediana ${lub(f.dane.mediana, liczba)}, zakres ${lub(f.dane.min, liczba)}–${lub(f.dane.max, liczba)}${c.sredni ? `; różnica wobec Yahoo ${proc((f.dane.sredni / c.sredni - 1) * 100)}` : ''}.`
     : `Drugie źródło – ${f.zrodlo}: brak danych (${f.blad}).`));
-  const [sekcjaHistorii, rysujHistorie] = sekcjaHistoriiCelu(d);
+  if (rg) rg.rekomendacje = celePoPodzialach(rg.rekomendacje || [], d.podzialy || []);  // wykres i tabela
+  const [sekcjaHistorii, rysujHistorie] = sekcjaHistoriiCelu(d, rg);
   el2.push(...sekcjaHistorii);
   if (!d.zmiany.length && !rg?.rekomendacje?.length) el2.push(el('p', 'pod', 'Yahoo nie podaje dat pojedynczych rekomendacji dla tej spółki – nie da się sprawdzić, czy cele są aktualne (reguła: rekomendacja starsza niż 6 mies. jest nieaktualna).'));
 
@@ -654,32 +655,107 @@ async function wczytajProjekcje(s) {
   rysujHistorie?.();  // wykres potrzebuje elementu już na stronie
 }
 
-// D128: kurs i średni cel z zapisanych dni, pod nimi potencjał. Zwraca [elementy, funkcja rysująca].
-function sekcjaHistoriiCelu(d) {
-  const tytul = 'Historia celu', h = d.historia;
-  if (!h.length) return [[naglowekSekcji(tytul, d.zrodlo, null, tytul), el('p', 'brak', `Brak zapisanej historii celu z ${d.zrodlo}.`)]];
+// D128: punkty pola między kursem a celem na każdą sesję; między zapisanymi dniami cel idzie po prostej, jak linia na wykresie.
+function punktyPola(kursy, cele) {
+  const kurs = new Map(kursy), cel = new Map(cele.map(x => [x.dzien, x]));
+  const dni = [...new Set([...kurs.keys(), ...cel.keys()])].sort(), wynik = [];
+  let a = -1;  // numer poprzedniego dnia z celem
+  dni.forEach((dzien, i) => {
+    if (!cel.has(dzien)) return;
+    const y = cel.get(dzien).cel, y0 = a < 0 ? y : cel.get(dni[a]).cel;
+    for (let j = a < 0 ? i : a + 1; j <= i; j++) {
+      wynik.push({ time: dni[j], kurs: kurs.get(dni[j]) ?? cel.get(dni[j]).kurs, cel: j === i ? y : y0 + (y - y0) * (j - a) / (i - a) });
+    }
+    a = i;
+  });
+  return wynik;
+}
+
+// Cel sprzed podziału akcji Bankier.pl zostawia w starej skali, a kurs z dnia wydania podaje już przeliczony – dzielony jest tylko cel.
+function celePoPodzialach(rekomendacje, podzialy) {
+  return rekomendacje.map(r => ({ ...r, cel: r.cel && r.cel / podzialy.reduce((k, [dzien, ile]) => (dzien > r.data ? k * ile : k), 1) }));
+}
+
+// D128: rekomendacje biur z okresu wykresu, każda na najbliższej sesji
+function celeBiur(rekomendacje, kursy) {
+  const dni = kursy.map(([dzien]) => dzien);
+  return rekomendacje.filter(r => r.cel && r.data >= dni[0]).map(r => ({ ...r, time: dni.find(x => x >= r.data) ?? dni.at(-1) }));
+}
+
+function dymekCeluBiura(r) {
+  const e = el('div'), cel = el('p', null, `Cel: ${liczba(r.cel)} PLN `), pot = r.kurs_wydania ? (r.cel / r.kurs_wydania - 1) * 100 : null;
+  if (pot != null) cel.append(el('span', klasaZnaku(pot), `(${pot > 0 ? '+' : ''}${liczba(pot)}%)`));
+  e.append(el('p', null, `${dataPL(r.data, false)} · ${r.instytucja || '–'}`), ocenaRek(r.ocena), cel,
+    el('p', null, `Kurs w dniu wydania: ${r.kurs_wydania ? `${liczba(r.kurs_wydania)} PLN` : '–'}`));
+  return e;
+}
+
+// D128: pół roku kursu i średniego celu, pole między nimi to potencjał. Linia ciągła – cel zapisany z Yahoo, przerywana – średnia
+// z celów instytucji sprzed pierwszego zapisu. Zwraca [elementy, funkcja rysująca].
+function sekcjaHistoriiCelu(d, rg) {
+  const tytul = 'Historia celu', zapis = d.historia, wyl = d.historia_wyliczona, kursy = d.historia_kursu;
+  const biura = rg && d.waluta === 'PLN' ? celeBiur(rg.rekomendacje, kursy.dane) : [];
+  if (!zapis.length && !wyl.length && !biura.length) return [[naglowekSekcji(tytul, d.zrodlo, null, tytul), el('p', 'brak', `Brak historii celu z ${d.zrodlo}.`)]];
   const kolor = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const legenda = el('p', 'legenda-wyk legenda-linii'), pole = el('div', 'wyk-celu');
-  const serie = [['Kurs', '--tekst-mocny', 0, x => x.kurs], ['Średni cel', '--zloto', 0, x => x.cel],
-    ['Potencjał do celu (%)', '--akcent', 1, x => (x.cel / x.kurs - 1) * 100]];
-  for (const [nazwa, barwa] of serie) {
+  const cele = [...wyl, ...zapis], cel = (x) => [x.dzien, x.cel];
+  // nazwa w legendzie, kolor, przerywana, punkty [dzień, wartość]
+  const serie = [['Kurs', '--tekst-mocny', false, kursy.dane], ['Średni cel', '--zloto', false, zapis.map(cel)],
+    ['Średni cel z rekomendacji', '--zloto', true, wyl.map(cel)]];
+  for (const [nazwa, barwa, przerywana, punkty] of serie) {
+    if (!punkty.length) continue;
     const poz = el('span'), kreska = el('i');
-    kreska.style.background = `var(${barwa})`;
+    kreska.style.background = przerywana ? `repeating-linear-gradient(90deg, var(${barwa}) 0 4px, transparent 4px 7px)` : `var(${barwa})`;
     poz.append(kreska, nazwa);
     legenda.append(poz);
   }
-  const elementy = [naglowekSekcji(tytul, `${d.zrodlo} · od ${dataPL(h[0].dzien, false)}`, null, tytul), legenda, pole];
-  if (d.podzialy === null) elementy.push(el('p', 'brak', `Brak danych o podziałach akcji z ${d.zrodlo} – starsze punkty mogą być w innej skali.`));
+  const pot = el('span');
+  const pokazPotencjal = (x) => {
+    if (!x) { pot.replaceChildren('Potencjał: –'); return; }
+    const r = x.cel - x.kurs, znak = r > 0 ? '+' : '', kwadrat = el('i', 'pole');
+    kwadrat.style.background = r < 0 ? 'rgba(239, 68, 68, .5)' : 'rgba(34, 197, 94, .45)';
+    pot.replaceChildren(kwadrat, 'Potencjał: ', el('b', r < 0 ? 's' : 'w', `${znak}${liczba(r)} ${d.waluta || ''} (${znak}${liczba(r / x.kurs * 100)}%)`));
+  };
+  pokazPotencjal(cele.at(-1));
+  if (biura.length) {
+    const poz = el('span');
+    poz.append(el('i', 'kropka-celu'), 'Cel pojedynczego biura');
+    legenda.append(poz);
+  }
+  legenda.append(pot);
+  pole.append(el('span', 'os-nazwa', `Cena (${d.waluta || '?'})`));
+  const od = [kursy.dane[0]?.[0], wyl[0]?.dzien, zapis[0]?.dzien].filter(Boolean).sort()[0];
+  const elementy = [naglowekSekcji(tytul, `${d.zrodlo} · od ${dataPL(od, false)}${biura.length ? ` · rekomendacje: ${rg.zrodlo}` : ''}`, null, tytul), legenda, pole];
+  if (kursy.blad) elementy.push(el('p', 'brak', `Brak danych o kursie z ${d.zrodlo}: ${kursy.blad}.`));
+  if (d.podzialy === null) elementy.push(el('p', 'brak', `Brak danych o podziałach akcji z ${d.zrodlo} – starsze cele mogą być w innej skali.`));
+  else if (!wyl.length && !kursy.blad) elementy.push(el('p', 'pod', `${d.zrodlo} nie podaje wystarczająco wielu datowanych celów dla tej spółki – średni cel tylko z dni zapisanych przez skaner.`));
   return [elementy, () => {
     const LC = window.LightweightCharts, linia = { color: kolor('--linia') }, ramka = { borderColor: kolor('--krawedz') };
-    const wykres = LC.createChart(pole, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: kolor('--tekst-2') },
-      grid: { vertLines: linia, horzLines: linia }, rightPriceScale: ramka, timeScale: ramka,
-      localization: { locale: 'pl-PL', priceFormatter: liczbaW } });
-    for (const [, barwa, panel, wartosc] of serie) {
-      wykres.addSeries(LC.LineSeries, { color: kolor(barwa), lineWidth: 2, priceLineVisible: false, pointMarkersVisible: h.length < 10 }, panel)
-        .setData(h.map(x => ({ time: x.dzien, value: wartosc(x) })));
-    }
-    wykres.panes()[1].setHeight(110);
+    const wykres = LC.createChart(pole, { autoSize: true, grid: { vertLines: linia, horzLines: linia },
+      timeScale: { ...ramka, fixLeftEdge: true, fixRightEdge: true },  // oddalanie i przesuwanie nie odsłania pustego miejsca
+      layout: { background: { color: 'transparent' }, textColor: kolor('--tekst-2') },
+      rightPriceScale: { ...ramka, minimumWidth: 88 }, localization: { locale: 'pl-PL', priceFormatter: (x) => liczba(x) } });
+    const [liniaKursu] = serie.map(([, barwa, przerywana, punkty]) => {
+      const s = wykres.addSeries(LC.LineSeries, { color: kolor(barwa), lineWidth: 2, lineStyle: przerywana ? LC.LineStyle.Dashed : LC.LineStyle.Solid,
+        priceLineVisible: false, lastValueVisible: !przerywana || !zapis.length, pointMarkersVisible: !przerywana && punkty.length < 10 });
+      s.setData(punkty.map(([time, value]) => ({ time, value })));
+      return s;
+    });
+    if (kursy.dane.length) liniaKursu.attachPrimitive(new Wypelnienie(punktyPola(kursy.dane, cele)));
+    const dymekBiura = el('div', 'dymek dymek-zd');
+    dymekBiura.hidden = true;
+    pole.append(dymekBiura);
+    if (biura.length) liniaKursu.attachPrimitive(new KropkiCelow(biura));
+    wykres.subscribeCrosshairMove(z => {
+      pokazPotencjal(z.time ? cele.find(x => x.dzien === z.time) : cele.at(-1));
+      const x = (r) => wykres.timeScale().timeToCoordinate(r.time), tu = z.point ? biura.filter(r => Math.abs(x(r) - z.point.x) <= 8) : [];
+      dymekBiura.hidden = !tu.length;
+      if (!tu.length) return;
+      dymekBiura.replaceChildren(...tu.map(dymekCeluBiura));
+      const lewy = x(tu[0]), szer = pole.clientWidth, zPrawej = lewy > szer / 2;
+      dymekBiura.style.left = zPrawej ? 'auto' : `${lewy + 14}px`;
+      dymekBiura.style.right = zPrawej ? `${szer - lewy + 14}px` : 'auto';
+    });
     wykres.timeScale().fitContent();
   }];
 }

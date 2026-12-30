@@ -111,6 +111,69 @@ const liczbaW = (x) => x.toLocaleString('pl-PL', { minimumFractionDigits: 2, max
 // czas świecy śródsesyjnej przesunięty o strefę komputera, bo biblioteka wyświetla czas UTC
 const lokalnie = (t) => t - new Date(t * 1000).getTimezoneOffset() * 60;
 
+// Pole między kursem a celem (D128): zielone, gdy cel jest powyżej kursu, czerwone, gdy poniżej. Punkty: { time, kurs, cel }.
+class Wypelnienie {
+  constructor(punkty) { this.punkty = punkty; }
+  attached({ chart, series }) { this.wykres = chart; this.seria = series; }
+  paneViews() {
+    return [{
+      zOrder: () => 'bottom',
+      renderer: () => ({
+        draw: (plotno) => plotno.useBitmapCoordinateSpace(({ context: c, horizontalPixelRatio: r, verticalPixelRatio: v }) => {
+          const p = this.punkty.map(d => ({ x: this.wykres.timeScale().timeToCoordinate(d.time) * r,
+            k: this.seria.priceToCoordinate(d.kurs) * v, c: this.seria.priceToCoordinate(d.cel) * v }));
+          // jeden kształt na odcinek między przecięciami linii: osobne paski dawałyby widoczne szwy
+          const pole = (o) => {
+            c.fillStyle = o.some(q => q.c < q.k) ? 'rgba(34, 197, 94, .20)' : 'rgba(239, 68, 68, .28)';  // piksele rosną w dół
+            c.beginPath();
+            o.forEach(q => c.lineTo(q.x, q.k));
+            o.toReversed().forEach(q => c.lineTo(q.x, q.c));
+            c.fill();
+          };
+          let odcinek = [];
+          p.forEach((q, i) => {
+            const o = p[i - 1], ro = o && o.k - o.c, rq = q.k - q.c;
+            if (o && ro * rq < 0) {
+              const u = ro / (ro - rq), y = o.k + u * (q.k - o.k), s = { x: o.x + u * (q.x - o.x), k: y, c: y };
+              pole([...odcinek, s]);
+              odcinek = [s];
+            }
+            odcinek.push(q);
+          });
+          pole(odcinek);
+        }),
+      }),
+    }];
+  }
+}
+
+// Cele pojedynczych biur (D128): puste kropki bez linii, żeby nie wyglądały na średnią. Punkty: { time, cel }.
+class KropkiCelow {
+  constructor(punkty) { this.punkty = punkty; }
+  attached({ chart, series }) { this.wykres = chart; this.seria = series; }
+  autoscaleInfo() {  // skala obejmuje także cele spoza zakresu kursu
+    const c = this.punkty.map(p => p.cel);
+    return { priceRange: { minValue: Math.min(...c), maxValue: Math.max(...c) } };
+  }
+  paneViews() {
+    return [{
+      zOrder: () => 'top',
+      renderer: () => ({
+        draw: (plotno) => plotno.useBitmapCoordinateSpace(({ context: c, horizontalPixelRatio: r, verticalPixelRatio: v }) => {
+          c.lineWidth = 2 * r;
+          c.strokeStyle = '#C9A55A';
+          c.fillStyle = '#121614';
+          for (const p of this.punkty) {
+            c.beginPath();
+            c.arc(this.wykres.timeScale().timeToCoordinate(p.time) * r, this.seria.priceToCoordinate(p.cel) * v, 4.5 * r, 0, 2 * Math.PI);
+            c.fill(); c.stroke();
+          }
+        }),
+      }),
+    }];
+  }
+}
+
 class Wykres {
   // opisZdarzenia(zdarzenie) -> element do dymka
   constructor(kontener, legenda, opisZdarzenia) {

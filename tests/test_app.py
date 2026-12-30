@@ -321,7 +321,7 @@ def test_projekcje_fundamenty_konkurencja(tmp_path):
                                                      {"symbol": "KER.PA", "gielda": "Paryż", "ticker": None},
                                                      {"symbol": "TPR", "gielda": "USA", "ticker": "TPR.US"}]}
 
-    app = aplikacja.utworz(tmp_path, PORT, lambda s: {}, pobierz_projekcje=proj, pobierz_trend=trend,
+    app = aplikacja.utworz(tmp_path, PORT, lambda s: {}, pobierz_historie=lambda s, i, z: [], pobierz_projekcje=proj, pobierz_trend=trend,
                            pobierz_cel_fmp=lambda s: {"sredni": 2.0}, pobierz_fundamenty=lambda s: 1 / 0,
                            pobierz_konkurencje=peers, pobierz_porownanie=porown)
     with TestClient(app, base_url=f"http://127.0.0.1:{PORT}") as k:
@@ -1740,20 +1740,34 @@ def test_blad_claude_z_powodem(tmp_path, monkeypatch, wyjscie, powod):
 
 
 def test_historia_celu(tmp_path):
-    """D128: otwarcie spółki zapisuje punkt; punkty sprzed podziału akcji w dzisiejszej skali; bez celu – bez punktu."""
+    """D128: otwarcie spółki zapisuje punkt; wcześniej średnia z ważnych celów instytucji; podział akcji przeliczony; bez celu – bez punktu."""
     from baza import Baza
+
+    def dzien(ile):
+        return (date.today() - timedelta(days=ile)).isoformat()
 
     def profil(s):
         return {"cena": 100.0, "waluta": "USD", "karty": {},
                 "konsensus": {"cel_sredni": 120.0 if s == "AMD" else None, "cel_min": 90.0, "cel_max": None, "liczba": 7}}
 
+    # A: nowszy cel zastępuje starszy; D: starszy niż 183 dni; podział 4:1 40 dni temu
+    cele = [[dzien(300), "D", 9999.0], [dzien(100), "A", 1.0], [dzien(90), "A", 400.0], [dzien(80), "B", 440.0], [dzien(30), "C", 120.0]]
     app = aplikacja.utworz(tmp_path, PORT, lambda s: {}, pobierz_profil=profil, pobierz_metryki=lambda s: {},
+                           pobierz_historie=lambda s, i, z: [{"t": dzien(x), "c": 100.0} for x in (60, 20, 10, 0)],
                            pobierz_trend=lambda s: [], pobierz_cel_fmp=lambda s: None,
-                           pobierz_projekcje=lambda s: {"waluta": "USD", "podzialy": [["2020-01-02", 4.0]]})
-    Baza(tmp_path / "skaner.db").zapisz_cel("AMD.US", "2019-05-06", 400.0, 480.0, 360.0, None, 5, "USD")
+                           pobierz_projekcje=lambda s: {"waluta": "USD", "podzialy": [[dzien(40), 4.0]] if s == "AMD" else None,
+                                                        "cele_instytucji": cele})
+    b = Baza(tmp_path / "skaner.db")
+    b.zapisz_cel("AMD.US", dzien(400), 400.0, 480.0, None, None, 5, "USD")  # poza półroczem
     with TestClient(app, base_url=f"http://127.0.0.1:{PORT}") as k:
         for t in ("AMD.US", "NKE.US"):
             assert k.get("/api/spolka", params={"ticker": t}, headers=HOST).status_code == 200
-        h = k.get("/api/projekcje", params={"ticker": "AMD.US"}, headers=HOST).json()["historia"]
-        assert [(x["kurs"], x["cel"], x["cel_min"], x["cel_max"]) for x in h] == [(100.0, 120.0, 90.0, None)] * 2
-        assert k.get("/api/projekcje", params={"ticker": "NKE.US"}, headers=HOST).json()["historia"] == []
+        d = k.get("/api/projekcje", params={"ticker": "AMD.US"}, headers=HOST).json()
+        assert [(x["dzien"], x["kurs"], x["cel"]) for x in d["historia"]] == [(dzien(0), 100.0, 120.0)]
+        assert [(x["dzien"], x["cel"]) for x in d["historia_wyliczona"]] == [(dzien(20), 110.0), (dzien(10), 110.0)]
+        assert len(d["historia_kursu"]["dane"]) == 4 and "cele_instytucji" not in d
+        b.zapisz_cel("AMD.US", dzien(50), 400.0, 480.0, 360.0, None, 5, "USD")  # sprzed podziału
+        d = k.get("/api/projekcje", params={"ticker": "AMD.US"}, headers=HOST).json()
+        assert [(x["kurs"], x["cel"], x["cel_max"]) for x in d["historia"]] == [(100.0, 120.0, None)] * 2 and d["historia_wyliczona"] == []
+        d = k.get("/api/projekcje", params={"ticker": "NKE.US"}, headers=HOST).json()
+        assert d["historia"] == [] and d["historia_wyliczona"] == []  # nieznane podziały: bez wyliczeń

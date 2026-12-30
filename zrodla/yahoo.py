@@ -273,10 +273,14 @@ def projekcje(symbol: str, teraz=None) -> dict:
                        for _, x in r.iterrows()]
     except Exception:  # noqa: BLE001 - jawny brak w interfejsie
         pass
-    zmiany = []
+    zmiany, cele = [], []
     try:
         ud = t.upgrades_downgrades
         if ud is not None and not ud.empty:
+            # D128: cele instytucji z roku (6 mies. wykresu + 6 mies. ważności celu), od najstarszego, w skali z dnia wydania
+            rok = ud[ud.index >= (teraz or pd.Timestamp.now()) - pd.Timedelta(days=366)].sort_index()
+            cele = [[idx.strftime("%Y-%m-%d"), x.get("Firm"), _liczba(x.get("currentPriceTarget"))]
+                    for idx, x in rok.iterrows() if _liczba(x.get("currentPriceTarget"))]
             od = (teraz or pd.Timestamp.now()) - pd.Timedelta(days=183)
             for idx, x in ud[ud.index >= od].head(20).iterrows():
                 zmiany.append({"data": idx.strftime("%Y-%m-%d"), "firma": x.get("Firm"), "akcja": x.get("Action"),
@@ -304,7 +308,7 @@ def projekcje(symbol: str, teraz=None) -> dict:
             "cel": {"sredni": sredni, "mediana": _liczba(c.get("median")), "min": _liczba(c.get("low")), "max": _liczba(c.get("high")),
                     "liczba": i.get("numberOfAnalystOpinions"), "rekomendacja": i.get("recommendationKey"),
                     "potencjal_proc": (sredni / cena - 1) * 100 if sredni and cena else None},
-            "rozklad": rozklad, "zmiany": zmiany, "prognozy": prognozy, "podzialy": podzialy}
+            "rozklad": rozklad, "zmiany": zmiany, "prognozy": prognozy, "podzialy": podzialy, "cele_instytucji": cele}
 
 
 def porownanie(symbole: list[str], watki: int = 8) -> list[dict]:

@@ -1,6 +1,8 @@
 """Skaner giełdowy: serwer FastAPI na 127.0.0.1 + okno aplikacji (pywebview) albo przeglądarka."""
 import argparse
+import os
 import socket
+import time
 import webbrowser
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,9 +13,10 @@ from fastapi.staticfiles import StaticFiles
 
 import ai
 import dziennik
+import terminal
 import ustawienia as ustawienia_
 from baza import Baza
-from odswiezanie import KontrolaZrodel, Odswiezacz
+from odswiezanie import KontrolaZrodel, Odswiezacz, opis_bledu
 from zrodla import branzowe, damodaran, finnhub, fmp, jakosc as jakosc_, konkurencja as konkurencja_, lokalne as lokalne_, portale as portale_, raporty as raporty_, roic, tresc as tresc_, \
     rekomendacje_gpw as rekomendacje_gpw_, wiadomosci as wiadomosci_, wlasciciele as wlasciciele_, yahoo
 from zrodla.wycena import kurs_usd
@@ -27,10 +30,12 @@ import trasy.wiadomosci
 import trasy.zrodla
 from trasy.wspolne import bez_nan, bez_ogonkow, do_analizy, poczatek_okresu, stary_kurs, trafienie, zmiana_okresu  # noqa: F401 - app.* w testach i narzędziach
 
-WERSJA = "1.00"  # D129, D134: jedyne miejsce z numerem; zasady podnoszenia w docs/DOKUMENTACJA_TECHNICZNA.md
+WERSJA = "1.01"  # D129, D134: jedyne miejsce z numerem; zasady podnoszenia w docs/DOKUMENTACJA_TECHNICZNA.md
 KATALOG = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = 8010  # CzatAI zajmuje 8000
+# D136: skrypty tylko z plików aplikacji; style także z kodu (biblioteka wykresu dodaje własne)
+CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 TRASY = (trasy.portfel, trasy.spolka, trasy.jakosc, trasy.wiadomosci, trasy.ai_spolki, trasy.zrodla, trasy.ustawienia)
 
 
@@ -67,6 +72,49 @@ BEZ_BRAMKI = {
     "sprawdz_klucz": "sprawdzenie klucza wpisanego przez użytkownika",
 }
 
+# D135: nazwa funkcji z `utworz` w dzienniku; komplet pilnuje test_kazda_funkcja_ma_opis
+OPISY_FUNKCJI = {
+    "pobierz": "kursy", "pobierz_historie": "wykres", "pobierz_profil": "profil spółki", "pobierz_kalendarz": "kalendarz",
+    "pobierz_projekcje": "projekcje", "pobierz_fundamenty": "fundamenty", "pobierz_porownanie": "porównanie z konkurencją",
+    "pobierz_klasyfikacje": "sektor i branża", "pobierz_szukaj": "wyszukiwarka", "pobierz_jakosc": "kontrola jakości",
+    "pobierz_wlascicieli": "właściciele", "pobierz_insiderow_yahoo": "transakcje insiderów", "pobierz_spolki_gpw": "lista spółek GPW",
+    "pobierz_kurs_waluty": "kurs waluty", "pobierz_metryki": "metryki", "pobierz_trend": "trend rekomendacji",
+    "pobierz_insiderow": "transakcje insiderów", "pobierz_cel_fmp": "cena docelowa", "pobierz_dcf": "wycena DCF",
+    "pobierz_branze": "średnie branży", "pobierz_wycene_branzy": "wycena branży", "branza_zapasowa": "branża spółki",
+    "pobierz_konkurencje": "konkurenci", "pobierz_zgloszenia": "zgłoszenia właścicieli", "pobierz_akcjonariat": "akcjonariat",
+    "pobierz_nazwy_lokalne": "nazwy lokalne", "pobierz_raporty": "raporty", "pobierz_historie_raportow": "historia raportów",
+    "pobierz_tresc_raportu": "treść raportu", "pobierz_branzowe": "artykuły z portali", "pobierz_rekomendacje_gpw": "rekomendacje biur",
+    "pobierz_raporty_strefy": "raporty biur", "pobierz_rozmowe": "rozmowa o wynikach", "pobierz_wiadomosci": "wiadomości",
+    "pobierz_tresci": "treść artykułów", "kontroluj_portale": "kontrola portali", "opisy_portali": "opisy portali",
+    "sprawdz_klucz": "sprawdzenie klucza", "ocen": "ocena tytułów", "uloz_watki": "wątki", "opisz_serwisy": "opisy serwisów",
+    "przypisz_portale": "branże portali", "szukaj_portali": "szukanie portali", "uloz_wydarzenia": "wydarzenia",
+    "streszcz_raport": "streszczenie raportu", "streszcz_rozmowe": "streszczenie rozmowy", "podsumuj": "podsumowanie",
+    "analizuj": "analiza treści",
+}
+# funkcja AI -> klucz z ai.nazwy_modeli(); pozostałe funkcje AI używają modelu oceny
+_MODEL_FUNKCJI = {"szukaj_portali": "portale", "uloz_wydarzenia": "wydarzenia", "streszcz_raport": "raporty",
+                  "streszcz_rozmowe": "raporty", "podsumuj": "podsumowania"}
+
+
+def z_wpisem(nazwa: str, funkcja):
+    """D135: każde wywołanie źródła albo AI z czasem trwania w dzienniku; błąd bez treści (D130)."""
+    def g(*a, **k):
+        zrodlo = ZRODLA_FUNKCJI.get(nazwa, "")
+        zrodlo = zrodlo(*a) if callable(zrodlo) else zrodlo
+        rodzaj = "ŹRÓDŁO"
+        if zrodlo in ("claude", "openai"):
+            model = f"analiza_{a[3]}" if nazwa == "analizuj" else _MODEL_FUNKCJI.get(nazwa, "ocena")
+            rodzaj, zrodlo = "AI", ai.nazwy_modeli()[model].removeprefix("Claude ")
+        co, od = f"{zrodlo:<13}{OPISY_FUNKCJI[nazwa]}" if zrodlo else OPISY_FUNKCJI[nazwa], time.monotonic()
+        try:
+            wynik = funkcja(*a, **k)
+        except Exception as e:
+            dziennik.wpis("BŁĄD", f"{co}: {opis_bledu(e)}", od)
+            raise
+        dziennik.wpis(rodzaj, co, od)
+        return wynik
+    return g
+
 
 def utworz(folder_danych: Path, port: int = PORT, pobierz=yahoo.kursy, pobierz_historie=yahoo.historia,
            pobierz_profil=yahoo.profil, pobierz_metryki=finnhub.metryki,
@@ -99,7 +147,7 @@ def utworz(folder_danych: Path, port: int = PORT, pobierz=yahoo.kursy, pobierz_h
                 raise LookupError(ustawienia_.WYLACZONE)
             return funkcja(*a, **k)
         return g
-    zr = SimpleNamespace(**{n: brama(ZRODLA_FUNKCJI[n], v) if n in ZRODLA_FUNKCJI else v for n, v in parametry.items()})
+    zr = SimpleNamespace(**{n: brama(ZRODLA_FUNKCJI[n], z_wpisem(n, v)) if n in ZRODLA_FUNKCJI else z_wpisem(n, v) for n, v in parametry.items()})
 
     def pobierz(symbole):
         if "yahoo" in ustawienia_.wylaczone(folder_danych):
@@ -135,6 +183,9 @@ def utworz(folder_danych: Path, port: int = PORT, pobierz=yahoo.kursy, pobierz_h
             return JSONResponse({"detail": "Brak nagłówka X-Skaner - żądanie odrzucone."}, status_code=403)
         odpowiedz = await wywolaj(request)
         odpowiedz.headers.setdefault("Cache-Control", "no-cache")
+        odpowiedz.headers.setdefault("X-Content-Type-Options", "nosniff")
+        if not request.url.path.startswith("/makieta_"):  # makiety mają skrypty w treści strony i żadnych danych z sieci
+            odpowiedz.headers.setdefault("Content-Security-Policy", CSP)
         return odpowiedz
 
     # D130: nieprzewidziany błąd trasy to odpowiedź JSON z powodem (interfejs ją pokazuje) i wpis w dzienniku
@@ -171,6 +222,11 @@ def main():
         webbrowser.open(url)
         return
     dziennik.start(KATALOG / "dane", WERSJA)
+    try:
+        terminal.monitoring(KATALOG / "dane" / dziennik.PLIK, os.getpid())
+    except OSError as e:  # bez podglądu aplikacja działa dalej
+        dziennik.zapisz("Okno monitoringu", e)
+    dziennik.wpis("START", f"wersja {WERSJA}, port {args.port}")
     app = utworz(KATALOG / "dane", args.port)
     app.state.odswiezacz.start()
     app.state.kontrola_zrodel.start()
@@ -186,6 +242,7 @@ def main():
         uvicorn.run(app, host=HOST, port=args.port, log_level="warning")
     finally:
         ai.zakoncz()
+        dziennik.wpis("KONIEC", "aplikacja zamknięta")
 
 
 if __name__ == "__main__":

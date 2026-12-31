@@ -1,10 +1,13 @@
 """Ustawienia (D8, D10, D30): folder wyciągów, źródła, model oceny, klucze API (DPAPI), adres dla SEC."""
+import os
 from pathlib import Path
 
 from fastapi import Body, HTTPException
 
 import ai
 import portfel as portfel_
+import dziennik
+import terminal
 import ustawienia as ustawienia_
 
 
@@ -90,6 +93,18 @@ def dodaj(app, kt) -> None:
         ustawienia_.zmien(folder_danych, kontrola_kluczy={k: v for k, v in ustawienia_.wczytaj(folder_danych).get(
             "kontrola_kluczy", {}).items() if k != dane["nazwa"]} or None)
         return ustawienia_stan()
+
+    @app.post("/api/ustawienia/logi")
+    def ustawienia_logi():
+        """D135: okno terminala z dziennikiem na tym komputerze."""
+        terminal.logi(folder_danych / dziennik.PLIK)
+        return {"ok": True}
+
+    @app.post("/api/ustawienia/monitoring")
+    def ustawienia_monitoring():
+        """D137: ponowne otwarcie okna monitoringu, które startuje z aplikacją."""
+        terminal.monitoring(folder_danych / dziennik.PLIK, os.getpid())
+        return {"ok": True}
 
     @app.post("/api/ustawienia/sec")
     def ustawienia_sec(dane: dict = Body(...)):

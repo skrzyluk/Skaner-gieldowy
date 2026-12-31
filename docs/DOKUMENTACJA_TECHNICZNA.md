@@ -7,7 +7,7 @@ Dla osoby, która rozwija kod. Decyzje (Dxx) i ich uzasadnienia są w [PLAN.md](
 ## 1. Uruchomienie i proces
 
 - `Skaner giełdowy.exe` (D103) albo `start.bat` → `app.py main()`: serwer FastAPI (uvicorn) tylko na `127.0.0.1:8010` i okno WebView2 (`okno.py`, pywebview). Gdy port jest zajęty, otwiera istniejącą instancję w przeglądarce.
-- `Skaner giełdowy.exe` to program startowy z `narzedzia/uruchom.cs`: uruchamia `.venv\Scripts\python.exe app.py` bez konsoli, czeka na koniec i przy kodzie innym niż 0 pokazuje ostatnie wiersze błędu. Argumenty przekazuje dalej (`--port`, `--przegladarka`). Po zmianie `uruchom.cs` albo `static/ikona.ico`: `.venv\Scripts\python.exe narzedzia\zbuduj_exe.py`; zmiany w kodzie Pythona budowania nie wymagają.
+- `Skaner giełdowy.exe` to program startowy z `narzedzia/uruchom.cs`: uruchamia `.venv\Scripts\python.exe app.py` bez konsoli (okno monitoringu otwiera sama aplikacja, D135), czeka na koniec i przy kodzie innym niż 0 pokazuje ostatnie wiersze błędu. Argumenty przekazuje dalej (`--port`, `--przegladarka`). Po zmianie `uruchom.cs` albo `static/ikona.ico`: `.venv\Scripts\python.exe narzedzia\zbuduj_exe.py`; zmiany w kodzie Pythona budowania nie wymagają.
 - `app.utworz(folder_danych, port, …)` składa aplikację. Wszystkie źródła danych i funkcje AI są parametrami z domyślnymi wartościami: testy podstawiają atrapy (`Skaner-testy/tests/test_app.py`). Bramka D30: `app.ZRODLA_FUNKCJI` przypisuje parametr do źródła z Ustawień (albo reguły od argumentów), `app.BEZ_BRAMKI` wymienia parametry bez bramki z powodem; nowy parametr musi trafić do jednej z tabel (`test_kazda_funkcja_ma_bramke`). Trasy dodają moduły `trasy/*` funkcją `dodaj(app, kt)` (D111).
 - Trasy API muszą być zarejestrowane przed `app.mount("/", StaticFiles(...))` na końcu `utworz`.
 
@@ -17,7 +17,8 @@ Dla osoby, która rozwija kod. Decyzje (Dxx) i ich uzasadnienia są w [PLAN.md](
 |---|---|
 | `app.py` | `utworz()`: tabela źródeł i bramka źródeł wyłączonych (D30), wspólny kontekst `kt`, straż hosta, montowanie `static/`; `main()` (D111) |
 | `trasy/` | trasy API w modułach (D111): `portfel` (stan, mapa, wyszukiwarka, obserwowane), `spolka` (wykres, profil, raporty, kalendarz, zdarzenia, projekcje, fundamenty, konkurencja, rekomendacje GPW), `jakosc` (kontrola jakości, właściciele), `wiadomosci`, `ai_spolki` (wydarzenia, streszczenia, podsumowania, analiza), `zrodla` (baza źródeł, portale, pokrycie), `ustawienia`; `wspolne` – stałe i funkcje bez stanu. Funkcje potrzebne innym modułom w kontekście `kt` (`kt.wiadomosci`, `kt.raporty`…) |
-| `dziennik.py` | dziennik błędów `dane/dziennik.log` i przechwycenie nieobsłużonych wyjątków, także w wątkach (D130) |
+| `dziennik.py` | dziennik `dane/dziennik.log`: `zapisz` – błąd (D130), `wpis` – zdarzenie w pracy aplikacji (D135); przechwycenie nieobsłużonych wyjątków, także w wątkach |
+| `terminal.py` | okna terminala czytające dziennik (D135): `monitoring` przy starcie i z Ustawień (D137), `logi` z Ustawień; osobny proces, który dziennika nie zmienia |
 | `zadania.py` | `Zadania` – zadania w tle według klucza: jedno naraz, wątek, błąd z czasem (D111) |
 | `pamiec.py` | `Pamiec` – pamięć wyników z ważnością i regułą `trzymaj` (D111) |
 | `portfel.py` | wyciąg XTB: najnowszy `*.xlsx`, arkusz Open Positions, pozycje STOCK/ETF (D2) i liczba akcji z kolumny Volume (D70); plik tylko czytany |
@@ -77,7 +78,7 @@ Dla osoby, która rozwija kod. Decyzje (Dxx) i ich uzasadnienia są w [PLAN.md](
 | `obserwowane.json`, `przegladane.json` | spółki spoza portfela: obserwowane (D23) i 10 ostatnio otwartych z wyszukiwarki (D97); uszkodzone przeglądane zaczynają się od pustej listy, uszkodzone obserwowane dają `blad_obserwowanych` w `/api/stan` i HTTP 409 przy zapisie |
 | `branze_spolek.json`, `tematy_spolek.json` | branże i tematy spółek; prywatne, bo zawierają spółki z wyciągu. Wpis ręczny – lista sekcji, automatyczny – `{branze, auto: "Yahoo: Sektor / Branża", data}`, z zapasu (D106) `auto: "Damodaran: Branża"`. Start aplikacji zamienia sekcje z `branzowe.POLACZONE` na nowe w pliku i w bazie (D88). Odczyt i zapis tylko przez `branzowe.wczytaj_mape` i `zapisz_mape` |
 | `nazwy_lokalne.json` | nazwy spółek z Wikidata (D120), także potoczna nazwa angielska pod kluczem `en` (D125): `{ticker: {nazwy: {język: [...]}, data}}`; prywatne jak wyżej, wpis można poprawić ręcznie; pusty jest sprawdzany ponownie po 30 dniach |
-| `dziennik.log` | błędy: czas, wersja, typ wyjątku i miejsce w kodzie, bez treści wyjątku; najwyżej 2 × 1 MB (D130) |
+| `dziennik.log` | praca aplikacji z czasem trwania (D135) i błędy: czas, wersja, typ wyjątku i miejsce w kodzie, bez treści wyjątku (D130); bez spółek i adresów zapytań; najwyżej 2 × 1 MB |
 | `claude/` | pusty folder roboczy `claude -p` i `codex exec` |
 | `raporty/` | raporty analiz D48 |
 | `okno/` | profil WebView2 |
@@ -92,9 +93,11 @@ Wykres: 60 s (świece dzienne 15 min) · profil: 15 min · wiadomości i raporty
 ## 6. Bezpieczeństwo (zasady z CLAUDE.md w kodzie)
 
 - **Straż hosta** (`straz_hosta`): Host spoza `127.0.0.1/localhost:port` → 400; obcy `Origin` albo `Sec-Fetch-Site: cross-site/same-site` → 403; każda zmiana stanu wymaga nagłówka `X-Skaner: 1`.
+- **Strony z obcych adresów** (D136, `wiadomosci.nowy_klient`): połączenie tylko ze sprawdzonym, publicznym adresem IP, także po przekierowaniu; najwyżej 10 MB na stronę po rozpakowaniu (`MAX_STRONY`). Ten klient pomija serwer proxy z ustawień systemu.
+- **Nagłówki odpowiedzi** (D136): `Content-Security-Policy` (`app.CSP`, skrypty tylko z plików aplikacji) i `X-Content-Type-Options: nosniff`. Bez CSP są tylko makiety, bo mają skrypty w treści strony.
 - **Treść z sieci to dane:** w interfejsie tylko `textContent`, linki wyłącznie `http(s)`; w raporcie `html.escape` i CSP; w AI wejście jako JSON, polecenie tylko w prompcie systemowym.
 - **Klucze:** DPAPI (klucz konta Windows), nigdy w odpowiedzi API ani w komunikacie błędu; błędy sieci pokazują typ wyjątku, nie treść (adres mógłby zawierać klucz).
-- **`claude -p`:** `--tools WebSearch,WebFetch`, `--setting-sources project` w pustym folderze, `disableAllHooks`, `--strict-mcp-config` bez konektorów, `--no-session-persistence`.
+- **`claude -p`:** `--tools WebSearch,WebFetch`, `--setting-sources project` w pustym folderze, `ai.IZOLACJA` (bez hooków, `CLAUDE.md` i pamięci Claude Code, D136), `--strict-mcp-config` bez konektorów, `--no-session-persistence`.
 - **`codex exec`** (D105): sandbox `read-only`, `approval_policy=never`, bez konfiguracji użytkownika; wyłączone powłoka, podgląd plików, przeglądarka, konektory, wtyczki, hooki i podagenci (`WYLACZONE_CODEX`, `USTAWIENIA_CODEX`). Z sieci tylko wyszukiwarka OpenAI. Narzędzie `apply_patch` zostaje na liście, ale zapis blokuje sandbox; może najwyżej sprawdzić, czy podany wiersz jest w podanym pliku. Wymagane logowanie planem ChatGPT; `CODEX_API_KEY` nie trafia do procesu. Po aktualizacji Codex CLI uruchom `narzedzia/p23_codex.py` (bez zużycia planu), bo nazwy funkcji się zmieniają.
 - **Źródła:** robots.txt i blokady robotów są przestrzegane (D35); serwisy płatne i Seeking Alpha pomijane w analizie treści.
 
@@ -116,7 +119,7 @@ Wszystkie testy są w osobnym folderze `../Skaner-testy`, poza tym repozytorium 
 
   Przy wątpliwości decyduje użytkownik. Po scaleniu tag `vX.YY`.
 - **Nowy przycisk zmieniający stan:** `wykonaj(opis, adres, dane)` z `wspolne.js`; powód niepowodzenia trafia na pasek błędu (D130).
-- **Nowe źródło danych:** moduł w `zrodla/`, parametr w `utworz`, bramka `brama(...)` z id z `ustawienia.ZRODLA`, wiersz w `ZRODLA` (sekcja „Źródła danych” w Ustawieniach), dymek w `opisy.js`, wiersz w README (konta i klucze).
+- **Nowe źródło danych:** moduł w `zrodla/`, parametr w `utworz`, nazwa do dziennika w `OPISY_FUNKCJI`, bramka `brama(...)` z id z `ustawienia.ZRODLA`, wiersz w `ZRODLA` (sekcja „Źródła danych” w Ustawieniach), dymek w `opisy.js`, wiersz w README (konta i klucze).
 - **Nowy model AI:** pomiar, decyzja w rejestrze, zmiana stałych w `ai.py` (`MODEL_OCENY`, `MODEL_PORTALI`, `MODEL_WYDARZEN`, `MODEL_RAPORTOW`, `MODEL_PODSUMOWAN`, `MODELE`); interfejs bierze nazwy z `ai.MODELE`.
 - **Nowy serwis branżowy:** `zrodla/branzowe.py` (lista startowa, sekcja po podziale D102) – migracja w `Baza.uzupelnij_serwisy` doda go przy starcie.
 - **Zmiana wyglądu:** najpierw makieta w `static/makieta_*.html` do akceptacji użytkownika.

@@ -44,11 +44,17 @@ class Odswiezacz:
                     symbole[y] = t
                 else:
                     self.baza.zapisz(t, yahoo.ZRODLO, None, "brak symbolu w Yahoo (mapowanie.json)")
+            od, udane = time.monotonic(), 0
+            if symbole:
+                dziennik.wpis("KURSY", f"odświeżanie, symbole: {len(symbole)}")
             for y, wynik in self.pobierz(list(symbole)).items():
+                udane += bool(wynik) and not isinstance(wynik, Exception)
                 if isinstance(wynik, Exception):
                     self.baza.zapisz(symbole[y], yahoo.ZRODLO, None, opis_kursu(wynik))
                 else:
                     self.baza.zapisz(symbole[y], yahoo.ZRODLO, wynik, None if wynik else "Yahoo nie podało ceny")
+            if symbole:
+                dziennik.wpis("KURSY", f"gotowe: {udane} z {len(symbole)}", od)
             self.ostatnie = time.time()
             if not tylko_w_sesji:
                 self.ostatnie_pelne = self.ostatnie
@@ -138,7 +144,7 @@ class KontrolaZrodel:
     def kontroluj(self, teraz: int | None = None) -> int:
         """Sprawdza serwisy, którym minął tydzień od kontroli; zwraca ich liczbę."""
         teraz = teraz or int(time.time())
-        ile = 0
+        ile, od = 0, time.monotonic()
         if "portale" in ustawienia.wylaczone():  # D30: wyłączone źródło nie jest odpytywane
             return 0
         for s in self.baza.serwisy():
@@ -160,6 +166,8 @@ class KontrolaZrodel:
             self.baza.zapisz_kontrole(s["id"], teraz, blad, nieudane, ostatni, archiwum)
             ile += 1
         self.ostatnia = int(time.time())
+        if ile:
+            dziennik.wpis("ŹRÓDŁO", f"kontrola bazy źródeł, serwisy: {ile}", od)
         return ile
 
     def _petla(self) -> None:

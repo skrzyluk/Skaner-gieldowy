@@ -24,7 +24,7 @@ import httpx
 
 from narzedzia.p19_portale_us_eu import DANE, main
 from zrodla import tresc
-from zrodla.wiadomosci import PRZEGLADARKA, tylko_publiczne
+from zrodla.wiadomosci import PRZEGLADARKA, nowy_klient
 
 # sekcja -> [(serwis, strona, kanał RSS albo None = autodiscovery, język: DE / FR / IT / ES)]
 KANDYDACI = {
@@ -407,7 +407,7 @@ def przechodzace() -> list[dict]:
 
 
 def czytelnosc(portal: dict, ile: int = 3) -> dict:
-    with httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]}) as k:
+    with nowy_klient() as k:
         try:
             wpisy = feedparser.parse(k.get(portal["kanal"]).content).entries[:ile]
         except httpx.HTTPError as e:

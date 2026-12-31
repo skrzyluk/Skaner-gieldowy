@@ -22,9 +22,12 @@ class Zadania:
         return True
 
     def _pracuj(self, klucz, funkcja, args) -> None:
+        od = time.monotonic()
+        dziennik.wpis("ZADANIE", f"{self.nazwa}: start")
         try:
             funkcja(*args)
             self._bledy.pop(klucz, None)
+            dziennik.wpis("ZADANIE", f"{self.nazwa}: gotowe", od)
         except Exception as e:  # noqa: BLE001 - jawny stan w interfejsie; wcześniejszy wynik zostaje
             self._bledy[klucz] = (self._opis(e), time.time())
             dziennik.zapisz(f"Zadanie {self.nazwa}", e)

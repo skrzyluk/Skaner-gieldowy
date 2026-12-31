@@ -8,6 +8,7 @@ Lokalna aplikacja (Windows 11), która pokazuje aktualne kursy, wiadomości i ra
 - Brakuje dostępu albo trzeba podjąć decyzję – zapytaj przed dalszą pracą, nie zgaduj.
 - Każde odstępstwo od planu to nowa decyzja w rejestrze (D11, D12…) z datą i źródłem; czeka na akceptację.
 - Etapy kończą się kryterium z planu i wpisem „Wynik” w dzienniku etapów. Testy automatyczne uruchamia Claude, test ręczny w oknie aplikacji należy do użytkownika.
+- Każda zmiana aplikacji podnosi `WERSJA` w `app.py`: mała 1.00 → 1.01, duża 1.07 → 2.00 (D134; podział w docs/DOKUMENTACJA_TECHNICZNA.md, rozdział 8).
 - Ryzykowną decyzję poprzedza pomiar (jak P0). Zmianę wyglądu poprzedza makieta zaakceptowana przez użytkownika.
 - Każdy wskaźnik i funkcja w interfejsie ma objaśnienie w dymku (D31, `static/opisy.js`): poziom średniozaawansowany, dla inwestora; bez ikony „?”.
 

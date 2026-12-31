@@ -109,7 +109,12 @@ Wszystkie testy są w osobnym folderze `../Skaner-testy`, poza tym repozytorium 
 
 ## 8. Typowe zmiany
 
-- **Nowa wersja (D129):** podnieś `WERSJA` w `app.py`: poprawki – trzecia liczba, nowa funkcja – druga, zmiana wymagająca działania użytkownika – pierwsza. Po zatwierdzeniu tag `vX.Y.Z`.
+- **Nowa wersja (D129, D134):** podnieś `WERSJA` w `app.py`, raz na pull request:
+  - mała zmiana – liczba po kropce o 1 (1.00 → 1.01): poprawka błędu, zmiana wyglądu, nowy wskaźnik, wykres albo źródło w istniejącym widoku;
+  - duża zmiana – liczba przed kropką o 1 i 00 po kropce (1.07 → 2.00): nowa zakładka albo widok, przebudowa działania aplikacji, zmiana wymagająca działania użytkownika (np. nowa konfiguracja);
+  - bez zmiany numeru – sama dokumentacja, testy albo GitHub Actions.
+
+  Przy wątpliwości decyduje użytkownik. Po scaleniu tag `vX.YY`.
 - **Nowy przycisk zmieniający stan:** `wykonaj(opis, adres, dane)` z `wspolne.js`; powód niepowodzenia trafia na pasek błędu (D130).
 - **Nowe źródło danych:** moduł w `zrodla/`, parametr w `utworz`, bramka `brama(...)` z id z `ustawienia.ZRODLA`, wiersz w `ZRODLA` (sekcja „Źródła danych” w Ustawieniach), dymek w `opisy.js`, wiersz w README (konta i klucze).
 - **Nowy model AI:** pomiar, decyzja w rejestrze, zmiana stałych w `ai.py` (`MODEL_OCENY`, `MODEL_PORTALI`, `MODEL_WYDARZEN`, `MODEL_RAPORTOW`, `MODEL_PODSUMOWAN`, `MODELE`); interfejs bierze nazwy z `ai.MODELE`.

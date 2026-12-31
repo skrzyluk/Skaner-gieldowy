@@ -30,7 +30,7 @@ import trasy.wiadomosci
 import trasy.zrodla
 from trasy.wspolne import bez_nan, bez_ogonkow, do_analizy, poczatek_okresu, stary_kurs, trafienie, zmiana_okresu  # noqa: F401 - app.* w testach i narzędziach
 
-WERSJA = "1.01"  # D129, D134: jedyne miejsce z numerem; zasady podnoszenia w docs/DOKUMENTACJA_TECHNICZNA.md
+WERSJA = "1.02"  # D129, D134: jedyne miejsce z numerem; zasady podnoszenia w docs/DOKUMENTACJA_TECHNICZNA.md
 KATALOG = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = 8010  # CzatAI zajmuje 8000

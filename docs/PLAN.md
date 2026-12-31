@@ -152,6 +152,7 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D136 | Testy Playwright przed scaleniem (rozszerza D131–D133) | `Skaner-testy` to prywatne repozytorium. GitHub Actions pobiera je kluczem tylko do odczytu i uruchamia testy Playwright przy każdym pull requeście. Gałąź `main` jest chroniona: zmiany tylko przez pull request, scalenie po zaliczeniu „kontrola” i „playwright” na aktualnym `main`, bez wyjątku dla właściciela. Publiczne logi pokazują nazwy i wyniki testów, bez ich kodu. Testy interfejsu w układzie Page Object Model | użytkownik 2026-12-31 (okno wyboru: „Prywatne repozytorium”) |
 | D137 | Monitoring z Ustawień (uzupełnia D135) | Przycisk „Otwórz monitoring” obok „Pokaż logi” otwiera okno monitoringu; pokazuje wpisy od chwili otwarcia i zamyka się z aplikacją | użytkownik 2026-12-31 |
 | D138 | Poprawki bezpieczeństwa | Strony z obcych adresów: najwyżej 10 MB na stronę po rozpakowaniu, większa to jawny błąd; połączenie dokładnie z tym adresem IP, który przeszedł kontrolę adresów lokalnych. `claude -p` nie dostaje `CLAUDE.md` ani pamięci Claude Code (pomiar: wcześniej dostawał oba). Strona aplikacji z nagłówkami CSP i `nosniff` | użytkownik 2026-12-31 (limit 10 MB na stronę podany przez użytkownika) |
+| D139 | Limit strony 15 MB (zmienia D138) | Najwyżej 15 MB zamiast 10 MB na stronę z obcego adresu, po rozpakowaniu: kanał TechNode ma 11,7 MB i przy 10 MB się nie wczytywał | użytkownik 2026-12-31 |
 
 ## Architektura
 
@@ -297,6 +298,10 @@ Czeka na użytkownika: testy ręczne w oknie aplikacji (D29 zaakceptowana 2026-1
 Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik); D83 i D84 – test ręczny: wyszukiwarka (polskie spółki, kryptowaluty, waluty), grupy w panelu, strona BTC i EURPLN; D82 – test ręczny: wiadomości spółek z GPW, sekcja „Z portali branżowych” i lista źródeł w Ustawieniach. D80 i D81 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”). D79 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”).
 
 ## Dziennik etapów
+
+### Limit strony 15 MB (2026-12-31, D139)
+
+**Wynik: kanał TechNode (11,7 MB) znowu się wczytuje.** Limit strony z obcego adresu podniesiony z 10 do 15 MB, wersja 1.02. 401 testów bez sieci i 31 testów Playwright przechodzi. Test ręczny w oknie należy do użytkownika.
 
 ### Poprawki bezpieczeństwa (2026-12-31, D138)
 

@@ -55,9 +55,21 @@ def odchron(zapis: str) -> str:
         return ""
 
 
+class BladUstawien(ValueError):
+    """Plik ustawień nieczytelny (np. po zaniku prądu). Nie wolno go zastąpić pustym: są w nim klucze użytkownika."""
+
+
 def wczytaj(folder: Path) -> dict:
     plik = folder / "ustawienia.json"
-    return json.loads(plik.read_text(encoding="utf-8")) if plik.exists() else {}
+    if not plik.exists():
+        return {}
+    try:
+        d = json.loads(plik.read_text(encoding="utf-8"))
+    except ValueError:
+        d = None
+    if not isinstance(d, dict):
+        raise BladUstawien("Plik ustawień jest uszkodzony (dane/ustawienia.json). Napraw go albo usuń i wpisz ustawienia od nowa.")
+    return d
 
 
 def zmien(folder: Path, **zmiany) -> dict:

@@ -27,7 +27,7 @@ function naglowek(poz) {
     const b = przycisk(l === 'obserwowane' ? 'Przestań obserwować' : 'Obserwuj', 'btn');
     b.style.marginTop = '10px';
     b.addEventListener('click', async () => {
-      await wyslij('/api/obserwowane', { ticker: poz.ticker, nazwa: poz.nazwa, kategoria: poz.kategoria, usun: l === 'obserwowane' });
+      await wykonaj('Nie zapisano listy obserwowanych', '/api/obserwowane', { ticker: poz.ticker, nazwa: poz.nazwa, kategoria: poz.kategoria, usun: l === 'obserwowane' });
       pobierz();
     });
     opis.append(el('div', 'pod', l === 'obserwowane' ? 'Spoza portfela · na liście Obserwowane' : 'Spoza portfela · na liście Przeglądane'), b);
@@ -828,7 +828,7 @@ async function wczytajKonkurencje(s) {
     const b = przycisk(x.nazwa || x.ticker || x.symbol, 'lnk');
     if (x.ticker === s.ticker || !x.ticker) b.disabled = true;
     else b.addEventListener('click', async () => {
-      await wyslij('/api/otworz', { ticker: x.ticker, nazwa: x.nazwa || x.symbol, kategoria: 'STOCK' });
+      if (!await wykonaj('Nie otwarto spółki', '/api/otworz', { ticker: x.ticker, nazwa: x.nazwa || x.symbol, kategoria: 'STOCK' })) return;
       location.hash = encodeURIComponent(x.ticker);
       pobierz();
     });

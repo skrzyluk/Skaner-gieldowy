@@ -5,6 +5,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
+import dziennik
 import gieldy
 import tickery
 import ustawienia
@@ -69,7 +70,7 @@ class Odswiezacz:
             try:
                 self.odswiez(tylko_w_sesji=not pelne)
             except Exception as e:  # noqa: BLE001 - np. brak wyciągu; pętla ma żyć dalej
-                print(f"Odświeżanie kursów nie powiodło się: {e}")
+                dziennik.zapisz("Odświeżanie kursów", e)
             try:
                 odstep = self._odstep()
             except Exception:  # noqa: BLE001 - bez portfela nie wiemy, które giełdy; czekamy dłużej
@@ -132,7 +133,7 @@ class KontrolaZrodel:
         try:
             self.uzupelnij_opisy()
         except Exception as e:  # noqa: BLE001 - brak opisu to jawny stan „–”, nie awaria
-            print(f"Opisy bazy źródeł nie powiodły się: {type(e).__name__}")
+            dziennik.zapisz("Opisy bazy źródeł", e)
 
     def kontroluj(self, teraz: int | None = None) -> int:
         """Sprawdza serwisy, którym minął tydzień od kontroli; zwraca ich liczbę."""
@@ -167,7 +168,7 @@ class KontrolaZrodel:
             try:
                 self.kontroluj()
             except Exception as e:  # noqa: BLE001 - pętla ma żyć dalej
-                print(f"Kontrola bazy źródeł nie powiodła się: {e}")
+                dziennik.zapisz("Kontrola bazy źródeł", e)
             self._opisz_bezpiecznie()
             time.sleep(6 * 3600)
 

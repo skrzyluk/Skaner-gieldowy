@@ -62,4 +62,25 @@ function lista(ticker) {
   return stan.przegladane.some(p => p.ticker === ticker) ? 'przegladane' : 'portfel';
 }
 
+// D130: pasek błędu nad treścią, wspólny dla wszystkich widoków; zostaje do zamknięcia
+const pasekBledu = document.getElementById('pasek-bledu');
+function pokazBlad(tekst) {
+  pasekBledu.querySelector('span').textContent = tekst;
+  pasekBledu.hidden = false;
+}
+pasekBledu.querySelector('button').addEventListener('click', () => { pasekBledu.hidden = true; });
+// e.error puste: ostrzeżenie przeglądarki (np. ResizeObserver), nie błąd skryptu
+addEventListener('error', (e) => { if (e.error) pokazBlad(`Błąd w oknie aplikacji: ${e.error.message}`); });
+addEventListener('unhandledrejection', (e) => pokazBlad(`Błąd w oknie aplikacji: ${e.reason?.message || e.reason}`));
+
 const wyslij = (adres, dane) => fetch(adres, { method: 'POST', headers: { 'X-Skaner': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(dane ?? {}) });
+
+// akcja przycisku bez własnego miejsca na błąd: powód trafia na pasek błędu; true = wykonana
+async function wykonaj(co, adres, dane) {
+  try {
+    const odp = await wyslij(adres, dane);
+    if (odp.ok) return true;
+    pokazBlad(`${co}: ${(await odp.json().catch(() => ({}))).detail || `HTTP ${odp.status}`}`);
+  } catch (e) { pokazBlad(`${co}: brak połączenia z serwerem Skanera (${e.message}).`); }
+  return false;
+}

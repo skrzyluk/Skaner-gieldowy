@@ -37,7 +37,6 @@ Wymagania: Windows 11, [uv](https://docs.astral.sh/uv/).
 ```
 uv venv --python 3.12 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
-.venv\Scripts\python.exe -m pytest -m "not siec"
 ```
 
 ## Konta i klucze na nowym komputerze
@@ -63,6 +62,8 @@ Klucze nie trafiają do czatu, kodu ani repozytorium. W Ustawieniach są szyfrow
 2. W menu „Ustawienia” wskaż folder z wyciągami XTB, wpisz klucze API i adres dla SEC.
 
 Serwer działa tylko na `http://127.0.0.1:8010/`.
+
+Numer wersji jest na dole panelu bocznego. Błędy aplikacji zapisuje `dane/dziennik.log`.
 
 ## Dokumentacja
 

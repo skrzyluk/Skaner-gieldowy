@@ -135,13 +135,15 @@ function rysujGlowna() {
 function rysuj() { rysujZegary(); rysujListe(); rysujGlowna(); }
 
 async function pobierz() {
-  try {
-    const odp = await fetch('/api/stan');
-    if (!odp.ok) throw new Error(`HTTP ${odp.status}`);
-    stan = await odp.json();
-    window.MODELE = stan.modele;  // nazwy modeli AI do dymków (dymki.js)
-    rysuj();
-  } catch (e) {
-    document.getElementById('odswiezenie').textContent = `Brak połączenia z serwerem Skanera (${e.message}).`;
+  let d;
+  try { d = await pobierzJSON('/api/stan'); } catch (e) {
+    const opis = e instanceof TypeError ? `Brak połączenia z serwerem Skanera (${e.message}).` : e.message;  // TypeError: fetch bez odpowiedzi
+    document.getElementById('odswiezenie').textContent = opis;
+    if (!stan) document.getElementById('glowna').replaceChildren(el('p', 'kom blad', opis));  // zamiast „Wczytywanie portfela…” bez końca
+    return;
   }
+  stan = d;
+  window.MODELE = stan.modele;  // nazwy modeli AI do dymków (dymki.js)
+  document.getElementById('wersja').textContent = `Wersja ${stan.wersja}`;
+  rysuj();  // poza try: błąd rysowania to nie brak połączenia (pasek błędu, D130)
 }

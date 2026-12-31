@@ -8,7 +8,7 @@ Dla osoby, która rozwija kod. Decyzje (Dxx) i ich uzasadnienia są w [PLAN.md](
 
 - `Skaner giełdowy.exe` (D103) albo `start.bat` → `app.py main()`: serwer FastAPI (uvicorn) tylko na `127.0.0.1:8010` i okno WebView2 (`okno.py`, pywebview). Gdy port jest zajęty, otwiera istniejącą instancję w przeglądarce.
 - `Skaner giełdowy.exe` to program startowy z `narzedzia/uruchom.cs`: uruchamia `.venv\Scripts\python.exe app.py` bez konsoli, czeka na koniec i przy kodzie innym niż 0 pokazuje ostatnie wiersze błędu. Argumenty przekazuje dalej (`--port`, `--przegladarka`). Po zmianie `uruchom.cs` albo `static/ikona.ico`: `.venv\Scripts\python.exe narzedzia\zbuduj_exe.py`; zmiany w kodzie Pythona budowania nie wymagają.
-- `app.utworz(folder_danych, port, …)` składa aplikację. Wszystkie źródła danych i funkcje AI są parametrami z domyślnymi wartościami: testy podstawiają atrapy (`tests/test_app.py`). Bramka D30: `app.ZRODLA_FUNKCJI` przypisuje parametr do źródła z Ustawień (albo reguły od argumentów), `app.BEZ_BRAMKI` wymienia parametry bez bramki z powodem; nowy parametr musi trafić do jednej z tabel (`test_kazda_funkcja_ma_bramke`). Trasy dodają moduły `trasy/*` funkcją `dodaj(app, kt)` (D111).
+- `app.utworz(folder_danych, port, …)` składa aplikację. Wszystkie źródła danych i funkcje AI są parametrami z domyślnymi wartościami: testy podstawiają atrapy (`Skaner-testy/tests/test_app.py`). Bramka D30: `app.ZRODLA_FUNKCJI` przypisuje parametr do źródła z Ustawień (albo reguły od argumentów), `app.BEZ_BRAMKI` wymienia parametry bez bramki z powodem; nowy parametr musi trafić do jednej z tabel (`test_kazda_funkcja_ma_bramke`). Trasy dodają moduły `trasy/*` funkcją `dodaj(app, kt)` (D111).
 - Trasy API muszą być zarejestrowane przed `app.mount("/", StaticFiles(...))` na końcu `utworz`.
 
 ## 2. Mapa modułów
@@ -17,6 +17,7 @@ Dla osoby, która rozwija kod. Decyzje (Dxx) i ich uzasadnienia są w [PLAN.md](
 |---|---|
 | `app.py` | `utworz()`: tabela źródeł i bramka źródeł wyłączonych (D30), wspólny kontekst `kt`, straż hosta, montowanie `static/`; `main()` (D111) |
 | `trasy/` | trasy API w modułach (D111): `portfel` (stan, mapa, wyszukiwarka, obserwowane), `spolka` (wykres, profil, raporty, kalendarz, zdarzenia, projekcje, fundamenty, konkurencja, rekomendacje GPW), `jakosc` (kontrola jakości, właściciele), `wiadomosci`, `ai_spolki` (wydarzenia, streszczenia, podsumowania, analiza), `zrodla` (baza źródeł, portale, pokrycie), `ustawienia`; `wspolne` – stałe i funkcje bez stanu. Funkcje potrzebne innym modułom w kontekście `kt` (`kt.wiadomosci`, `kt.raporty`…) |
+| `dziennik.py` | dziennik błędów `dane/dziennik.log` i przechwycenie nieobsłużonych wyjątków, także w wątkach (D130) |
 | `zadania.py` | `Zadania` – zadania w tle według klucza: jedno naraz, wątek, błąd z czasem (D111) |
 | `pamiec.py` | `Pamiec` – pamięć wyników z ważnością i regułą `trzymaj` (D111) |
 | `portfel.py` | wyciąg XTB: najnowszy `*.xlsx`, arkusz Open Positions, pozycje STOCK/ETF (D2) i liczba akcji z kolumny Volume (D70); plik tylko czytany |
@@ -76,6 +77,7 @@ Dla osoby, która rozwija kod. Decyzje (Dxx) i ich uzasadnienia są w [PLAN.md](
 | `obserwowane.json`, `przegladane.json` | spółki spoza portfela: obserwowane (D23) i 10 ostatnio otwartych z wyszukiwarki (D97); uszkodzone przeglądane zaczynają się od pustej listy, uszkodzone obserwowane dają `blad_obserwowanych` w `/api/stan` i HTTP 409 przy zapisie |
 | `branze_spolek.json`, `tematy_spolek.json` | branże i tematy spółek; prywatne, bo zawierają spółki z wyciągu. Wpis ręczny – lista sekcji, automatyczny – `{branze, auto: "Yahoo: Sektor / Branża", data}`, z zapasu (D106) `auto: "Damodaran: Branża"`. Start aplikacji zamienia sekcje z `branzowe.POLACZONE` na nowe w pliku i w bazie (D88). Odczyt i zapis tylko przez `branzowe.wczytaj_mape` i `zapisz_mape` |
 | `nazwy_lokalne.json` | nazwy spółek z Wikidata (D120), także potoczna nazwa angielska pod kluczem `en` (D125): `{ticker: {nazwy: {język: [...]}, data}}`; prywatne jak wyżej, wpis można poprawić ręcznie; pusty jest sprawdzany ponownie po 30 dniach |
+| `dziennik.log` | błędy: czas, wersja, typ wyjątku i miejsce w kodzie, bez treści wyjątku; najwyżej 2 × 1 MB (D130) |
 | `claude/` | pusty folder roboczy `claude -p` i `codex exec` |
 | `raporty/` | raporty analiz D48 |
 | `okno/` | profil WebView2 |
@@ -98,12 +100,17 @@ Wykres: 60 s (świece dzienne 15 min) · profil: 15 min · wiadomości i raporty
 
 ## 7. Testy
 
-- `.venv\Scripts\python.exe -m pytest -m "not siec"` – bez internetu: parser wyciągu na syntetycznym XLSX, API z atrapami źródeł i AI, straż hosta, DPAPI, deduplikacja, raport.
-- `-m siec` – po jednym symbolu z każdej giełdy przez prawdziwe źródła (wymaga kluczy).
-- Interfejs (`static/js/`) nie ma testów automatycznych; zmiany sprawdzane zrzutem ekranu bez okna (serwer testowy na innym porcie niż 8010) i testem ręcznym użytkownika.
+Wszystkie testy są w osobnym folderze `../Skaner-testy`, poza tym repozytorium (D132); polecenia uruchamia się tam.
+
+- `npm run test:python` (pytest) – bez internetu: parser wyciągu na syntetycznym XLSX, API z atrapami źródeł i AI, straż hosta, DPAPI, deduplikacja, raport.
+- pytest z `-m siec` – po jednym symbolu z każdej giełdy przez prawdziwe źródła (wymaga kluczy).
+- Interfejs (`static/js/`): testy Playwright (D131), `npm test`. Do tego test ręczny użytkownika.
+- GitHub Actions (`.github/workflows/kontrola.yml`, D133) sprawdza bez testów: instalację zależności, składnię Pythona i JavaScriptu oraz start aplikacji z pustymi danymi.
 
 ## 8. Typowe zmiany
 
+- **Nowa wersja (D129):** podnieś `WERSJA` w `app.py`: poprawki – trzecia liczba, nowa funkcja – druga, zmiana wymagająca działania użytkownika – pierwsza. Po zatwierdzeniu tag `vX.Y.Z`.
+- **Nowy przycisk zmieniający stan:** `wykonaj(opis, adres, dane)` z `wspolne.js`; powód niepowodzenia trafia na pasek błędu (D130).
 - **Nowe źródło danych:** moduł w `zrodla/`, parametr w `utworz`, bramka `brama(...)` z id z `ustawienia.ZRODLA`, wiersz w `ZRODLA` (sekcja „Źródła danych” w Ustawieniach), dymek w `opisy.js`, wiersz w README (konta i klucze).
 - **Nowy model AI:** pomiar, decyzja w rejestrze, zmiana stałych w `ai.py` (`MODEL_OCENY`, `MODEL_PORTALI`, `MODEL_WYDARZEN`, `MODEL_RAPORTOW`, `MODEL_PODSUMOWAN`, `MODELE`); interfejs bierze nazwy z `ai.MODELE`.
 - **Nowy serwis branżowy:** `zrodla/branzowe.py` (lista startowa, sekcja po podziale D102) – migracja w `Baza.uzupelnij_serwisy` doda go przy starcie.

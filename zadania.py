@@ -2,6 +2,8 @@
 import threading
 import time
 
+import dziennik
+
 
 class Zadania:
     def __init__(self, nazwa: str, opis_bledu=lambda e: type(e).__name__):
@@ -25,6 +27,7 @@ class Zadania:
             self._bledy.pop(klucz, None)
         except Exception as e:  # noqa: BLE001 - jawny stan w interfejsie; wcześniejszy wynik zostaje
             self._bledy[klucz] = (self._opis(e), time.time())
+            dziennik.zapisz(f"Zadanie {self.nazwa}", e)
         finally:
             with self._blokada:
                 self._w_toku.pop(klucz, None)

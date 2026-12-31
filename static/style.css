@@ -46,6 +46,7 @@ svg.ik { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-wid
 .menu { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid color-mix(in srgb, var(--zloto-farba) 40%, transparent); padding-top: 12px; }
 .menu a { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: var(--promien); color: var(--farba-tekst); text-decoration: none; font-weight: 500; font-size: 14px; }
 .menu a:hover { background: var(--farba-hover); }
+.menu .wersja { padding: 6px 10px 0; font-size: 12px; color: var(--farba-tekst); }  /* D129 */
 
 /* Obszar roboczy */
 .praca { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
@@ -166,6 +167,8 @@ dialog#okno-szukaj::backdrop { background: rgba(8, 10, 9, .7); }
 .wyciag { font-size: 12px; color: var(--farba-tekst-2); padding: 0 10px; }
 .kom { padding: 8px 12px; border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); color: var(--tekst-2); font-size: 14px; margin-top: 12px; max-width: 70ch; }
 .kom.blad { border-color: var(--uwaga); color: var(--uwaga); background: var(--uwaga-tlo); }
+.pasek-bledu { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px 20px 0; max-width: none; }  /* D130 */
+.pasek-bledu[hidden] { display: none; }
 .odswiez { border: 1px solid var(--krawedz); background: none; border-radius: var(--promien); padding: 2px 9px; cursor: pointer; color: var(--tekst-2); font-size: 13px; }
 .odswiez:hover { border-color: var(--krawedz-mocna); color: var(--tekst); }
 .odswiez[disabled] { cursor: default; opacity: .7; }

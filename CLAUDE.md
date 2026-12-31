@@ -32,7 +32,7 @@ Lokalna aplikacja (Windows 11), która pokazuje aktualne kursy, wiadomości i ra
 ## Polecenia
 
 ```
-# testy: osobny folder ..\Skaner-testy, nigdy w tym repozytorium (D132); polecenia uruchamiane w tamtym folderze
+# testy: osobny folder ..\Skaner-testy (prywatne repozytorium), nigdy w tym repozytorium (D132, D136); zmiana testów = gałąź o nazwie gałęzi aplikacji; Page Objects; polecenia uruchamiane w tamtym folderze
 npm run test:python                                 # pytest bez internetu
 npm test                                            # interfejs (Playwright, bez internetu)
 & "..\Skaner giełdowy\.venv\Scripts\python.exe" -m pytest -m siec   # testy źródeł (internet, klucze)

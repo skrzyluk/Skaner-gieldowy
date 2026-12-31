@@ -147,6 +147,7 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D131 | Testy interfejsu w Playwright | Osobny folder `Skaner-testy` obok aplikacji (poza tym repozytorium): prawdziwy serwer z atrapami źródeł, bez internetu, AI i danych użytkownika | użytkownik 2026-12-31 |
 | D132 | Wszystkie testy poza repozytorium | Testy Pythona (`tests/`, `pytest.ini`, pakiet pytest) przeniesione do `Skaner-testy` obok testów Playwright; obszar testów nie trafia na GitHub. Nazwy `tests/…` we wcześniejszych wpisach dziennika oznaczają teraz `Skaner-testy/tests/…` | użytkownik 2026-12-31 |
 | D133 | GitHub Actions | Kontrola przy każdym push i pull requeście: instalacja zależności, składnia Pythona i JavaScriptu, start aplikacji z pustymi danymi. Bez testów (D132), kluczy i zapytań do źródeł | użytkownik 2026-12-31; zakres do akceptacji |
+| D134 | Numer wersji X.YY (zmienia D129) | Mała zmiana podnosi liczbę po kropce (1.00 → 1.01), duża liczbę przed kropką i zeruje drugą (1.07 → 2.00). Dotychczasowe 1.0.0 to teraz 1.00. Co jest małą, a co dużą zmianą: DOKUMENTACJA_TECHNICZNA, rozdział 8 | użytkownik 2026-12-31 (format i podział zaakceptowane) |
 
 ## Architektura
 

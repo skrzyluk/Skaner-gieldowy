@@ -93,11 +93,11 @@ Wykres: 60 s (świece dzienne 15 min) · profil: 15 min · wiadomości i raporty
 ## 6. Bezpieczeństwo (zasady z CLAUDE.md w kodzie)
 
 - **Straż hosta** (`straz_hosta`): Host spoza `127.0.0.1/localhost:port` → 400; obcy `Origin` albo `Sec-Fetch-Site: cross-site/same-site` → 403; każda zmiana stanu wymaga nagłówka `X-Skaner: 1`.
-- **Strony z obcych adresów** (D136, `wiadomosci.nowy_klient`): połączenie tylko ze sprawdzonym, publicznym adresem IP, także po przekierowaniu; najwyżej 10 MB na stronę po rozpakowaniu (`MAX_STRONY`). Ten klient pomija serwer proxy z ustawień systemu.
-- **Nagłówki odpowiedzi** (D136): `Content-Security-Policy` (`app.CSP`, skrypty tylko z plików aplikacji) i `X-Content-Type-Options: nosniff`. Bez CSP są tylko makiety, bo mają skrypty w treści strony.
+- **Strony z obcych adresów** (D138, `wiadomosci.nowy_klient`): połączenie tylko ze sprawdzonym, publicznym adresem IP, także po przekierowaniu; najwyżej 10 MB na stronę po rozpakowaniu (`MAX_STRONY`). Ten klient pomija serwer proxy z ustawień systemu.
+- **Nagłówki odpowiedzi** (D138): `Content-Security-Policy` (`app.CSP`, skrypty tylko z plików aplikacji) i `X-Content-Type-Options: nosniff`. Bez CSP są tylko makiety, bo mają skrypty w treści strony.
 - **Treść z sieci to dane:** w interfejsie tylko `textContent`, linki wyłącznie `http(s)`; w raporcie `html.escape` i CSP; w AI wejście jako JSON, polecenie tylko w prompcie systemowym.
 - **Klucze:** DPAPI (klucz konta Windows), nigdy w odpowiedzi API ani w komunikacie błędu; błędy sieci pokazują typ wyjątku, nie treść (adres mógłby zawierać klucz).
-- **`claude -p`:** `--tools WebSearch,WebFetch`, `--setting-sources project` w pustym folderze, `ai.IZOLACJA` (bez hooków, `CLAUDE.md` i pamięci Claude Code, D136), `--strict-mcp-config` bez konektorów, `--no-session-persistence`.
+- **`claude -p`:** `--tools WebSearch,WebFetch`, `--setting-sources project` w pustym folderze, `ai.IZOLACJA` (bez hooków, `CLAUDE.md` i pamięci Claude Code, D138), `--strict-mcp-config` bez konektorów, `--no-session-persistence`.
 - **`codex exec`** (D105): sandbox `read-only`, `approval_policy=never`, bez konfiguracji użytkownika; wyłączone powłoka, podgląd plików, przeglądarka, konektory, wtyczki, hooki i podagenci (`WYLACZONE_CODEX`, `USTAWIENIA_CODEX`). Z sieci tylko wyszukiwarka OpenAI. Narzędzie `apply_patch` zostaje na liście, ale zapis blokuje sandbox; może najwyżej sprawdzić, czy podany wiersz jest w podanym pliku. Wymagane logowanie planem ChatGPT; `CODEX_API_KEY` nie trafia do procesu. Po aktualizacji Codex CLI uruchom `narzedzia/p23_codex.py` (bez zużycia planu), bo nazwy funkcji się zmieniają.
 - **Źródła:** robots.txt i blokady robotów są przestrzegane (D35); serwisy płatne i Seeking Alpha pomijane w analizie treści.
 
@@ -108,7 +108,8 @@ Wszystkie testy są w osobnym folderze `../Skaner-testy`, poza tym repozytorium 
 - `npm run test:python` (pytest) – bez internetu: parser wyciągu na syntetycznym XLSX, API z atrapami źródeł i AI, straż hosta, DPAPI, deduplikacja, raport.
 - pytest z `-m siec` – po jednym symbolu z każdej giełdy przez prawdziwe źródła (wymaga kluczy).
 - Interfejs (`static/js/`): testy Playwright (D131), `npm test`. Do tego test ręczny użytkownika.
-- GitHub Actions (`.github/workflows/kontrola.yml`, D133) sprawdza bez testów: instalację zależności, składnię Pythona i JavaScriptu oraz start aplikacji z pustymi danymi.
+- GitHub Actions (`.github/workflows/kontrola.yml`): zadanie `kontrola` (D133) – instalacja zależności, składnia Pythona i JavaScriptu, start aplikacji z pustymi danymi; zadanie `playwright` (D136) – testy interfejsu z prywatnego repozytorium `Skaner-testy`. Oba są wymagane do scalenia.
+- Zmiana aplikacji, która wymaga zmiany testów: gałąź o tej samej nazwie w obu repozytoriach; po scaleniu aplikacji scal też gałąź testów do `main`. Zasady pisania testów: README w `Skaner-testy`.
 
 ## 8. Typowe zmiany
 

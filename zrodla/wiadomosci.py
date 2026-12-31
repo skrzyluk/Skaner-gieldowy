@@ -32,7 +32,7 @@ PRZEGLADARKA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWe
                               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 
 
-MAX_STRONY = 10 * 1024 * 1024  # D136: bajtów jednej odpowiedzi, po rozpakowaniu
+MAX_STRONY = 10 * 1024 * 1024  # D138: bajtów jednej odpowiedzi, po rozpakowaniu
 
 
 class AdresLokalny(httpx.RequestError):
@@ -45,7 +45,7 @@ class ZaDuzaStrona(httpx.RequestError):
 
 class _SiecPubliczna(httpcore.SyncBackend):
     """Połączenia dla adresów z obcej treści (link z kanału, propozycja AI): bez tego komputera i sieci lokalnej, także po
-    przekierowaniu. Łączy się ze sprawdzonym adresem IP, więc druga odpowiedź DNS niczego nie zmienia (D136)."""
+    przekierowaniu. Łączy się ze sprawdzonym adresem IP, więc druga odpowiedź DNS niczego nie zmienia (D138)."""
 
     def connect_tcp(self, host, port, timeout=None, local_address=None, socket_options=None):
         try:

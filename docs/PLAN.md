@@ -149,8 +149,9 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D133 | GitHub Actions | Kontrola przy każdym push i pull requeście: instalacja zależności, składnia Pythona i JavaScriptu, start aplikacji z pustymi danymi. Bez testów (D132), kluczy i zapytań do źródeł | użytkownik 2026-12-31; zakres do akceptacji |
 | D134 | Numer wersji X.YY (zmienia D129) | Mała zmiana podnosi liczbę po kropce (1.00 → 1.01), duża liczbę przed kropką i zeruje drugą (1.07 → 2.00). Dotychczasowe 1.0.0 to teraz 1.00. Co jest małą, a co dużą zmianą: DOKUMENTACJA_TECHNICZNA, rozdział 8 | użytkownik 2026-12-31 (format i podział zaakceptowane) |
 | D135 | Monitoring i logi (rozszerza D130, zmienia D103 w części „bez okna konsoli”) | Razem z aplikacją otwiera się okno terminala z jej pracą na żywo: zapytania do źródeł, odświeżanie kursów, zadania w tle, wywołania AI i błędy, z czasem trwania, bez żądań interfejsu. Te same wpisy trafiają do `dane/dziennik.log` (nadal najwyżej 2 × 1 MB), bez spółek, adresów zapytań i treści wyjątków. Ustawienia, sekcja „Logi aplikacji” na dole, przycisk „Pokaż logi”: cały dziennik w oknie terminala. Zamknięcie monitoringu nie zatrzymuje aplikacji, zamknięcie aplikacji zamyka monitoring; okno logów zostaje do zamknięcia przez użytkownika | użytkownik 2026-12-31 (okno wyboru z podglądem) |
-| D136 | Poprawki bezpieczeństwa | Strony z obcych adresów: najwyżej 10 MB na stronę po rozpakowaniu, większa to jawny błąd; połączenie dokładnie z tym adresem IP, który przeszedł kontrolę adresów lokalnych. `claude -p` nie dostaje `CLAUDE.md` ani pamięci Claude Code (pomiar: wcześniej dostawał oba). Strona aplikacji z nagłówkami CSP i `nosniff` | użytkownik 2026-12-31 (limit 10 MB na stronę podany przez użytkownika) |
+| D136 | Testy Playwright przed scaleniem (rozszerza D131–D133) | `Skaner-testy` to prywatne repozytorium. GitHub Actions pobiera je kluczem tylko do odczytu i uruchamia testy Playwright przy każdym pull requeście. Gałąź `main` jest chroniona: zmiany tylko przez pull request, scalenie po zaliczeniu „kontrola” i „playwright” na aktualnym `main`, bez wyjątku dla właściciela. Publiczne logi pokazują nazwy i wyniki testów, bez ich kodu. Testy interfejsu w układzie Page Object Model | użytkownik 2026-12-31 (okno wyboru: „Prywatne repozytorium”) |
 | D137 | Monitoring z Ustawień (uzupełnia D135) | Przycisk „Otwórz monitoring” obok „Pokaż logi” otwiera okno monitoringu; pokazuje wpisy od chwili otwarcia i zamyka się z aplikacją | użytkownik 2026-12-31 |
+| D138 | Poprawki bezpieczeństwa | Strony z obcych adresów: najwyżej 10 MB na stronę po rozpakowaniu, większa to jawny błąd; połączenie dokładnie z tym adresem IP, który przeszedł kontrolę adresów lokalnych. `claude -p` nie dostaje `CLAUDE.md` ani pamięci Claude Code (pomiar: wcześniej dostawał oba). Strona aplikacji z nagłówkami CSP i `nosniff` | użytkownik 2026-12-31 (limit 10 MB na stronę podany przez użytkownika) |
 
 ## Architektura
 
@@ -297,7 +298,7 @@ Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik
 
 ## Dziennik etapów
 
-### Poprawki bezpieczeństwa (2026-12-31, D136)
+### Poprawki bezpieczeństwa (2026-12-31, D138)
 
 **Wynik: limit 10 MB na stronę, połączenie tylko ze sprawdzonym adresem, `claude -p` bez kontekstu projektu, nagłówki CSP i `nosniff`.** 400 testów bez sieci i 30 testów Playwright przechodzi. Pomiar wszystkich 829 adresów listy startowej: 822 odpowiada, większy niż limit jest tylko kanał TechNode (11,7 MB), więc przestał się wczytywać; decyzja należy do użytkownika. CSP nie narusza żaden widok interfejsu ani most okna WebView2. Test ręczny w oknie należy do użytkownika.
 

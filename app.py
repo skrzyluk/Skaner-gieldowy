@@ -34,7 +34,7 @@ WERSJA = "1.01"  # D129, D134: jedyne miejsce z numerem; zasady podnoszenia w do
 KATALOG = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = 8010  # CzatAI zajmuje 8000
-# D136: skrypty tylko z plików aplikacji; style także z kodu (biblioteka wykresu dodaje własne)
+# D138: skrypty tylko z plików aplikacji; style także z kodu (biblioteka wykresu dodaje własne)
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 TRASY = (trasy.portfel, trasy.spolka, trasy.jakosc, trasy.wiadomosci, trasy.ai_spolki, trasy.zrodla, trasy.ustawienia)
 

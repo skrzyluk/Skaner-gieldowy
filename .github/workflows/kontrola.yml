@@ -1,4 +1,4 @@
-# D133: kontrola bez testów (testy są poza repozytorium, D132), bez kluczy i zapytań do źródeł danych
+# D133: bez kluczy API i zapytań do źródeł danych; testy interfejsu z prywatnego repozytorium (D136)
 name: Kontrola
 
 on:
@@ -44,3 +44,46 @@ jobs:
           assert strona.status_code == 200 and "Skaner" in strona.text
           print("Wersja", app.WERSJA)
           PY
+
+  # D136: testy interfejsu z prywatnego repozytorium; wymagane do scalenia. Kod testów nie trafia do logów (raport-ci.js)
+  playwright:
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: testy
+    env:
+      PYTHONUTF8: "1"
+      SKANER_DIR: ../skaner
+      SKANER_PYTHON: python
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: skaner
+      - uses: actions/checkout@v7
+        with:
+          repository: skrzyluk/Skaner-testy
+          ssh-key: ${{ secrets.TESTY_KLUCZ }}
+          persist-credentials: false
+          fetch-depth: 0
+          path: testy
+      - name: Gałąź testów o nazwie gałęzi aplikacji, inaczej main
+        env:
+          GALAZ: ${{ github.head_ref }}
+        run: |
+          if git rev-parse -q --verify "refs/remotes/origin/$GALAZ" > /dev/null; then git checkout -q --detach "refs/remotes/origin/$GALAZ"; fi
+          git log -1 --format='testy: %h'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: skaner/requirements.txt
+      - name: Zależności
+        run: |
+          pip install -q -r ../skaner/requirements.txt -r requirements.txt
+          npm ci --no-audit --no-fund
+          npx playwright install --only-shell chromium
+      - name: Testy Playwright
+        run: npx playwright test

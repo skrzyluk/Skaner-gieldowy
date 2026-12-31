@@ -105,7 +105,8 @@ Wszystkie testy są w osobnym folderze `../Skaner-testy`, poza tym repozytorium 
 - `npm run test:python` (pytest) – bez internetu: parser wyciągu na syntetycznym XLSX, API z atrapami źródeł i AI, straż hosta, DPAPI, deduplikacja, raport.
 - pytest z `-m siec` – po jednym symbolu z każdej giełdy przez prawdziwe źródła (wymaga kluczy).
 - Interfejs (`static/js/`): testy Playwright (D131), `npm test`. Do tego test ręczny użytkownika.
-- GitHub Actions (`.github/workflows/kontrola.yml`, D133) sprawdza bez testów: instalację zależności, składnię Pythona i JavaScriptu oraz start aplikacji z pustymi danymi.
+- GitHub Actions (`.github/workflows/kontrola.yml`): zadanie `kontrola` (D133) – instalacja zależności, składnia Pythona i JavaScriptu, start aplikacji z pustymi danymi; zadanie `playwright` (D136) – testy interfejsu z prywatnego repozytorium `Skaner-testy`. Oba są wymagane do scalenia.
+- Zmiana aplikacji, która wymaga zmiany testów: gałąź o tej samej nazwie w obu repozytoriach; po scaleniu aplikacji scal też gałąź testów do `main`. Zasady pisania testów: README w `Skaner-testy`.
 
 ## 8. Typowe zmiany
 

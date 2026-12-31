@@ -148,6 +148,7 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D132 | Wszystkie testy poza repozytorium | Testy Pythona (`tests/`, `pytest.ini`, pakiet pytest) przeniesione do `Skaner-testy` obok testów Playwright; obszar testów nie trafia na GitHub. Nazwy `tests/…` we wcześniejszych wpisach dziennika oznaczają teraz `Skaner-testy/tests/…` | użytkownik 2026-12-31 |
 | D133 | GitHub Actions | Kontrola przy każdym push i pull requeście: instalacja zależności, składnia Pythona i JavaScriptu, start aplikacji z pustymi danymi. Bez testów (D132), kluczy i zapytań do źródeł | użytkownik 2026-12-31; zakres do akceptacji |
 | D134 | Numer wersji X.YY (zmienia D129) | Mała zmiana podnosi liczbę po kropce (1.00 → 1.01), duża liczbę przed kropką i zeruje drugą (1.07 → 2.00). Dotychczasowe 1.0.0 to teraz 1.00. Co jest małą, a co dużą zmianą: DOKUMENTACJA_TECHNICZNA, rozdział 8 | użytkownik 2026-12-31 (format i podział zaakceptowane) |
+| D136 | Testy Playwright przed scaleniem (rozszerza D131–D133) | `Skaner-testy` to prywatne repozytorium. GitHub Actions pobiera je kluczem tylko do odczytu i uruchamia testy Playwright przy każdym pull requeście. Gałąź `main` jest chroniona: zmiany tylko przez pull request, scalenie po zaliczeniu „kontrola” i „playwright” na aktualnym `main`, bez wyjątku dla właściciela. Publiczne logi pokazują nazwy i wyniki testów, bez ich kodu. Testy interfejsu w układzie Page Object Model | użytkownik 2026-12-31 (okno wyboru: „Prywatne repozytorium”) |
 
 ## Architektura
 

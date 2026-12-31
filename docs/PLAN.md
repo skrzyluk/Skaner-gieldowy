@@ -148,7 +148,10 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D132 | Wszystkie testy poza repozytorium | Testy Pythona (`tests/`, `pytest.ini`, pakiet pytest) przeniesione do `Skaner-testy` obok testów Playwright; obszar testów nie trafia na GitHub. Nazwy `tests/…` we wcześniejszych wpisach dziennika oznaczają teraz `Skaner-testy/tests/…` | użytkownik 2026-12-31 |
 | D133 | GitHub Actions | Kontrola przy każdym push i pull requeście: instalacja zależności, składnia Pythona i JavaScriptu, start aplikacji z pustymi danymi. Bez testów (D132), kluczy i zapytań do źródeł | użytkownik 2026-12-31; zakres do akceptacji |
 | D134 | Numer wersji X.YY (zmienia D129) | Mała zmiana podnosi liczbę po kropce (1.00 → 1.01), duża liczbę przed kropką i zeruje drugą (1.07 → 2.00). Dotychczasowe 1.0.0 to teraz 1.00. Co jest małą, a co dużą zmianą: DOKUMENTACJA_TECHNICZNA, rozdział 8 | użytkownik 2026-12-31 (format i podział zaakceptowane) |
+| D135 | Monitoring i logi (rozszerza D130, zmienia D103 w części „bez okna konsoli”) | Razem z aplikacją otwiera się okno terminala z jej pracą na żywo: zapytania do źródeł, odświeżanie kursów, zadania w tle, wywołania AI i błędy, z czasem trwania, bez żądań interfejsu. Te same wpisy trafiają do `dane/dziennik.log` (nadal najwyżej 2 × 1 MB), bez spółek, adresów zapytań i treści wyjątków. Ustawienia, sekcja „Logi aplikacji” na dole, przycisk „Pokaż logi”: cały dziennik w oknie terminala. Zamknięcie monitoringu nie zatrzymuje aplikacji, zamknięcie aplikacji zamyka monitoring; okno logów zostaje do zamknięcia przez użytkownika | użytkownik 2026-12-31 (okno wyboru z podglądem) |
 | D136 | Testy Playwright przed scaleniem (rozszerza D131–D133) | `Skaner-testy` to prywatne repozytorium. GitHub Actions pobiera je kluczem tylko do odczytu i uruchamia testy Playwright przy każdym pull requeście. Gałąź `main` jest chroniona: zmiany tylko przez pull request, scalenie po zaliczeniu „kontrola” i „playwright” na aktualnym `main`, bez wyjątku dla właściciela. Publiczne logi pokazują nazwy i wyniki testów, bez ich kodu. Testy interfejsu w układzie Page Object Model | użytkownik 2026-12-31 (okno wyboru: „Prywatne repozytorium”) |
+| D137 | Monitoring z Ustawień (uzupełnia D135) | Przycisk „Otwórz monitoring” obok „Pokaż logi” otwiera okno monitoringu; pokazuje wpisy od chwili otwarcia i zamyka się z aplikacją | użytkownik 2026-12-31 |
+| D138 | Poprawki bezpieczeństwa | Strony z obcych adresów: najwyżej 10 MB na stronę po rozpakowaniu, większa to jawny błąd; połączenie dokładnie z tym adresem IP, który przeszedł kontrolę adresów lokalnych. `claude -p` nie dostaje `CLAUDE.md` ani pamięci Claude Code (pomiar: wcześniej dostawał oba). Strona aplikacji z nagłówkami CSP i `nosniff` | użytkownik 2026-12-31 (limit 10 MB na stronę podany przez użytkownika) |
 
 ## Architektura
 
@@ -294,6 +297,14 @@ Czeka na użytkownika: testy ręczne w oknie aplikacji (D29 zaakceptowana 2026-1
 Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik); D83 i D84 – test ręczny: wyszukiwarka (polskie spółki, kryptowaluty, waluty), grupy w panelu, strona BTC i EURPLN; D82 – test ręczny: wiadomości spółek z GPW, sekcja „Z portali branżowych” i lista źródeł w Ustawieniach. D80 i D81 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”). D79 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”).
 
 ## Dziennik etapów
+
+### Poprawki bezpieczeństwa (2026-12-31, D138)
+
+**Wynik: limit 10 MB na stronę, połączenie tylko ze sprawdzonym adresem, `claude -p` bez kontekstu projektu, nagłówki CSP i `nosniff`.** 400 testów bez sieci i 30 testów Playwright przechodzi. Pomiar wszystkich 829 adresów listy startowej: 822 odpowiada, większy niż limit jest tylko kanał TechNode (11,7 MB), więc przestał się wczytywać; decyzja należy do użytkownika. CSP nie narusza żaden widok interfejsu ani most okna WebView2. Test ręczny w oknie należy do użytkownika.
+
+### Monitoring i logi (2026-12-31, D135)
+
+**Wynik: okno monitoringu startuje z aplikacją, a logi otwierają się z Ustawień.** Sprawdzone plikiem exe na osobnej kopii z wyłączonymi źródłami: oba okna się otwierają, zamknięcie monitoringu nie zatrzymuje aplikacji, zamknięcie aplikacji zamyka monitoring, a otwarte okno logów nie wstrzymuje jej końca. 396 testów bez sieci i 30 testów Playwright przechodzi. Testy znalazły i zabezpieczają dwa błędy: spóźniona odpowiedź serwera cofała nowszy stan panelu, a wpis w dzienniku ginął, gdy podgląd czytał plik w chwili jego zamiany. Test ręczny w oknie należy do użytkownika.
 ### Wersja, obsługa błędów i testy Playwright (2026-12-31, D129–D131)
 
 **Wynik: aplikacja ma wersję 1.0.0, nieudane akcje pokazują powód na pasku błędu, a interfejs ma 20 testów Playwright.** 346 testów bez sieci i 20 testów Playwright przechodzi. Test ręczny w oknie należy do użytkownika.

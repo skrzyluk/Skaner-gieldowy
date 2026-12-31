@@ -134,6 +134,11 @@ function rysujUstawienia(d, bledy) {
   const sz = el('section');
   sz.append(el('h2', null, 'Źródła danych'), tz, ...blad('zrodla'),
     el('p', 'pod', 'Wyłączone źródło nie jest odpytywane; w oknie spółki widać przy nim „wyłączone w Ustawieniach” zamiast braku danych.'));
-  w.append(sw, sk, ss, so, sz);
+  // D135: dziennik aplikacji w oknie terminala
+  const sl = el('section'), logi = przycisk('Pokaż logi', 'btn maly'), monitoring = przycisk('Otwórz monitoring', 'btn maly');
+  logi.addEventListener('click', () => wykonaj('Nie otwarto logów', '/api/ustawienia/logi'));
+  monitoring.addEventListener('click', () => wykonaj('Nie otwarto monitoringu', '/api/ustawienia/monitoring'));
+  sl.append(el('h2', null, 'Logi aplikacji'), logi, ' ', monitoring);
+  w.append(sw, sk, ss, so, sz, sl);
   document.getElementById('glowna').replaceChildren(w);
 }

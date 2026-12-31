@@ -63,7 +63,7 @@ Klucze nie trafiają do czatu, kodu ani repozytorium. W Ustawieniach są szyfrow
 
 Serwer działa tylko na `http://127.0.0.1:8010/`.
 
-Numer wersji jest na dole panelu bocznego. Błędy aplikacji zapisuje `dane/dziennik.log`.
+Numer wersji jest na dole panelu bocznego. Razem z aplikacją otwiera się okno terminala z monitoringiem jej pracy; można je zamknąć, aplikacja działa dalej. Praca i błędy zapisują się w `dane/dziennik.log`; podgląd: Ustawienia → „Pokaż logi”. Zamknięty monitoring otwiera ponownie przycisk „Otwórz monitoring” obok.
 
 ## Dokumentacja
 

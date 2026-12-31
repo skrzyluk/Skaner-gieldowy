@@ -2,6 +2,7 @@
 import time
 
 import ai
+import dziennik
 import podsumowania as podsumowania_
 import tickery
 import ustawienia as ustawienia_
@@ -71,6 +72,9 @@ def dodaj(app, kt) -> None:
             artykuly, stany = zr.pobierz_wiadomosci(gielda, nazwa, symbol, tickery.yahoo(ticker), tickery.usa(ticker),
                                                     tuple(serwisy), nazwy, tuple(t["tematy"]),
                                                     *((nazwy_lokalne,) if szukaj_lokalnie else ()))
+            for s in stany:  # błąd kanału to stan, nie wyjątek, więc z_wpisem go nie widzi
+                if s.get("blad") and s["blad"] != ustawienia_.WYLACZONE:
+                    dziennik.wpis("BŁĄD", f"{s['kanal']}: {s['blad']}")
             if blad_nazw:
                 stany = [*stany, {"kanal": "Wikidata – nazwy lokalne", "ile": 0, "blad": blad_nazw}]
             baza.archiwizuj(ticker, artykuly, int(time.time()), podsumowania_.PRZECHOWYWANIE)  # D65: miesiąc potrzebuje 30 dni

@@ -10,7 +10,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from ustawienia import AGENCJE
-from zrodla.wiadomosci import AdresLokalny, _czas_wpisu, _wpisy_html, dopasuj, lista_z_html, nowy_klient
+from zrodla.wiadomosci import AdresLokalny, ZaDuzaStrona, _czas_wpisu, _wpisy_html, dopasuj, lista_z_html, nowy_klient
 
 # serwisy ogólne i agregatory: nie są portalami branżowymi, nawet gdy dużo piszą o spółce
 OGOLNE = ("yahoo", "reuters", "bloomberg", "cnbc", "marketwatch", "motley fool", "fool.com", "seeking alpha", "benzinga",
@@ -163,7 +163,7 @@ def kontroluj(kandydat: dict, nazwy: tuple, tematy: tuple, teraz: float | None =
         except httpx.HTTPStatusError as e:
             kod = e.response.status_code
             w["blad"] = f"HTTP {kod} – blokada robotów (D35)" if kod == 403 else f"HTTP {kod}"
-        except AdresLokalny as e:
+        except (AdresLokalny, ZaDuzaStrona) as e:
             w["blad"] = str(e)
         except Exception as e:  # noqa: BLE001 - jawny stan: typ błędu w tabeli kandydatów
             w["blad"] = f"adres nie działa ({type(e).__name__})"

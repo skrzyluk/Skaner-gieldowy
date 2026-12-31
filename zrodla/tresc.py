@@ -9,7 +9,7 @@ from urllib.robotparser import RobotFileParser
 import httpx
 from bs4 import BeautifulSoup
 
-from zrodla.wiadomosci import PRZEGLADARKA, AdresLokalny, dlugosc, nowy_klient
+from zrodla.wiadomosci import PRZEGLADARKA, AdresLokalny, ZaDuzaStrona, dlugosc, nowy_klient
 
 MIN_TRESCI = 800  # znaków (dlugosc): krócej to zwykle zajawka albo strona zgody na pliki cookie
 MAX_TRESCI = 12000  # znaków na artykuł: tyle wystarcza do analizy, a limit planu Pro nie znika na jednym wątku
@@ -90,7 +90,7 @@ class Pobieracz:
                 return {"stan": "niepobrany", "powod": "robots.txt zabrania", "tekst": ""}
             t = tekst_strony(r.text)
         except Exception as e:  # noqa: BLE001 - jedna strona nie przerywa analizy; jawny stan: typ błędu
-            return {"stan": "niepobrany", "powod": str(e) if isinstance(e, AdresLokalny) else type(e).__name__, "tekst": ""}
+            return {"stan": "niepobrany", "powod": str(e) if isinstance(e, (AdresLokalny, ZaDuzaStrona)) else type(e).__name__, "tekst": ""}
         if dlugosc(t) < MIN_TRESCI:
             return {"stan": "niepobrany", "powod": "na stronie tylko zajawka", "tekst": ""}
         return {"stan": "strona", "powod": None, "tekst": t[:int(MAX_TRESCI * len(t) / dlugosc(t))]}

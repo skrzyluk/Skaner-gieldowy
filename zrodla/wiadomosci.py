@@ -8,6 +8,7 @@ import socket
 import threading
 import time
 import unicodedata
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -16,6 +17,7 @@ from zoneinfo import ZoneInfo
 from urllib.parse import parse_qs, quote_plus, urljoin, urlsplit
 
 import feedparser
+import httpcore
 import httpx
 from bs4 import BeautifulSoup
 from bs4.dammit import EncodingDetector
@@ -30,20 +32,79 @@ PRZEGLADARKA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWe
                               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 
 
+MAX_STRONY = 10 * 1024 * 1024  # D138: bajtów jednej odpowiedzi, po rozpakowaniu
+
+
 class AdresLokalny(httpx.RequestError):
     pass
 
 
-def tylko_publiczne(zapytanie: httpx.Request) -> None:
-    """Hook httpx dla adresów z obcej treści (link z kanału, propozycja AI): bez zapytań do tego komputera i sieci
-    lokalnej, także po przekierowaniu."""
-    # shortcut: DNS sprawdzany osobno od połączenia (rebinding możliwy); pełna ochrona wymaga własnego transportu httpx
-    try:
-        adresy = {i[4][0] for i in socket.getaddrinfo(zapytanie.url.host, None)}
-    except socket.gaierror:
-        return  # nieznany host: httpx sam zgłosi błąd połączenia
-    if any(not ipaddress.ip_address(a.split("%")[0]).is_global for a in adresy):
-        raise AdresLokalny("adres lokalny zablokowany", request=zapytanie)
+class ZaDuzaStrona(httpx.RequestError):
+    pass
+
+
+class _SiecPubliczna(httpcore.SyncBackend):
+    """Połączenia dla adresów z obcej treści (link z kanału, propozycja AI): bez tego komputera i sieci lokalnej, także po
+    przekierowaniu. Łączy się ze sprawdzonym adresem IP, więc druga odpowiedź DNS niczego nie zmienia (D138)."""
+
+    def connect_tcp(self, host, port, timeout=None, local_address=None, socket_options=None):
+        try:
+            adresy = list(dict.fromkeys(i[4][0] for i in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)))
+        except (OSError, UnicodeError) as e:
+            raise httpcore.ConnectError(str(e)) from e
+        if any(not ipaddress.ip_address(a.split("%")[0]).is_global for a in adresy):
+            raise AdresLokalny("adres lokalny zablokowany")
+        for a in adresy:
+            try:
+                return super().connect_tcp(a, port, timeout, local_address, socket_options)
+            except (httpcore.ConnectError, httpcore.ConnectTimeout) as e:  # np. IPv6 bez trasy: następny adres
+                blad = e
+        raise blad
+
+
+class _Tresc(httpx.SyncByteStream):
+    """Treść odpowiedzi rozpakowana najwyżej do MAX_STRONY; httpx rozpakowuje bez limitu."""
+
+    def __init__(self, strumien, kodowanie: str):
+        self.strumien, self.kodowanie = strumien, kodowanie
+
+    def __iter__(self):
+        rozpakuj = zlib.decompressobj(47) if self.kodowanie in ("gzip", "x-gzip", "deflate") else None  # 47: gzip albo zlib
+        razem = 0
+        for dane in self.strumien:
+            if rozpakuj:
+                limit = MAX_STRONY + 1 - razem
+                try:
+                    dane = rozpakuj.decompress(dane, limit)
+                except zlib.error as e:
+                    if razem or self.kodowanie != "deflate":
+                        raise httpx.DecodingError(str(e)) from e
+                    rozpakuj = zlib.decompressobj(-15)  # „deflate” bez nagłówka zlib
+                    try:
+                        dane = rozpakuj.decompress(dane, limit)
+                    except zlib.error as e2:
+                        raise httpx.DecodingError(str(e2)) from e2
+            razem += len(dane)
+            if razem > MAX_STRONY:
+                raise ZaDuzaStrona(f"strona większa niż {MAX_STRONY // 1024 ** 2} MB")
+            yield dane
+
+    def close(self) -> None:
+        self.strumien.close()
+
+
+class _Transport(httpx.HTTPTransport):
+    def __init__(self):
+        ssl = httpx.create_ssl_context()
+        super().__init__(verify=ssl)
+        self._pool = httpcore.ConnectionPool(ssl_context=ssl, max_connections=100, max_keepalive_connections=20, keepalive_expiry=5,
+                                             network_backend=_SiecPubliczna())  # limity domyślne httpx
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        o = super().handle_request(request)
+        kodowanie = o.headers.get("content-encoding", "").strip().lower()
+        naglowki = [(k, v) for k, v in o.headers.raw if k.lower() not in (b"content-encoding", b"content-length")]
+        return httpx.Response(o.status_code, headers=naglowki, stream=_Tresc(o.stream, kodowanie), extensions=o.extensions)
 
 
 def _kodowanie(tresc: bytes) -> str:
@@ -57,8 +118,8 @@ def _kodowanie(tresc: bytes) -> str:
 
 
 def nowy_klient() -> httpx.Client:
-    """Klient do stron i kanałów z obcej treści: straż adresów lokalnych i rozpoznanie kodowania."""
-    return httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, event_hooks={"request": [tylko_publiczne]},
+    """Klient do stron i kanałów z obcej treści: straż adresów lokalnych, limit wielkości strony i rozpoznanie kodowania."""
+    return httpx.Client(headers=PRZEGLADARKA, follow_redirects=True, timeout=20, transport=_Transport(),
                         default_encoding=_kodowanie)
 
 

@@ -134,14 +134,18 @@ function rysujGlowna() {
 
 function rysuj() { rysujZegary(); rysujListe(); rysujGlowna(); }
 
+let nrStanu = 0;
 async function pobierz() {
+  const nr = ++nrStanu;
   let d;
   try { d = await pobierzJSON('/api/stan'); } catch (e) {
+    if (nr !== nrStanu) return;
     const opis = e instanceof TypeError ? `Brak połączenia z serwerem Skanera (${e.message}).` : e.message;  // TypeError: fetch bez odpowiedzi
     document.getElementById('odswiezenie').textContent = opis;
     if (!stan) document.getElementById('glowna').replaceChildren(el('p', 'kom blad', opis));  // zamiast „Wczytywanie portfela…” bez końca
     return;
   }
+  if (nr !== nrStanu) return;  // spóźniona odpowiedź cofnęłaby nowszy stan
   stan = d;
   window.MODELE = stan.modele;  // nazwy modeli AI do dymków (dymki.js)
   document.getElementById('wersja').textContent = `Wersja ${stan.wersja}`;

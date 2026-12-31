@@ -93,7 +93,7 @@ Wykres: 60 s (świece dzienne 15 min) · profil: 15 min · wiadomości i raporty
 ## 6. Bezpieczeństwo (zasady z CLAUDE.md w kodzie)
 
 - **Straż hosta** (`straz_hosta`): Host spoza `127.0.0.1/localhost:port` → 400; obcy `Origin` albo `Sec-Fetch-Site: cross-site/same-site` → 403; każda zmiana stanu wymaga nagłówka `X-Skaner: 1`.
-- **Strony z obcych adresów** (D138, `wiadomosci.nowy_klient`): połączenie tylko ze sprawdzonym, publicznym adresem IP, także po przekierowaniu; najwyżej 10 MB na stronę po rozpakowaniu (`MAX_STRONY`). Ten klient pomija serwer proxy z ustawień systemu.
+- **Strony z obcych adresów** (D138, D139, `wiadomosci.nowy_klient`): połączenie tylko ze sprawdzonym, publicznym adresem IP, także po przekierowaniu; najwyżej 15 MB na stronę po rozpakowaniu (`MAX_STRONY`). Ten klient pomija serwer proxy z ustawień systemu.
 - **Nagłówki odpowiedzi** (D138): `Content-Security-Policy` (`app.CSP`, skrypty tylko z plików aplikacji) i `X-Content-Type-Options: nosniff`. Bez CSP są tylko makiety, bo mają skrypty w treści strony.
 - **Treść z sieci to dane:** w interfejsie tylko `textContent`, linki wyłącznie `http(s)`; w raporcie `html.escape` i CSP; w AI wejście jako JSON, polecenie tylko w prompcie systemowym.
 - **Klucze:** DPAPI (klucz konta Windows), nigdy w odpowiedzi API ani w komunikacie błędu; błędy sieci pokazują typ wyjątku, nie treść (adres mógłby zawierać klucz).

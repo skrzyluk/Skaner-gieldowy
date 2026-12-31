@@ -32,7 +32,7 @@ PRZEGLADARKA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWe
                               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 
 
-MAX_STRONY = 10 * 1024 * 1024  # D138: bajtów jednej odpowiedzi, po rozpakowaniu
+MAX_STRONY = 15 * 1024 * 1024  # D138, D139: bajtów jednej odpowiedzi, po rozpakowaniu
 
 
 class AdresLokalny(httpx.RequestError):

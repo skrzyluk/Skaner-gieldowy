@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import ai
+import dziennik
 import ustawienia as ustawienia_
 from baza import Baza
 from odswiezanie import KontrolaZrodel, Odswiezacz
@@ -26,6 +27,7 @@ import trasy.wiadomosci
 import trasy.zrodla
 from trasy.wspolne import bez_nan, bez_ogonkow, do_analizy, poczatek_okresu, stary_kurs, trafienie, zmiana_okresu  # noqa: F401 - app.* w testach i narzędziach
 
+WERSJA = "1.0.0"  # D129: jedyne miejsce z numerem; zasady podnoszenia w docs/DOKUMENTACJA_TECHNICZNA.md
 KATALOG = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = 8010  # CzatAI zajmuje 8000
@@ -84,7 +86,7 @@ def utworz(folder_danych: Path, port: int = PORT, pobierz=yahoo.kursy, pobierz_h
            pobierz_rekomendacje_gpw=rekomendacje_gpw_.bankier, pobierz_raporty_strefy=rekomendacje_gpw_.strefa,
            pobierz_spolki_gpw=yahoo.spolki_gpw, branza_zapasowa=damodaran.branza,
            pobierz_historie_raportow=raporty_.historia, pobierz_nazwy_lokalne=lokalne_.z_wikidata, pobierz_rozmowe=roic.rozmowa) -> FastAPI:
-    app = FastAPI(title="Skaner giełdowy", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Skaner giełdowy", version=WERSJA, docs_url=None, redoc_url=None, openapi_url=None)
     parametry = {n: v for n, v in locals().items() if n not in ("folder_danych", "port")}
     ustawienia_.FOLDER = folder_danych
 
@@ -135,6 +137,16 @@ def utworz(folder_danych: Path, port: int = PORT, pobierz=yahoo.kursy, pobierz_h
         odpowiedz.headers.setdefault("Cache-Control", "no-cache")
         return odpowiedz
 
+    # D130: nieprzewidziany błąd trasy to odpowiedź JSON z powodem (interfejs ją pokazuje) i wpis w dzienniku
+    @app.exception_handler(ustawienia_.BladUstawien)
+    def blad_ustawien(request: Request, e: ustawienia_.BladUstawien):
+        return JSONResponse({"detail": str(e)}, status_code=500)
+
+    @app.exception_handler(Exception)
+    def blad_nieprzewidziany(request: Request, e: Exception):
+        dziennik.zapisz(f"{request.method} {request.url.path}", e)
+        return JSONResponse({"detail": f"Błąd aplikacji ({type(e).__name__}). Szczegóły w pliku dane/dziennik.log."}, status_code=500)
+
     for modul in TRASY:
         modul.dodaj(app, kt)
 
@@ -151,12 +163,14 @@ def main():
     parser = argparse.ArgumentParser(description="Skaner giełdowy")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--przegladarka", action="store_true", help="przeglądarka zamiast okna aplikacji")
+    parser.add_argument("--wersja", action="version", version=WERSJA)
     args = parser.parse_args()
     url = f"http://{HOST}:{args.port}/"
     if _port_zajety(HOST, args.port):
         print(f"Skaner giełdowy już działa: {url}")
         webbrowser.open(url)
         return
+    dziennik.start(KATALOG / "dane", WERSJA)
     app = utworz(KATALOG / "dane", args.port)
     app.state.odswiezacz.start()
     app.state.kontrola_zrodel.start()

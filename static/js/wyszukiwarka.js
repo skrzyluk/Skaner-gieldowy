@@ -25,8 +25,8 @@ fraza.addEventListener('input', () => {
         b.append(el('b', null, w.symbol), el('span', null, w.nazwa), el('span', 'g', !w.ticker ? `${w.gielda} · giełda nieobsługiwana` : rodzaj ? `${w.gielda} · ${rodzaj}` : w.gielda));
         b.disabled = !w.ticker;
         b.addEventListener('click', async () => {
-          if (w.kategoria !== 'KRYPTO' && w.kategoria !== 'WALUTA') await wyslij('/api/otworz', { ticker: w.ticker, nazwa: w.nazwa, kategoria: w.kategoria });
-          okno.close();
+          okno.close();  // najpierw: pasek błędu leży pod oknem wyszukiwarki
+          if (w.kategoria !== 'KRYPTO' && w.kategoria !== 'WALUTA' && !await wykonaj('Nie otwarto spółki', '/api/otworz', { ticker: w.ticker, nazwa: w.nazwa, kategoria: w.kategoria })) return;
           location.hash = encodeURIComponent(w.ticker);
           pobierz();
         });

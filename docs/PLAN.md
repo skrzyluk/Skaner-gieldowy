@@ -141,6 +141,12 @@ Sposób pracy przejmuję z CzatAI (`D:\Aplikacje\CzatAI\docs`) i z wiki (`D:\LLM
 | D125 | Wiadomości najpierw z kraju giełdy (zmienia D13, D117 i D119) | Spółka spoza GPW jest szukana kolejno: w wydaniach Google News i Bing News kraju giełdy, w USA i Europie (USA, Wielka Brytania, Niemcy, Francja, Włochy, Hiszpania, Yahoo, Reuters, AP, agencje i portale; najwyżej 200 artykułów z wydań krajowych), na końcu w 13 krajach (najwyżej 500). W tej kolejności tytuły idą do oceny AI; lista na ekranie zostaje według czasu. Szukana jest nazwa bez formy prawnej ze słowem giełdowym kraju i nazwa potoczna z Wikidata. GPW bez zmian (tylko polskie źródła). Pomiar P31 (ANALIZA 29) | użytkownik 2026-12-23 |
 | D126 | Jednakowe zapytania we wszystkich krajach (zmienia D13, D117, D120 i D125) | Każda spółka, także z GPW, jest szukana w Google News i Bing News w USA, 15 krajach Europy (Google bez Danii) i 13 krajach reszty świata zapytaniem „nazwa + new information” w języku kraju, bez cudzysłowu i bez `OR`; przy nazwie w innym piśmie Google dostaje dwa zapytania, Bing jedno. W kraju giełdy dodatkowo dotychczasowe zapytanie z cudzysłowem (Google ze słowem giełdowym). Zostają tylko artykuły z pełną nazwą spółki. Lista na ekranie: kraj giełdy, USA i Europa, reszta świata, w grupie od najnowszych. Strony samej spółki tylko z wydań angielskich i kraju giełdy. Bez zmian: agencje, portale branżowe, szukanie po tematach, kryptowaluty i waluty, ETF-y bez 13 krajów. Pomiar P32 (ANALIZA 30) | użytkownik 2026-12-23 („tak, wdróż wszystkie cztery punkty”) |
 | D127 | Kraj przy artykułach z każdego kraju (rozszerza D122) | Plakietka kraju także przy artykułach z USA, Europy i kanałów głównych, ten sam wygląd. Kolejno: domena krajowa, lista znanych wydawców, kraj wydania wyszukiwarki; wydania angielskie USA i Wielkiej Brytanii nie wystarczą, bo oddają prasę z całego świata. Kraj nieustalony = bez plakietki, wyjaśnione w dymku | użytkownik 2026-12-23 („w przypadku części artykułów brakuje kraju wydawcy”) |
+| D128 | Historia celu analityków | W Projekcjach, pod „Ceną docelową”, wykres: kurs i średni cel na jednej osi; pole między liniami to potencjał (zielone – cel powyżej kursu, czerwone – poniżej), kwota i procent w legendzie, po najechaniu z wybranego dnia. Skaner zapisuje w bazie (tabela `cele`) jeden punkt dziennie przy otwarciu spółki: kurs, cel średni, najniższy, najwyższy, liczbę analityków i walutę; bez nowych zapytań o cel i bez AI. Przy wyświetleniu punkty sprzed podziału akcji są przeliczane (Yahoo). Brak celu = brak punktu. Wykres obejmuje 6 mies.: kurs ze świec dziennych Yahoo, a cel sprzed pierwszego zapisu wyliczony jako średnia z najnowszych datowanych celów instytucji (Yahoo, nie starsze niż 183 dni, co najmniej 3 instytucje) i narysowany linią przerywaną; poza USA Yahoo nie podaje dat celów, więc zostają dni zapisane. Oś wartości ma nazwę „Cena (waluta)”. Pierwszy i ostatni dzień trzymają się krawędzi: oddalanie nie odsłania pustego miejsca. GPW: bez wyliczanego celu, bo żadne dostępne źródło nie wystarcza (P33); zamiast tego kropki – cele pojedynczych biur z Bankier.pl z 6 mies., z dymkiem (data, biuro, zalecenie, cel, kurs w dniu wydania). Cel sprzed podziału akcji jest dzielony, bo Bankier.pl zostawia go w starej skali; tak samo w tabeli „Rekomendacje biur maklerskich” (D80) | użytkownik 2026-12-30 (makieta `static/makieta_18_historia_oczekiwan.html`: „wybieram wariant c”; potem „podawaj historyczne dane na pół roku do tyłu. dodaj nazwę kolumny”; makieta `static/makieta_19_potencjal_wypelnienie.html`: „akceptuję, wdróż to w aplikacji i spróbuj znaleźć dane dla polskich spółek”; makieta `static/makieta_20_kropki_gpw.html`: „akceptuję, wdróż kropki w aplikacji”); próg 3 instytucji i linia przerywana: propozycja Claude, do oceny |
+| D129 | Wersjonowanie aplikacji | Numer `WERSJA` tylko w `app.py`, start od 1.0.0, w postaci główna.funkcje.poprawki; widoczny na dole panelu bocznego, w dzienniku błędów i po `app.py --wersja`. Wydanie = tag git `vX.Y.Z` | użytkownik 2026-12-31 (okno wyboru: „W panelu bocznym”) |
+| D130 | Obsługa błędów | Nieudana akcja przycisku i nieobsłużony błąd okna trafiają na pasek błędu nad treścią, z przyciskiem Zamknij. Nieprzewidziany błąd serwera to odpowiedź JSON z powodem i wpis w `dane/dziennik.log` (typ wyjątku i miejsce w kodzie, bez treści, bo mogłaby zawierać klucz). Uszkodzony plik ustawień daje jawny powód i nie jest nadpisywany | użytkownik 2026-12-31 (okno wyboru: „Pasek błędu u góry”) |
+| D131 | Testy interfejsu w Playwright | Osobny folder `Skaner-testy` obok aplikacji (poza tym repozytorium): prawdziwy serwer z atrapami źródeł, bez internetu, AI i danych użytkownika | użytkownik 2026-12-31 |
+| D132 | Wszystkie testy poza repozytorium | Testy Pythona (`tests/`, `pytest.ini`, pakiet pytest) przeniesione do `Skaner-testy` obok testów Playwright; obszar testów nie trafia na GitHub. Nazwy `tests/…` we wcześniejszych wpisach dziennika oznaczają teraz `Skaner-testy/tests/…` | użytkownik 2026-12-31 |
+| D133 | GitHub Actions | Kontrola przy każdym push i pull requeście: instalacja zależności, składnia Pythona i JavaScriptu, start aplikacji z pustymi danymi. Bez testów (D132), kluczy i zapytań do źródeł | użytkownik 2026-12-31; zakres do akceptacji |
 
 ## Architektura
 
@@ -158,7 +164,7 @@ D:\Aplikacje\Skaner giełdowy\
 ├── dane/               baza, klucze (DPAPI), logi – poza gitem
 ├── docs/               ANALIZA.md, DOKUMENTACJA_TECHNICZNA.md, HISTORIA_I_ROZWOJ.md
 ├── PRODUCT.md, DESIGN.md, README.md, CLAUDE.md, start.bat, requirements.txt
-└── tests/              pytest; syntetyczny XLSX tworzony w teście (bez prawdziwych danych)
+    (testy: osobny folder Skaner-testy, D132)
 ```
 
 **Do przeniesienia z CzatAI** (kopia z dopasowaniem, bez zależności między projektami):
@@ -261,8 +267,8 @@ Razem ok. 4–6 sesji pracy. Testy automatyczne uruchamiam ja; test ręczny w ok
 
 ## Weryfikacja
 
-1. `.venv\Scripts\python.exe -m pytest -m "not siec"` – parser XLSX, mapowanie tickerów, deduplikacja wiadomości, progi świeżości.
-2. `.venv\Scripts\python.exe -m pytest -m siec` – po jednym tickerze z każdej giełdy przez każde źródło.
+1. W `Skaner-testy`: `npm run test:python` – parser XLSX, mapowanie tickerów, deduplikacja wiadomości, progi świeżości.
+2. W `Skaner-testy`: pytest z `-m siec` – po jednym tickerze z każdej giełdy przez każde źródło.
 3. `start.bat` → okno: wszystkie pozycje, kursy z bieżącej sesji (porównanie z xStation dla 3 spółek), wiadomości z ostatnich 24 h z ≥ 3 źródeł, ostatni raport 8-K/ESPI zgodny ze stroną SEC/GPW.
 4. Wyłączony internet → aplikacja pokazuje dane z bazy z etykietą czasu i baner „brak połączenia”, bez błędów.
 
@@ -286,6 +292,10 @@ Czeka na użytkownika: testy ręczne w oknie aplikacji (D29 zaakceptowana 2026-1
 Następne: test ręczny etapów 5b i 6 oraz zmian D66–D78 w oknie (użytkownik); D83 i D84 – test ręczny: wyszukiwarka (polskie spółki, kryptowaluty, waluty), grupy w panelu, strona BTC i EURPLN; D82 – test ręczny: wiadomości spółek z GPW, sekcja „Z portali branżowych” i lista źródeł w Ustawieniach. D80 i D81 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”). D79 – test ręczny zaliczony (użytkownik 2026-12-09: „działa”).
 
 ## Dziennik etapów
+### Wersja, obsługa błędów i testy Playwright (2026-12-31, D129–D131)
+
+**Wynik: aplikacja ma wersję 1.0.0, nieudane akcje pokazują powód na pasku błędu, a interfejs ma 20 testów Playwright.** 346 testów bez sieci i 20 testów Playwright przechodzi. Test ręczny w oknie należy do użytkownika.
+
 ### Kraj przy artykułach z każdego kraju (2026-12-23, D127)
 - Zakres: `lokalne.kraj_wydawcy` – domena krajowa, lista znanych wydawców, kraj wydania; dymek plakietki. Wynik: kraj ma 95% artykułów z archiwum skanera, przed zmianą tylko artykuły z 13 krajów. Test ręczny zaliczony.
 
@@ -897,3 +907,7 @@ Test ręczny w oknie należy do użytkownika. Reszta etapu 6 (podsumowania, Wnio
 - `app.py`: `GET /api/wydarzenia` układa w tle, gdy nie ma wyniku albo doszły nowe zdarzenia wartościowe i minęły 2 godz.; czeka, aż Haiku oceni tytuły. `POST /api/wydarzenia` (X-Skaner) – „Sprawdź w sieci”. Jedno wywołanie Sonneta naraz. Błąd to jawny stan bez ponowień przez 10 min; Claude wyłączony w Ustawieniach – bez wywołania.
 - Interfejs: przełącznik „Wydarzenia / Artykuły” w Wiadomościach (zapamiętany, domyślnie Wydarzenia), karty z plakietkami, ramką „Wpływ na biznes” i rozwijaną listą artykułów, filtr wpływu, przycisk „Sprawdź w sieci”; w Przeglądzie „Najważniejsze wydarzenia” (3) nad „Najnowszymi wiadomościami”; stany z makiety; 5 dymków w `opisy.js`.
 - Testy: 134 bez sieci, w tym 4 nowe (`tests/test_wydarzenia.py`): wejście, odczyt odpowiedzi, kiedy układać ponownie, „Sprawdź w sieci”, błąd bez pętli ponowień, Claude wyłączony.
+
+### Historia celu analityków (2026-12-30, D128)
+
+**Wynik: w Projekcjach jest wykres kursu i średniego celu z 6 miesięcy z potencjałem jako polem między liniami.** 341 testów bez sieci przechodzi; wykres sprawdzony w przeglądarce bez okna. Pomiar wyliczanego celu na 8 dużych spółkach z USA: różnica od dzisiejszego celu Yahoo 0–5% (najwięcej 5,4%). Cele sprzed podziału akcji Yahoo podaje w starej skali (6 podziałów z lat 2024–2025), więc skaner je dzieli. Test ręczny w oknie należy do użytkownika.

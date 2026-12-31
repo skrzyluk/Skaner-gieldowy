@@ -18,8 +18,7 @@ opisz(zwin, 'Zwiń listę spółek');
 ustawZwiniecie(pamiec.wczytaj('zwiniety', false));
 
 document.getElementById('odswiez').addEventListener('click', async () => {
-  await wyslij('/api/odswiez');
-  setTimeout(pobierz, 500);
+  if (await wykonaj('Nie odświeżono kursów', '/api/odswiez')) setTimeout(pobierz, 500);
 });
 addEventListener('hashchange', () => stan && rysuj());
 pobierz();

@@ -87,7 +87,7 @@ def dodaj(app, kt) -> None:
         notowania = baza.notowania()
         wynik = {"teraz": int(teraz), "odswiezanie": {"ostatnie": odswiezacz.ostatnie and int(odswiezacz.ostatnie),
                                                       "trwa": odswiezacz.trwa},
-                 "portfel": None, "blad_portfela": None, "modele": ai.nazwy_modeli()}
+                 "portfel": None, "blad_portfela": None, "wersja": app.version, "modele": ai.nazwy_modeli()}
         try:
             p = portfel()
         except (LookupError, OSError, ValueError) as e:

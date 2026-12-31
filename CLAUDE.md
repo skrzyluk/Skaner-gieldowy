@@ -31,8 +31,11 @@ Lokalna aplikacja (Windows 11), która pokazuje aktualne kursy, wiadomości i ra
 ## Polecenia
 
 ```
-.venv\Scripts\python.exe -m pytest -m "not siec"   # testy bez internetu
-.venv\Scripts\python.exe -m pytest -m siec         # testy źródeł (internet, klucze)
+# testy: osobny folder ..\Skaner-testy, nigdy w tym repozytorium (D132); polecenia uruchamiane w tamtym folderze
+npm run test:python                                 # pytest bez internetu
+npm test                                            # interfejs (Playwright, bez internetu)
+& "..\Skaner giełdowy\.venv\Scripts\python.exe" -m pytest -m siec   # testy źródeł (internet, klucze)
+# w folderze aplikacji:
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 ```
 

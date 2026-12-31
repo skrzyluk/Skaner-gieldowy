@@ -1,0 +1,46 @@
+# D133: kontrola bez testów (testy są poza repozytorium, D132), bez kluczy i zapytań do źródeł danych
+name: Kontrola
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kontrola:
+    runs-on: windows-latest  # aplikacja działa tylko na Windows (WebView2, DPAPI)
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Zależności
+        run: pip install -r requirements.txt
+      - name: Składnia Pythona
+        run: python -m compileall -q *.py trasy zrodla narzedzia
+      - name: Składnia JavaScriptu
+        run: for f in static/*.js static/js/*.js; do node --check "$f" || exit 1; done
+      - name: Start aplikacji z pustymi danymi
+        run: |
+          python - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from fastapi.testclient import TestClient
+          import app
+          # kursy nie są pobierane: odświeżanie w tle uruchamia dopiero main()
+          klient = TestClient(app.utworz(Path(tempfile.mkdtemp())), base_url=f"http://127.0.0.1:{app.PORT}")
+          stan, strona = klient.get("/api/stan"), klient.get("/")
+          assert stan.status_code == 200 and stan.json()["wersja"] == app.WERSJA, stan.text
+          assert strona.status_code == 200 and "Skaner" in strona.text
+          print("Wersja", app.WERSJA)
+          PY

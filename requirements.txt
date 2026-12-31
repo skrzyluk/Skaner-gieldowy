@@ -13,6 +13,3 @@ feedparser==6.0.14     # kanały RSS serwisów i blogów
 beautifulsoup4==4.15.0 # strony z komunikatami ESPI/EBI (już instalowana z yfinance)
 
 pywebview==6.2.1       # okno aplikacji (WebView2); bez niego - przeglądarka
-
-# testy
-pytest==9.2.0

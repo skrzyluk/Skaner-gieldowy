@@ -26,8 +26,7 @@ function panelPortali(s, przyciski) {
       const b = opisz(przycisk(tekst, `btn maly${id === 'dane' ? ' gl' : ''}`), id === 'dane' ? tekst : 'Szukaj w sieci');
       b.disabled = Boolean(p.w_toku);
       b.addEventListener('click', async () => {
-        const odp = await wyslij('/api/portale/szukaj', { ticker: s.ticker, sposob: id });
-        if (odp.ok) { p.w_toku = id; wczytajPortale(s); }
+        if (await wykonaj('Nie rozpoczęto szukania portali', '/api/portale/szukaj', { ticker: s.ticker, sposob: id })) { p.w_toku = id; wczytajPortale(s); }
       });
       pas.append(b);
     }
@@ -84,8 +83,7 @@ function tabelaKand(lista, zSpolka, poDecyzji, naglowek = true) {
       const b = przycisk(tekst, `btn maly${dodaj ? ' gl' : ''}`);
       b.addEventListener('click', async () => {
         b.disabled = true;
-        const odp = await wyslij('/api/portale/decyzja', { id: k.id, dodaj });
-        if (!odp.ok) { b.disabled = false; b.title = (await odp.json()).detail; return; }
+        if (!await wykonaj('Nie zapisano decyzji o portalu', '/api/portale/decyzja', { id: k.id, dodaj })) { b.disabled = false; return; }
         poDecyzji();
       });
       akcje.append(b, ' ');
@@ -325,8 +323,7 @@ async function wczytajZrodla() {
     const b = przycisk('Przywróć', 'btn maly');
     b.addEventListener('click', async () => {
       b.disabled = true;
-      const odp = await wyslij('/api/zrodla/przywroc', { id: x.id });
-      if (odp.ok) wczytajZrodla(); else { b.disabled = false; b.textContent = `Nie udało się (HTTP ${odp.status})`; }
+      if (await wykonaj('Nie przywrócono serwisu', '/api/zrodla/przywroc', { id: x.id })) wczytajZrodla(); else b.disabled = false;
     });
     return serwisEl(x, x.powod, b);
   }));
@@ -383,8 +380,7 @@ function rysujPokrycie(cel, d, poWczytaniu) {
         const b = opisz(przycisk(tekst, 'btn maly'), id === 'dane' ? tekst : 'Szukaj w sieci');
         b.addEventListener('click', async () => {
           b.disabled = true;
-          const odp = await wyslij('/api/portale/szukaj', { ticker: x.ticker, sposob: id });
-          if (!odp.ok) { b.disabled = false; b.title = (await odp.json()).detail; return; }
+          if (!await wykonaj('Nie rozpoczęto szukania portali', '/api/portale/szukaj', { ticker: x.ticker, sposob: id })) { b.disabled = false; return; }
           wczytajPokrycie(cel, poWczytaniu, { ...d.szukane, [x.ticker]: id });
         });
         akcje.append(b, ' ');

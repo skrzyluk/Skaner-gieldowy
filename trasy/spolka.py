@@ -1,6 +1,8 @@
 """Strona spółki: wykres, profil, raporty IR, kalendarz, zdarzenia z reakcją kursu, projekcje, fundamenty, konkurencja."""
+import math
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from statistics import mean
 
 from fastapi import HTTPException
 
@@ -16,8 +18,36 @@ from zrodla import branzowe, finnhub, fmp, konkurencja as konkurencja_, raporty 
 from trasy.wspolne import bez_nan, rozbij_lub_400, symbol_yahoo, czesc, drugie_zrodlo
 
 
+MIN_INSTYTUCJI = 3  # D128: mniej celów niż 3 to nie średnia
+
+
+def _dzielnik(dzien: str, podzialy: list) -> float:
+    return math.prod(r for d, r in podzialy if d > dzien)
+
+
+def po_podzialach(historia: list[dict], podzialy: list) -> list[dict]:
+    """Punkty zapisane przed podziałem akcji w dzisiejszej skali (D128); baza trzyma wartości z dnia zapisu.
+    shortcut: zakłada, że cel zapisany przed podziałem był w skali sprzed podziału; Yahoo czasem przelicza cele z opóźnieniem."""
+    return [{**h, **{p: h[p] / _dzielnik(h["dzien"], podzialy) for p in ("kurs", "cel", "cel_min", "cel_max") if h[p] is not None}}
+            for h in historia]
+
+
+def cel_z_instytucji(cele: list, podzialy: list, swiece: list[dict], do: str | None) -> list[dict]:
+    """Średni cel na każdą sesję przed dniem `do`: najnowszy cel każdej instytucji z 183 dni (D128). `cele` od najstarszego."""
+    cele = [(d, firma, cel / _dzielnik(d, podzialy)) for d, firma, cel in cele]
+    wynik = []
+    for s in swiece:
+        if do and s["t"] >= do:
+            break
+        od = (date.fromisoformat(s["t"]) - timedelta(days=183)).isoformat()
+        ostatnie = {firma: cel for d, firma, cel in cele if od < d <= s["t"]}
+        if len(ostatnie) >= MIN_INSTYTUCJI:
+            wynik.append({"dzien": s["t"], "kurs": s["c"], "cel": mean(ostatnie.values())})
+    return wynik
+
+
 def dodaj(app, kt) -> None:
-    folder_danych, zr = kt.folder, kt.zr
+    folder_danych, baza, zr = kt.folder, kt.baza, kt.zr
 
     wykresy = Pamiec()  # (symbol, interwał, zakres) -> świece
 
@@ -68,7 +98,12 @@ def dodaj(app, kt) -> None:
                 except Exception as e:  # noqa: BLE001 - tylko typ błędu: komunikat httpx mógłby zawierać adres
                     eps["blad"] = f"błąd: {type(e).__name__}"
             dane["karty"]["eps_wzrost_5l"] = eps
-            return bez_nan(dane)
+            dane = bez_nan(dane)
+            k, cena = dane.get("konsensus") or {}, dane.get("cena")
+            if k.get("cel_sredni") and cena:  # D128: brak celu albo kursu = brak punktu, nie wartość zastępcza
+                baza.zapisz_cel(ticker, date.today().isoformat(), cena, k["cel_sredni"], k.get("cel_min"), k.get("cel_max"),
+                                k.get("liczba"), dane.get("waluta"))
+            return dane
         pobrano, dane = profile.pobierz(ticker, 15 * 60, pobierz_profil)
         return {**dane, "zrodlo": yahoo.ZRODLO, "pobrano": int(pobrano)}
 
@@ -156,7 +191,17 @@ def dodaj(app, kt) -> None:
             d["finnhub"] = drugie_zrodlo(zr.pobierz_trend, usa, finnhub.ZRODLO)
             d["fmp"] = drugie_zrodlo(zr.pobierz_cel_fmp, usa, fmp.ZRODLO)
             return d
-        return {**z_pamieci("projekcje", ticker, 3600, dane), "zrodlo": yahoo.ZRODLO}
+        d = z_pamieci("projekcje", ticker, 3600, dane)
+        # historia spoza pamięci: punkt z dzisiejszego otwarcia spółki ma być widoczny od razu
+        podzialy, od = d.get("podzialy"), (date.today() - timedelta(days=183)).isoformat()
+        historia = [h for h in po_podzialach(baza.historia_celu(ticker, d.get("waluta")), podzialy or []) if h["dzien"] >= od]
+        kurs = czesc(lambda: swiece_z_pamieci(symbol, "1d", "6mo")[1], yahoo.ZRODLO)
+        swiece = kurs["dane"] or []
+        # nieznane podziały: cele mogłyby być w innej skali niż kurs, więc bez wyliczeń
+        wyliczona = [] if podzialy is None else cel_z_instytucji(d.get("cele_instytucji") or [], podzialy, swiece,
+                                                                 historia[0]["dzien"] if historia else None)
+        return {**{k: v for k, v in d.items() if k != "cele_instytucji"}, "zrodlo": yahoo.ZRODLO, "historia": historia,
+                "historia_wyliczona": wyliczona, "historia_kursu": {"blad": kurs["blad"], "dane": [[s["t"], s["c"]] for s in swiece]}}
 
     def z_pamieci_lub_blad(rodzaj: str, klucz: str, waznosc: int, funkcja, zrodlo: str) -> dict:
         """Sekcja z pamięci; błąd źródła jawny i nie trzymany w pamięci (następne otwarcie spróbuje ponownie)."""

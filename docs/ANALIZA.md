@@ -1804,3 +1804,21 @@ Po zmianie, ta sama spółka z giełdy DE, bez Yahoo i portali: 68 artykułów z
 **Decyzja D126** (użytkownik 2026-12-23).
 
 Kraj wydawcy (D127), sprawdzony na wszystkich artykułach z archiwum skanera: 13 654 z 14 320 (95%) ma kraj. Bez kraju zostają głównie serwisy o kryptowalutach i walutach oraz blogi z domeną `.com`, których siedziby nie dało się pewnie ustalić.
+
+## 31. P33 – historia średniego celu dla spółek z GPW (2026-12-30)
+
+Yahoo nie podaje dat celów dla GPW, więc szukane było źródło, z którego da się wyliczyć średni cel z ostatnich 6 miesięcy (D128). Skrypt `narzedzia/p33_cele_gpw.py`: 24 duże spółki z GPW, najnowszy cel każdej instytucji z 183 dni, porównanie średniej z dzisiejszym celem Yahoo. Wychodzi tylko symbol.
+
+| Źródło | Wynik |
+|---|---|
+| Bankier.pl (już w skanerze) | 0–3 instytucje na spółkę z 6 mies.; różnica od Yahoo od −57% do +34% |
+| stockanalysis.com (`/quote/wse/{symbol}/ratings/`) | robots.txt pozwala; rok datowanych celów, także instytucji zagranicznych; strona istnieje dla 5 z 24 spółek (pozostałe HTTP 404), 2–6 instytucji; różnica od Yahoo od −27% do +17% |
+| Oba razem | co najmniej 3 instytucje dziś: 6 z 24 spółek, różnica od −27% do +34% |
+| MarketScreener (rewizje konsensusu z 18 mies.) | HTTP 403, a strona rewizji wykluczona w robots.txt – odpada (D35) |
+| Investing.com, Simply Wall St | HTTP 403 – odpada (D35) |
+| TradingView | tylko bieżący średni cel, bez historii |
+| Archiwum internetu (kopie stron Yahoo i stockanalysis.com) | 0–3 kopie na spółkę z 190 dni (sprawdzone 5 spółek, dalej serwis odmawiał połączeń) |
+
+Dla porównania 8 dużych spółek z USA z datowanymi celami z Yahoo: 12–33 instytucji, różnica 0–5%.
+
+**Wniosek:** średnia z tak małej liczby celów nie jest średnim celem analityków, więc skaner jej dla GPW nie pokazuje. Cel spółek z GPW zbiera się z dni otwarcia spółki.

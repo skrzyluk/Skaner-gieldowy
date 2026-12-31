@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skaner giełdowy – makieta: rekomendacje biur na wykresie</title>
+<link rel="stylesheet" href="fonty.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* tylko makieta: ramki i podpisy */
+  .mk { display: block; max-width: 1040px; margin: 0 auto; padding: 16px; }
+  .mk .por { border: 1px dashed var(--krawedz-mocna); border-radius: var(--promien); padding: 10px 14px; margin: 8px 0 24px; }
+  .mk .etyk-mk { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--tekst-2); }
+  /* do przeniesienia do style.css po akceptacji */
+  .legenda-linii i.kropka-celu { width: 9px; height: 9px; margin-left: 0; border: 2px solid var(--zloto); border-radius: 50%; }
+  .wyk-celu .dymek-zd { bottom: 36px; }
+</style>
+</head>
+<body>
+<!-- Biura i liczby zmyślone: ilustracja układu. Wykres rysuje kod aplikacji (sekcjaHistoriiCelu). -->
+<main class="mk">
+  <h1>Historia celu: rekomendacje biur dla GPW</h1>
+  <p>Wszystkie liczby i nazwy biur są przykładowe. Najedź na kropkę.</p>
+  <div class="por"><p class="etyk-mk">Pierwszy dzień: jeden zapisany cel, cztery rekomendacje</p><div id="a"></div></div>
+  <div class="por"><p class="etyk-mk">Po dwóch miesiącach zapisów</p><div id="b"></div></div>
+</main>
+<script src="lib/lightweight-charts.standalone.production.js"></script>
+<script src="wykres.js"></script>
+<script src="opisy.js"></script>
+<script src="dymki.js"></script>
+<script src="js/wspolne.js"></script>
+<script src="js/spolka.js"></script>
+<script>
+  // przechwycenie wykresu tworzonego przez kod aplikacji, żeby dołożyć kropki
+  let ostatni;
+  window.LightweightCharts = { ...LC, createChart: (...a) => (ostatni = LC.createChart(...a)) };
+
+  class KropkiCelow {
+    constructor(punkty) { this.punkty = punkty; }  // { time, cel }
+    attached({ chart, series }) { this.wykres = chart; this.seria = series; }
+    autoscaleInfo() {  // skala obejmuje także cele spoza zakresu kursu
+      const c = this.punkty.map(p => p.cel);
+      return { priceRange: { minValue: Math.min(...c), maxValue: Math.max(...c) } };
+    }
+    paneViews() {
+      return [{ zOrder: () => 'top', renderer: () => ({ draw: (plotno) => plotno.useBitmapCoordinateSpace(({ context: c, horizontalPixelRatio: r, verticalPixelRatio: v }) => {
+        c.lineWidth = 2 * r;
+        c.strokeStyle = '#C9A55A';
+        c.fillStyle = '#121614';
+        for (const p of this.punkty) {
+          c.beginPath();
+          c.arc(this.wykres.timeScale().timeToCoordinate(p.time) * r, this.seria.priceToCoordinate(p.cel) * v, 4.5 * r, 0, 2 * Math.PI);
+          c.fill(); c.stroke();
+        }
+      }) }) }];
+    }
+  }
+
+  const dni = [];
+  for (let t = new Date('2026-07-01T12:00:00Z'), i = 0; i < 130; t.setUTCDate(t.getUTCDate() + 1)) {
+    if (t.getUTCDay() % 6 === 0) continue;
+    dni.push([t.toISOString().slice(0, 10), 96 + 9 * Math.sin(i / 19) + 1.8 * Math.sin(i / 2.1) + i / 14]);
+    i++;
+  }
+  const REK = [[14, 'Biuro Przykładowe A', 'Kupuj', 118], [47, 'Biuro Przykładowe B', 'Trzymaj', 104], [83, 'Biuro Przykładowe C', 'Kupuj', 126], [101, 'Biuro Przykładowe A', 'Sprzedaj', 88]]
+    .map(([i, instytucja, ocena, cel]) => ({ time: dni[i][0], instytucja, ocena, cel, kurs_wydania: dni[i][1] }));
+
+  function rysuj(id, zapisane) {
+    const p = document.getElementById(id);
+    const [elementy, rysujWykres] = sekcjaHistoriiCelu({ zrodlo: 'Yahoo Finance', waluta: 'PLN', podzialy: [], historia_wyliczona: [],
+      historia_kursu: { blad: null, dane: dni }, historia: dni.slice(-zapisane).map(([dzien, kurs], i, w) => ({ dzien, kurs, cel: i > w.length / 2 ? 119 : 113 })) });
+    p.append(...elementy);
+    p.querySelector('.stempel').textContent += ' · rekomendacje: Bankier.pl';
+    const poz = el('span');
+    poz.append(el('i', 'kropka-celu'), 'Cel pojedynczego biura');
+    p.querySelector('.legenda-linii').lastElementChild.before(poz);
+    rysujWykres();
+    const wykres = ostatni, pole = p.querySelector('.wyk-celu'), dymekCelu = el('div', 'dymek dymek-zd');
+    dymekCelu.hidden = true;
+    pole.append(dymekCelu);
+    wykres.panes()[0].getSeries()[0].attachPrimitive(new KropkiCelow(REK));
+    wykres.subscribeCrosshairMove(z => {
+      const x = (r) => wykres.timeScale().timeToCoordinate(r.time), tu = z.point ? REK.filter(r => Math.abs(x(r) - z.point.x) <= 8) : [];
+      dymekCelu.hidden = !tu.length;
+      if (!tu.length) return;
+      dymekCelu.replaceChildren(...tu.map(r => {
+        const d = el('div'), pot = (r.cel / r.kurs_wydania - 1) * 100, cel = el('p', null, `Cel: ${liczba(r.cel)} PLN `);
+        cel.append(el('span', klasaZnaku(pot), `(${pot > 0 ? '+' : ''}${liczba(pot)}%)`));
+        d.append(el('p', null, `${dataPL(r.time, false)} · ${r.instytucja}`), ocenaRek(r.ocena), cel, el('p', null, `Kurs w dniu wydania: ${liczba(r.kurs_wydania)} PLN`));
+        return d;
+      }));
+      const lewy = x(tu[0]), szer = pole.clientWidth, zPrawej = lewy > szer / 2;
+      dymekCelu.style.left = zPrawej ? 'auto' : `${lewy + 14}px`;
+      dymekCelu.style.right = zPrawej ? `${szer - lewy + 14}px` : 'auto';
+    });
+    return wykres;
+  }
+  const wykresy = [rysuj('a', 1), rysuj('b', 42)];
+</script>
+</body>
+</html>

@@ -110,6 +110,11 @@ CREATE TABLE IF NOT EXISTS podsumowania (  -- ostatnie podsumowanie spółki za 
     wynik TEXT NOT NULL,          -- JSON: podsumowanie, najważniejsze punkty, Wnioski
     PRIMARY KEY (ticker, okres)
 );
+CREATE TABLE IF NOT EXISTS cele (  -- historia celu analityków (D128): jeden punkt na dzień otwarcia spółki
+    ticker TEXT NOT NULL, dzien TEXT NOT NULL,  -- dzien: RRRR-MM-DD
+    kurs REAL NOT NULL, cel REAL NOT NULL, cel_min REAL, cel_max REAL, liczba INTEGER, waluta TEXT,
+    PRIMARY KEY (ticker, dzien)
+);
 """
 
 
@@ -379,6 +384,17 @@ class Baza:
                 "SELECT artykul FROM archiwum WHERE ticker = ? AND czas >= ? ORDER BY czas DESC", (ticker, od))]
             pierwszy = p.execute("SELECT MIN(zapisano) FROM archiwum WHERE ticker = ?", (ticker,)).fetchone()[0]
         return lista, pierwszy
+
+    def zapisz_cel(self, ticker: str, dzien: str, kurs: float, cel: float, cel_min: float | None, cel_max: float | None,
+                   liczba: int | None, waluta: str | None) -> None:
+        with self._polacz() as p:
+            p.execute("INSERT OR REPLACE INTO cele VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                      (ticker, dzien, kurs, cel, cel_min, cel_max, liczba, waluta))
+
+    def historia_celu(self, ticker: str, waluta: str | None) -> list[dict]:
+        with self._polacz() as p:
+            return [dict(r) for r in p.execute("SELECT dzien, kurs, cel, cel_min, cel_max, liczba FROM cele "
+                                               "WHERE ticker = ? AND waluta IS ? ORDER BY dzien", (ticker, waluta))]
 
     def zapisz_podsumowanie(self, ticker: str, okres: str, czas: int, model: str, zdarzenia: list[str], info: dict,
                             wynik: dict) -> None:

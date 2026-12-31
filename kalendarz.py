@@ -1,4 +1,4 @@
-"""Kalendarz spółki i podsumowanie dywidend z danych Yahoo (zrodla/yahoo.kalendarz). Bez sieci - testowane w tests/."""
+"""Kalendarz spółki i podsumowanie dywidend z danych Yahoo (zrodla/yahoo.kalendarz). Bez sieci - testowane w Skaner-testy."""
 from datetime import date, timedelta
 
 

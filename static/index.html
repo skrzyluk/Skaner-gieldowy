@@ -23,6 +23,7 @@
     <a href="#kalendarz" id="menu-kalendarz"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Kalendarz portfela</a>
     <a href="#zrodla" id="menu-zrodla"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v4H5zM5 11h14v4H5zM5 17h9"/></svg>Baza źródeł</a>
     <a href="#ustawienia" id="menu-ustawienia"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Ustawienia</a>
+    <span class="wersja" id="wersja"></span>
   </div>
 </nav>
 
@@ -31,6 +32,10 @@
     <div class="zeg" id="zegary"></div>
     <span id="odswiezenie" aria-live="polite"></span>
     <button type="button" class="odswiez" id="odswiez">Odśwież kursy</button>
+  </div>
+  <div class="kom blad pasek-bledu" id="pasek-bledu" role="alert" hidden>
+    <span></span>
+    <button type="button" class="btn maly">Zamknij</button>
   </div>
   <div class="przewijane">
     <main class="uklad" id="glowna">
